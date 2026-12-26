@@ -17,11 +17,10 @@ daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Ap
 **Codex、Muse Code、Antigravity**
 
 ```bash
-git clone https://github.com/Leo1968/daVinci-ui
-node daVinci-ui/install.mjs
+npx github:Leo1968/daVinci-ui
 ```
 
-它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
+也可以先下载再运行：`git clone https://github.com/Leo1968/daVinci-ui`，然后 `node daVinci-ui/install.mjs`。它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
 
 **claude.ai**
 
@@ -50,7 +49,7 @@ node daVinci-ui/install.mjs
 
 ## 卸载
 
-`node daVinci-ui/install.mjs --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`。项目里的 `DESIGN.md` 和 `design/` 会保留。
+`npx github:Leo1968/daVinci-ui --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`。项目里的 `DESIGN.md` 和 `design/` 会保留。
 
 ## 维护
 
