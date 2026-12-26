@@ -25,7 +25,7 @@ for (const id of ['apple', 'material', 'fluent', 'carbon']) {
   g.findings.forEach((x) => console.log(`        ${x.level} [${x.rule}] ${x.msg} ${x.el} ${x.at.join(' ')}`));
 }
 const got = new Set(audit(path.join(tmp, 'carbon'), 'broken.html').findings.map((f) => f.rule));
-const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'nav-lost'];
+const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
 for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷样例抓到 ${r}`));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);

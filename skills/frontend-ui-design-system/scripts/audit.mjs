@@ -63,6 +63,7 @@ const HINT = {
   measure: T('Use .ds-reading for long text. It limits line length and has looser leading.', '长段落用 .ds-reading（限制行宽，行高已放宽）。'),
   overlap: T('Lay out with grid or flex, without absolute positioning or negative margins. Stagger or thin out chart labels.', '改用 grid/flex 排版，去掉绝对定位或负边距；图表标签错开或减少。'),
   target: T('On touch screens, raise the control height to touch-target, or enlarge the hit area with the .ds-btn pseudo-element.', '触屏下把控件高度提到 touch-target，或用 .ds-btn 的伪元素扩大点按区域。'),
+  'table-align': T('Right-align amounts and their column header. In top-aligned rows, give buttons and chips the same first-line height as the text beside them.', '金额列连同表头一起右对齐；行内容顶对齐时，按钮和标签的首行要与旁边文字齐平。'),
   'hidden-scroll': T('Keep only key columns on narrow screens and move the rest to a second line or a detail view. Never hide columns such as status or actions.', '窄屏只留关键列，其余并进同一格的第二行或详情；不要让状态、操作这类关键列被藏住。'),
   'nav-lost': T('Add a menu button with aria-expanded, or bottom navigation, on narrow screens.', '窄屏加菜单按钮（带 aria-expanded）或底部导航。'),
   align: T('Put the group in one grid instead of nudging items with margins. Use align-items:stretch for containers in a row.', '让同组元素共用一个 grid，不用逐个 margin 调位置；同排容器用 align-items:stretch。'),

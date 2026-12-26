@@ -132,7 +132,8 @@
     if (w > 2 && h > 4) { const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue; add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break; }
   }
 
-  // 8 Hit areas
+  // 8 Hit areas. scrollIntoView also moves inner scrollers, so remember them and put them back before screenshots
+  const moved = all.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop]);
   for (const e of controls) {
     if (e.matches(':disabled')) continue;
     const s = S(e);
@@ -145,6 +146,7 @@
     const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });
     if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: T(`Hit area is ${Math.round(r.width)}×${Math.round(r.height)}px, needs ${need}×${need}px`, `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`), el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }
   }
+  for (const [e, l, t] of moved) { if (e.scrollLeft !== l) e.scrollLeft = l; if (e.scrollTop !== t) e.scrollTop = t; }
   window.scrollTo(sx, sy);
 
   // Content hidden to the right of a sideways-scrolling container
@@ -169,6 +171,26 @@
       if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center)) add('align', 'error', T(`Left edge is ${dx.toFixed(1)}px off from the item above`, `左缘与上一项相差 ${dx.toFixed(1)}px`), b.c);
       if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4)) add('align', 'error', T(`Top edge is ${dy.toFixed(1)}px off from the item to its left`, `顶边与左侧一项相差 ${dy.toFixed(1)}px`), b.c);
       if (side && same && hasBox(a.c) && hasBox(b.c) && dy <= 0.75) { const dh = Math.abs(a.r.height - b.r.height); if (dh > 0.75 && dh < 24) add('align', 'warn', T(`Height differs by ${dh.toFixed(1)}px from the similar container beside it`, `同排同类容器高度相差 ${dh.toFixed(1)}px`), b.c); }
+    }
+  }
+
+  // Tables: amounts line up on the right, and the first line of each top-aligned cell sits level across the row
+  const amount = /^[-−+]?\s*([¥$€£₹₩]\s*[\d.,]+|[\d.,]+\s*(%|°[CF]|[¥$€£₹₩]|元))$/;
+  for (const t of all.filter((e) => e.tagName === 'TABLE')) {
+    const cols = new Map(), seen = new Set();
+    for (const tr of [...t.tBodies].flatMap((b) => [...b.rows]).filter((r) => all.includes(r) && ![...r.cells].some((c) => c.colSpan > 1)).slice(0, 40)) {
+      const cells = [...tr.cells].map((c) => ({ c, t: texts.find((x) => c.contains(x.e)) })).filter((x) => x.t);
+      for (const x of cells) { if (!cols.has(x.c.cellIndex)) cols.set(x.c.cellIndex, []); cols.get(x.c.cellIndex).push(x); }
+      const tops = cells.filter((x) => S(x.c).verticalAlign === 'top').map((x) => ({ ...x, mid: (x.t.r.top + x.t.r.bottom) / 2 }));
+      if (tops.length < 3) continue;
+      const mid = tops.map((x) => x.mid).sort((a, b) => a - b)[Math.floor((tops.length - 1) / 2)];
+      for (const x of tops) { const d = x.mid - mid; if (Math.abs(d) > 4 && Math.abs(d) < 32 && !seen.has(x.c.cellIndex)) { seen.add(x.c.cellIndex); add('table-align', 'warn', T(`First line sits ${Math.round(Math.abs(d))}px ${d > 0 ? 'below' : 'above'} the rest of the row`, `首行文字比同行其他列${d > 0 ? '低' : '高'} ${Math.round(Math.abs(d))}px`), x.t.e, x.t.r); } }
+    }
+    for (const list of cols.values()) {
+      const nums = list.filter((x) => amount.test((x.t.e.textContent || '').trim()));
+      if (nums.length < 3 || nums.length < list.length * 0.8) continue;
+      const span = (k) => Math.max(...nums.map((x) => x.t.r[k])) - Math.min(...nums.map((x) => x.t.r[k]));
+      if (span('right') > 4) add('table-align', 'warn', T('Amounts in this column are not right-aligned, so they are hard to compare', '这一列的金额或数值没有右对齐，不便比较大小'), nums[0].t.e, nums[0].t.r);
     }
   }
 
