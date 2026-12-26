@@ -1,4 +1,20 @@
-# 第三方来源
+# Third-party sources
+
+This is an independent project. It is not affiliated with, sponsored by or endorsed by Apple, Google, Microsoft or IBM. Product names and trademarks belong to their owners and appear here only to say which public guidelines were consulted.
+
+The name refers to Leonardo da Vinci. It has no connection with other products of that name, such as DaVinci Resolve or the da Vinci surgical system.
+
+Some design values in the presets come from these open-source packages. The full licenses are in `licenses/`.
+
+| Source | Version | License |
+|---|---|---|
+| `@carbon/layout`, `themes`, `type`, `colors`, `motion` (IBM) | 11.x | Apache-2.0 |
+| `@material/web` (Google) | 2.5.0 | Apache-2.0 |
+| `@fluentui/tokens` (Microsoft) | 1.0.0-alpha.25 | MIT |
+
+For Apple, only specification numbers published in the Human Interface Guidelines are recorded, and all explanatory text is newly written. The project includes no fonts, icons, images, component code or original documentation text from any of these companies.
+
+## 第三方来源（中文）
 
 本项目是独立作品，与 Apple、Google、Microsoft、IBM 没有隶属、赞助或认可关系。各产品名称和商标归其所有者，这里只用来说明参考了哪套公开规范。
 

@@ -1,6 +1,6 @@
 # 数值来源与官方组件库
 
-核对日期：2026-12-26。`DESIGN.md` 里标「推导」的值官方没有给出，可以按产品调整；没标的来自下列官方来源，改动前先想清楚。
+核对日期：2026-12-26。`DESIGN.md` 里标「推导」（英文版为 derived）的值官方没有给出，可以按产品调整；没标的来自下列官方来源，改动前先想清楚。
 
 ## 来源
 
@@ -42,6 +42,6 @@
 
 ## 更新数值
 
-官方改版后：看 npm 包新版的 token，改 `assets/presets/<体系>.md`，运行 `scripts/selftest.mjs`。已有项目的 `DESIGN.md` 不会自动变，需要时手动合并。
+官方改版后：看 npm 包新版的 token，改 `assets/presets/<体系>.yaml`（数值，两种语言共用），说明文字在 `<体系>.en.md` 和 `<体系>.zh.md`，两份要一起改，运行 `scripts/selftest.mjs`。已有项目的 `DESIGN.md` 不会自动变，需要时手动合并。
 
 `DESIGN.md` 采用 Google Labs 的开放格式，可用 `npx @google/design.md@0.5.0 lint DESIGN.md` 校验。它会提示一批 orphaned-tokens，那是因为颜色由 CSS 引用而不是由 components 引用，可忽略。

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // 在项目里落地设计规范。选好体系后运行一次。
 // 用法：node init.mjs --system apple|material|fluent|carbon --product "做什么" --users "给谁用" --reason "为什么选它"
-//       [--name 项目名] [--brand "#0b6e4f"] [--root .] [--tailwind 3|4] [--force]
+//       [--name 项目名] [--brand "#0b6e4f"] [--root .] [--tailwind 3|4] [--force] [--lang en|zh]
 //       node init.mjs --install project|user      把本 Skill 装给 Claude Code、Codex、Muse Code、Antigravity
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lang, T } from './lib/lang.mjs';
+import { loadPreset, SYSTEMS } from './lib/preset.mjs';
 import { build, detectTailwind } from './build-tokens.mjs';
 import { contrast, hexToRgb } from './lib/design.mjs';
 
@@ -16,7 +18,7 @@ const a = process.argv.slice(2); const o = {};
 for (let i = 0; i < a.length; i++) if (a[i].startsWith('--')) { const k = a[i].slice(2); o[k] = k === 'force' ? true : a[++i]; }
 const die = (m) => { console.error(m); process.exit(2); };
 const root = path.resolve(o.root ?? '.');
-if (!o.system && !o.install) die('需要 --system 或 --install。选型方法见 references/choose-system.md。');
+if (!o.system && !o.install) die(T('Pass --system or --install. See references/choose-system.md for how to choose.', '需要 --system 或 --install。选型方法见 references/choose-system.md。'));
 
 // ---------- 品牌色：在 OKLCH 里只调明度，直到对比度达标 ----------
 const toLch = (hex) => { const [r, g, b] = hexToRgb(hex).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s; return [L, Math.hypot(A, B), Math.atan2(B, A)]; };
@@ -39,41 +41,39 @@ function brandColors(hex, text) {
 }
 
 if (o.system) {
-  const src = path.join(skill, 'assets/presets', `${o.system}.md`);
-  if (!fs.existsSync(src)) die(`没有这套体系：${o.system}（可选 apple、material、fluent、carbon）`);
-  for (const k of ['product', 'users', 'reason']) if (!o[k]) die(`缺少 --${k}。这三项会写进 DESIGN.md，供后续每次开发参照。`);
+  if (!SYSTEMS.includes(o.system)) die(T(`Unknown system: ${o.system} (choose apple, material, fluent or carbon)`, `没有这套体系：${o.system}（可选 apple、material、fluent、carbon）`));
+  for (const k of ['product', 'users', 'reason']) if (!o[k]) die(T(`Missing --${k}. product, users and reason go into DESIGN.md, where later work refers to them.`, `缺少 --${k}。这三项会写进 DESIGN.md，供后续每次开发参照。`));
   const target = path.join(root, 'DESIGN.md');
-  if (fs.existsSync(target) && !o.force) die('DESIGN.md 已存在，没有覆盖。要改规范请直接编辑它再运行 build-tokens.mjs；确定重来用 --force（旧文件会备份）。');
+  if (fs.existsSync(target) && !o.force) die(T('DESIGN.md already exists and was not overwritten. To change it, edit it and run build-tokens.mjs. To start over, use --force (the old file is backed up).', 'DESIGN.md 已存在，没有覆盖。要改规范请直接编辑它再运行 build-tokens.mjs；确定重来用 --force（旧文件会备份）。'));
   if (fs.existsSync(target)) fs.renameSync(target, path.join(root, `DESIGN.backup-${Date.now()}.md`));
-  let text = fs.readFileSync(src, 'utf8');
+  const { front, body } = loadPreset(o.system, lang);
   const esc = (s) => String(s).replace(/\s+/g, ' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const name = o.name ?? path.basename(root);
-  const [, front, body] = text.match(/^(---\n[\s\S]*?\n---\n)([\s\S]*)$/);
   let f = front.replace('{{name}}', () => esc(name)).replace('{{description}}', () => esc(o.product));
   if (o.brand) {
-    if (!/^#[0-9a-f]{6}$/i.test(o.brand)) die('--brand 需要 6 位十六进制颜色，例如 "#0b6e4f"');
+    if (!/^#[0-9a-f]{6}$/i.test(o.brand)) die(T('--brand needs a 6-digit hex color, such as "#0b6e4f"', '--brand 需要 6 位十六进制颜色，例如 "#0b6e4f"'));
     const c = brandColors(o.brand.toLowerCase(), f);
-    for (const mode of ['light', 'dark']) for (const [k, v] of Object.entries(c[mode])) f = f.replace(new RegExp(`(\\n  ${mode}:\\n(?:    .*\\n)*?    ${k}: )"[^"]+".*`), (_, p) => `${p}"${v}"  # 品牌色 ${o.brand}`);
+    for (const mode of ['light', 'dark']) for (const [k, v] of Object.entries(c[mode])) f = f.replace(new RegExp(`(\\n  ${mode}:\\n(?:    .*\\n)*?    ${k}: )"[^"]+".*`), (_, p) => `${p}"${v}"  # ${T('brand color', '品牌色')} ${o.brand}`);
   }
-  const vars = { name, product: o.product, users: o.users, reason: o.reason, brand: o.brand ? `品牌色 ${o.brand}，按钮、链接、焦点和浅底色由它推出，明度已调到对比度达标。` : '使用体系自带的主色。有品牌色时用 `--brand` 重新生成，或直接改 front matter 里的 primary 一组。' };
-  text = f + body.replace(/\{\{(\w+)\}\}/g, (m, k) => vars[k] ?? m);
+  const vars = { name, product: o.product, users: o.users, reason: o.reason, brand: o.brand ? T(`Brand color ${o.brand}. Buttons, links, focus and tints derive from it, with lightness adjusted to meet contrast.`, `品牌色 ${o.brand}，按钮、链接、焦点和浅底色由它推出，明度已调到对比度达标。`) : T('Uses the primary color of the system. If you have a brand color, regenerate with `--brand` or edit the primary group in the front matter.', '使用体系自带的主色。有品牌色时用 `--brand` 重新生成，或直接改 front matter 里的 primary 一组。') };
+  const text = f + body.replace(/\{\{(\w+)\}\}/g, (m, k) => vars[k] ?? m);
   fs.writeFileSync(target, text);
   const r = build({ design: target, out: path.join(root, 'design'), tailwind: o.tailwind ?? detectTailwind(root) });
   fs.copyFileSync(path.join(skill, 'assets/base.css'), path.join(root, 'design/base.css'));
   // 把规则写进各工具每次都会读的说明文件
-  const block = fs.readFileSync(path.join(skill, 'assets/agents-block.md'), 'utf8').trim();
+  const block = fs.readFileSync(path.join(skill, `assets/agents-block.${lang}.md`), 'utf8').trim();
   for (const n of ['AGENTS.md', 'CLAUDE.md']) { const p = path.join(root, n); let s = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; const re = /<!-- design-system:start -->[\s\S]*?<!-- design-system:end -->/; s = re.test(s) ? s.replace(re, () => block) : `${s.trimEnd()}${s.trim() ? '\n\n' : ''}${block}\n`; fs.writeFileSync(p, s); }
   const gi = path.join(root, '.gitignore'); const cur = fs.existsSync(gi) ? fs.readFileSync(gi, 'utf8') : ''; if (!/^design\/review\/?$/m.test(cur)) fs.writeFileSync(gi, `${cur.trimEnd()}${cur.trim() ? '\n' : ''}design/review/\n`);
-  console.log(`体系：${o.system}\n已写入 DESIGN.md、${[...r.written.map((w) => path.basename(w)), 'base.css'].map((x) => `design/${x}`).join('、')}，并更新 AGENTS.md、CLAUDE.md、.gitignore`);
-  for (const c of r.contrast) console.log(`${c.kind === 'text' ? '错误' : '提醒'}：${c.mode} ${c.pair} ${c.ratio}:1（需 ${c.min}:1）`);
+  console.log(T(`System: ${o.system}\nWrote DESIGN.md, ${[...r.written.map((w) => path.basename(w)), 'base.css'].map((x) => `design/${x}`).join(', ')}; updated AGENTS.md, CLAUDE.md, .gitignore`, `体系：${o.system}\n已写入 DESIGN.md、${[...r.written.map((w) => path.basename(w)), 'base.css'].map((x) => `design/${x}`).join('、')}，并更新 AGENTS.md、CLAUDE.md、.gitignore`));
+  for (const c of r.contrast) console.log(T(`${c.kind === 'text' ? 'Error' : 'Warning'}: ${c.mode} ${c.pair} ${c.ratio}:1 (needs ${c.min}:1)`, `${c.kind === 'text' ? '错误' : '提醒'}：${c.mode} ${c.pair} ${c.ratio}:1（需 ${c.min}:1）`));
 }
 
 if (o.install) {
-  if (!['project', 'user'].includes(o.install)) die('--install 只接受 project 或 user');
+  if (!['project', 'user'].includes(o.install)) die(T('--install takes project or user', '--install 只接受 project 或 user'));
   const base = o.install === 'user' ? os.homedir() : root;
   const real = path.join(base, '.agents/skills', NAME); const link = path.join(base, '.claude/skills', NAME);
   const same = (x, y) => fs.existsSync(x) && fs.realpathSync(x) === fs.realpathSync(y);
   if (!same(real, skill)) { fs.rmSync(real, { recursive: true, force: true }); fs.cpSync(skill, real, { recursive: true, filter: (s) => !/(^|[\\/])(evals|node_modules)([\\/]|$)/.test(path.relative(skill, s)) }); }
   if (!fs.existsSync(link)) { fs.mkdirSync(path.dirname(link), { recursive: true }); try { fs.symlinkSync(path.relative(path.dirname(link), real), link, 'dir'); } catch { fs.cpSync(real, link, { recursive: true }); } }
-  console.log(`已安装（${o.install === 'user' ? '当前用户的所有项目' : '本项目'}）：\n  ${real}　Codex、Muse Code、Antigravity 读取\n  ${link}　Claude Code 读取`);
+  console.log(T(`Installed for ${o.install === 'user' ? 'all your projects' : 'this project'}:\n  ${real}  read by Codex, Muse Code, Antigravity\n  ${link}  read by Claude Code`, `已安装（${o.install === 'user' ? '当前用户的所有项目' : '本项目'}）：\n  ${real}　Codex、Muse Code、Antigravity 读取\n  ${link}　Claude Code 读取`));
 }

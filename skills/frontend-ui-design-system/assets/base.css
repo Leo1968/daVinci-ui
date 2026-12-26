@@ -1,5 +1,5 @@
-/* 基础层：重置、焦点、栅格、文字角色和最常用的控件。只引用 tokens.css 的变量。
-   项目已经使用官方组件库（Carbon React、Fluent UI、Material Web 等）时，不引入「控件」部分。 */
+/* Base layer: reset, focus, grid, text roles and the most common controls. Uses only variables from tokens.css.
+   If the project already uses an official component library (Carbon React, Fluent UI, Material Web and so on), leave out the Controls part. */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -16,7 +16,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 :focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; } }
 
-/* 文字角色 */
+/* Text roles */
 .ds-display { font: var(--ds-text-display); }
 .ds-headline { font: var(--ds-text-headline); }
 .ds-title { font: var(--ds-text-title); }
@@ -30,13 +30,13 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .ds-num { font-variant-numeric: tabular-nums; }
 .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* 布局：页边距、栅格间距、列数随 DESIGN.md 的断点变化 */
+/* Layout: margins, gutters and columns change at the breakpoints in DESIGN.md */
 .ds-page { padding-inline: var(--ds-margin); }
 .ds-grid { display: grid; grid-template-columns: repeat(var(--ds-columns), minmax(0, 1fr)); gap: var(--ds-space-stack) var(--ds-gutter); }
 .ds-stack { display: grid; gap: var(--ds-space-stack); grid-template-columns: minmax(0, 1fr); }
 .ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-inline); }
 
-/* 控件 */
+/* Controls */
 .ds-surface { background: var(--ds-color-surface); border-radius: var(--ds-radius-card); box-shadow: var(--ds-shadow-1); }
 .ds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-inline); min-height: var(--ds-size-control-md); padding: 0 var(--ds-space-16); border: 1px solid transparent; border-radius: var(--ds-radius-control); background: transparent; color: var(--ds-color-link); font: var(--ds-text-label); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--ds-motion-state-change); }
 .ds-btn:hover { background: var(--ds-color-surface-hover); }
@@ -52,7 +52,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .ds-chip--warning { background: var(--ds-color-warning-container); color: var(--ds-color-on-warning-container); }
 .ds-chip--error { background: var(--ds-color-error-container); color: var(--ds-color-on-error-container); }
 .ds-chip--info { background: var(--ds-color-info-container); color: var(--ds-color-on-info-container); }
-/* 触屏：视觉高度不变，用伪元素把点按区域补足到 touch-target */
+/* Touch: the visual height stays, a pseudo-element extends the hit area to touch-target */
 @media (pointer: coarse) {
   .ds-row { row-gap: max(var(--ds-space-inline), calc(var(--ds-size-touch-target) - var(--ds-size-control-md))); }
   .ds-btn::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--ds-size-touch-target)); height: max(100%, var(--ds-size-touch-target)); transform: translate(-50%, -50%); }

@@ -1,5 +1,6 @@
 // 在页面内执行。返回 [{rule, level, msg, el, rect}]。cfg 来自 DESIGN.md。
 (cfg) => {
+  const T = (en, zh) => (cfg.lang === 'zh' ? zh : en);
   const out = [];
   const vw = document.documentElement.clientWidth;
   const sx = window.scrollX, sy = window.scrollY;
@@ -10,7 +11,7 @@
   const name = (e) => {
     const one = (n) => n.tagName.toLowerCase() + (n.id ? `#${n.id}` : [...n.classList].slice(0, 2).map((c) => `.${c}`).join(''));
     const txt = (e.innerText || e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 18);
-    return `${e.parentElement && e.parentElement !== document.body ? one(e.parentElement) + ' > ' : ''}${one(e)}${txt ? `「${txt}」` : ''}`;
+    return `${e.parentElement && e.parentElement !== document.body ? one(e.parentElement) + ' > ' : ''}${one(e)}${txt ? T(` "${txt}"`, `「${txt}」`) : ''}`;
   };
   const R = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width ?? r.right - r.left, h: r.height ?? r.bottom - r.top });
   const add = (rule, level, msg, e, r) => out.push({ rule, level, msg, el: e ? name(e) : '', rect: r ? R(r) : e ? R(e.getBoundingClientRect()) : null });
@@ -68,8 +69,8 @@
     const deepest = off.filter((e) => e.parentElement === document.body || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1);
     if (scrollW > vw + 1 || deepest.length) {
       const list = deepest.length ? deepest : [document.body];
-      for (const e of list.slice(0, 6)) add('overflow', 'error', `超出视口右侧 ${Math.round(e.getBoundingClientRect().right + sx - vw)}px（视口 ${vw}px）`, e);
-      if (!deepest.length) out.at(-1).msg = `页面可横向滚动 ${scrollW - vw}px，但找不到具体元素，检查负外边距或伪元素`;
+      for (const e of list.slice(0, 6)) add('overflow', 'error', T(`Extends ${Math.round(e.getBoundingClientRect().right + sx - vw)}px past the right edge (viewport ${vw}px)`, `超出视口右侧 ${Math.round(e.getBoundingClientRect().right + sx - vw)}px（视口 ${vw}px）`), e);
+      if (!deepest.length) out.at(-1).msg = T(`Page scrolls sideways by ${scrollW - vw}px, but no single element causes it. Check negative margins and pseudo-elements`, `页面可横向滚动 ${scrollW - vw}px，但找不到具体元素，检查负外边距或伪元素`);
     }
     if (cfg.sweep) return out;
   }
@@ -78,10 +79,10 @@
     const s = S(e);
     // 2 文字被裁切
     if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) {
-      if (s.textOverflow === 'ellipsis') { if (!e.title && !e.getAttribute('aria-label')) add('clip', 'warn', '省略号截断，但没有 title 或 aria-label 给出全文', e); }
-      else add('clip', 'error', `文字被横向裁掉 ${e.scrollWidth - e.clientWidth}px`, e);
+      if (s.textOverflow === 'ellipsis') { if (!e.title && !e.getAttribute('aria-label')) add('clip', 'warn', T('Truncated with an ellipsis, with no title or aria-label for the full text', '省略号截断，但没有 title 或 aria-label 给出全文'), e); }
+      else add('clip', 'error', T(`Text is cut off by ${e.scrollWidth - e.clientWidth}px horizontally`, `文字被横向裁掉 ${e.scrollWidth - e.clientWidth}px`), e);
     }
-    if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`, e);
+    if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 文字溢出或贴近容器边
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
     if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
@@ -89,9 +90,9 @@
       const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
       if (!hid) {
         const spill = Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom);
-        if (spill > 1) add('spill', 'error', `文字超出所在容器 ${Math.round(spill)}px`, e, r);
-        else if (b.width >= 120 && b.width < vw - 1 && r.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', `文字距容器左边只有 ${Math.round(r.left - b.left)}px`, e, r);
-        else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', `文字距容器上边只有 ${Math.round(r.top - b.top)}px`, e, r);
+        if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, r);
+        else if (b.width >= 120 && b.width < vw - 1 && r.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(r.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(r.left - b.left)}px`), e, r);
+        else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(r.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(r.top - b.top)}px`), e, r);
       }
     }
     // 4 对比度
@@ -104,18 +105,18 @@
         const bg = chain.reverse().reduce((b, c) => over(c, b), base);
         const fg = over(rgba(e instanceof SVGElement ? s.fill : s.color), bg);
         const k = ratio(fg, bg), z = P(s.fontSize), w = P(s.fontWeight), min = z >= 24 || (z >= 18.66 && w >= 700) ? 3 : 4.5;
-        if (k < min - 0.01) add('contrast', 'error', `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`, e, r);
+        if (k < min - 0.01) add('contrast', 'error', T(`Contrast is ${k.toFixed(2)}:1, needs ${min}:1`, `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`), e, r);
       }
     }
     // 5 字号与页边距
     const z = Math.round(P(s.fontSize) * 100) / 100;
-    if (!cfg.fontSizes.some((f) => Math.abs(f - z) < 0.3)) add('type-scale', 'warn', `字号 ${z}px 不在字阶内`, e, r);
-    if (!layered(e) && r.left + sx < cfg.margin - 1 && r.left + sx >= 0 && !scrollerX(e) && r.width > 8 && vw < 1000) add('page-margin', 'error', `文字距屏幕左边 ${Math.round(r.left + sx)}px，页边距应为 ${cfg.margin}px`, e, r);
+    if (!cfg.fontSizes.some((f) => Math.abs(f - z) < 0.3)) add('type-scale', 'warn', T(`Font size ${z}px is not on the type scale`, `字号 ${z}px 不在字阶内`), e, r);
+    if (!layered(e) && r.left + sx < cfg.margin - 1 && r.left + sx >= 0 && !scrollerX(e) && r.width > 8 && vw < 1000) add('page-margin', 'error', T(`Text is ${Math.round(r.left + sx)}px from the screen edge. The page margin is ${cfg.margin}px`, `文字距屏幕左边 ${Math.round(r.left + sx)}px，页边距应为 ${cfg.margin}px`), e, r);
     // 6 行长
     if (e.matches('p, li, dd, blockquote') && r.height > P(s.lineHeight) * 1.6) {
       const t = e.innerText || ''; const cjk = (t.match(/[\u3400-\u9fff]/g) || []).length > t.length * 0.3;
-      const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`, e, r);
-      if (cjk && r.height > P(s.lineHeight) * 2.6 && P(s.lineHeight) / z < 1.45) add('measure', 'warn', `三行以上的中文行高只有 ${(P(s.lineHeight) / z).toFixed(2)}，用 reading 角色`, e, r);
+      const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', T(`About ${Math.round(n)} characters per line. Keep it under ${cjk ? '45 for Chinese, Japanese or Korean' : '80'}`, `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`), e, r);
+      if (cjk && r.height > P(s.lineHeight) * 2.6 && P(s.lineHeight) / z < 1.45) add('measure', 'warn', T(`Three or more lines of Chinese, Japanese or Korean text with a line height of only ${(P(s.lineHeight) / z).toFixed(2)}. Use the reading role`, `三行以上的中文行高只有 ${(P(s.lineHeight) / z).toFixed(2)}，用 reading 角色`), e, r);
     }
   }
 
@@ -128,7 +129,7 @@
     if (b.r.top >= a.r.bottom) break;
     if (a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue;
     const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-    if (w > 2 && h > 4) { const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue; add('overlap', 'error', `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`, a.e, a.r); hits++; break; }
+    if (w > 2 && h > 4) { const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue; add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break; }
   }
 
   // 8 点按区域
@@ -142,7 +143,7 @@
     e.scrollIntoView({ block: 'center', inline: 'nearest' }); r = (lab || e).getBoundingClientRect();
     const X = r.left + r.width / 2, Y = r.top + r.height / 2, d = need / 2 - 1;
     const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });
-    if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`, el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }
+    if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: T(`Hit area is ${Math.round(r.width)}×${Math.round(r.height)}px, needs ${need}×${need}px`, `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`), el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }
   }
   window.scrollTo(sx, sy);
 
@@ -152,7 +153,7 @@
     const hid = e.scrollWidth - e.clientWidth; if (hid <= 3) continue;
     const right = e.getBoundingClientRect().right;
     const cols = [...e.querySelectorAll('th')].filter((t) => t.getBoundingClientRect().right > right + 4).map((t) => t.innerText.trim()).filter(Boolean);
-    add('hidden-scroll', 'warn', hid <= 24 ? `内容比容器宽 ${Math.round(hid)}px，右边缘被切掉` : `要横向滚动才能看到 ${Math.round(hid)}px${cols.length ? `，被藏住的列：${cols.join('、')}` : ''}`, e);
+    add('hidden-scroll', 'warn', hid <= 24 ? T(`Content is ${Math.round(hid)}px wider than its container, so the right edge is cut off`, `内容比容器宽 ${Math.round(hid)}px，右边缘被切掉`) : T(`${Math.round(hid)}px can only be seen by scrolling sideways${cols.length ? `. Hidden columns: ${cols.join(', ')}` : ''}`, `要横向滚动才能看到 ${Math.round(hid)}px${cols.length ? `，被藏住的列：${cols.join('、')}` : ''}`), e);
   }
 
   // 9 对齐：同类兄弟元素左缘或同行顶边相差几个像素
@@ -165,9 +166,9 @@
       const a = rects[i - 1], b = rects[i], same = a.sig === b.sig;
       const stacked = b.r.top >= a.r.bottom - 1, side = b.r.left >= a.r.right - 1 && b.r.top < a.r.bottom;
       const dx = Math.abs(a.r.left - b.r.left), dy = Math.abs(a.r.top - b.r.top);
-      if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center)) add('align', 'error', `左缘与上一项相差 ${dx.toFixed(1)}px`, b.c);
-      if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4)) add('align', 'error', `顶边与左侧一项相差 ${dy.toFixed(1)}px`, b.c);
-      if (side && same && hasBox(a.c) && hasBox(b.c) && dy <= 0.75) { const dh = Math.abs(a.r.height - b.r.height); if (dh > 0.75 && dh < 24) add('align', 'warn', `同排同类容器高度相差 ${dh.toFixed(1)}px`, b.c); }
+      if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center)) add('align', 'error', T(`Left edge is ${dx.toFixed(1)}px off from the item above`, `左缘与上一项相差 ${dx.toFixed(1)}px`), b.c);
+      if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4)) add('align', 'error', T(`Top edge is ${dy.toFixed(1)}px off from the item to its left`, `顶边与左侧一项相差 ${dy.toFixed(1)}px`), b.c);
+      if (side && same && hasBox(a.c) && hasBox(b.c) && dy <= 0.75) { const dh = Math.abs(a.r.height - b.r.height); if (dh > 0.75 && dh < 24) add('align', 'warn', T(`Height differs by ${dh.toFixed(1)}px from the similar container beside it`, `同排同类容器高度相差 ${dh.toFixed(1)}px`), b.c); }
     }
   }
 
@@ -177,22 +178,22 @@
     if (e instanceof SVGElement || e.matches('option, input[type=range], input[type=checkbox], input[type=radio]')) continue;
     const s = S(e); const bad = new Set();
     for (const k of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap', 'marginTop', 'marginBottom']) { const v = P(s[k]); if (v > 0 && v < 200 && !okSpace(v)) bad.add(`${k} ${Math.round(v * 10) / 10}px`); }
-    if (bad.size) add('space-scale', 'warn', `${[...bad].slice(0, 3).join('，')} 不在间距阶内`, e);
+    if (bad.size) add('space-scale', 'warn', T(`Not on the spacing scale: ${[...bad].slice(0, 3).join(', ')}`, `${[...bad].slice(0, 3).join('，')} 不在间距阶内`), e);
     const rad = P(s.borderTopLeftRadius), rr = e.getBoundingClientRect();
-    if (rad && !s.borderTopLeftRadius.includes('%') && rad < Math.min(rr.width, rr.height) / 2 && !cfg.radii.some((x) => Math.abs(x - rad) < 0.6 || Math.abs(x - 1 - rad) < 0.1)) add('radius', 'warn', `圆角 ${rad}px 不在圆角阶内`, e);
+    if (rad && !s.borderTopLeftRadius.includes('%') && rad < Math.min(rr.width, rr.height) / 2 && !cfg.radii.some((x) => Math.abs(x - rad) < 0.6 || Math.abs(x - 1 - rad) < 0.1)) add('radius', 'warn', T(`Corner radius ${rad}px is not on the scale`, `圆角 ${rad}px 不在圆角阶内`), e);
   }
 
   // 11 层级
   const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName)).map((e) => ({ e, l: +e.tagName[1], z: P(S(e).fontSize) }));
   const h1 = hs.filter((h) => h.l === 1);
-  if (h1.length !== 1) add('hierarchy', 'error', `页面有 ${h1.length} 个 h1，应当只有 1 个`, h1[1]?.e);
-  for (let i = 1; i < hs.length; i++) if (hs[i].l > hs[i - 1].l + 1) add('hierarchy', 'warn', `标题从 h${hs[i - 1].l} 跳到 h${hs[i].l}`, hs[i].e);
-  for (const h of hs) { const up = hs.filter((o) => o.l < h.l).sort((a, b) => a.z - b.z)[0]; if (up && h.z > up.z + 0.5) add('hierarchy', 'error', `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`, h.e); }
+  if (h1.length !== 1) add('hierarchy', 'error', T(`The page needs exactly one h1. Found: ${h1.length}`, `页面有 ${h1.length} 个 h1，应当只有 1 个`), h1[1]?.e);
+  for (let i = 1; i < hs.length; i++) if (hs[i].l > hs[i - 1].l + 1) add('hierarchy', 'warn', T(`Headings jump from h${hs[i - 1].l} to h${hs[i].l}`, `标题从 h${hs[i - 1].l} 跳到 h${hs[i].l}`), hs[i].e);
+  for (const h of hs) { const up = hs.filter((o) => o.l < h.l).sort((a, b) => a.z - b.z)[0]; if (up && h.z > up.z + 0.5) add('hierarchy', 'error', T(`h${h.l} (${h.z}px) is larger than h${up.l} (${up.z}px)`, `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`), h.e); }
   const prim = rgba(cfg.primary).join();
   const pri = controls.filter((e) => rgba(S(e).backgroundColor).join() === prim && !e.closest('dialog, [role=dialog]') && !e.matches('[role=tab], [aria-current], [aria-pressed], [aria-selected]'));
-  if (pri.length > cfg.maxPrimary) add('hierarchy', 'warn', `同一页有 ${pri.length} 个主按钮，最多 ${cfg.maxPrimary} 个`, pri[1]);
+  if (pri.length > cfg.maxPrimary) add('hierarchy', 'warn', T(`Primary buttons on the page: ${pri.length}. Maximum: ${cfg.maxPrimary}`, `同一页有 ${pri.length} 个主按钮，最多 ${cfg.maxPrimary} 个`), pri[1]);
   const combos = new Set(texts.map((t) => `${S(t.e).fontSize}/${S(t.e).fontWeight}`));
-  if (combos.size > 9) add('hierarchy', 'warn', `用了 ${combos.size} 种字号与字重组合，层级会变乱`, null);
+  if (combos.size > 9) add('hierarchy', 'warn', T(`${combos.size} combinations of font size and weight blur the hierarchy`, `用了 ${combos.size} 种字号与字重组合，层级会变乱`), null);
 
   // 12 留白
   const media = 'img, svg, canvas, video, iframe, table, textarea';
@@ -202,20 +203,20 @@
     const inner = [...e.querySelectorAll('*')].filter((c) => (ownText(c) || c.matches(`${media}, input, select, button`)) && all.includes(c)).map((c) => (c.matches(media) || !ownText(c) ? c.getBoundingClientRect() : textRect(c))).filter(Boolean);
     if (!inner.length) continue;
     const void_ = r.bottom - Math.max(...inner.map((i) => i.bottom)) - P(S(e).paddingBottom);
-    if (void_ > 96 && void_ > r.height * 0.3) add('whitespace', 'warn', `容器底部空着 ${Math.round(void_)}px（占高度 ${Math.round((void_ / r.height) * 100)}%）`, e);
-    const g = P(S(e).rowGap), pad = P(S(e).paddingTop); if (pad > 0 && g > pad * 1.6) add('whitespace', 'warn', `组内间距 ${g}px 大于容器内边距 ${pad}px，分组关系会反`, e);
+    if (void_ > 96 && void_ > r.height * 0.3) add('whitespace', 'warn', T(`Bottom ${Math.round(void_)}px of the container is empty (${Math.round((void_ / r.height) * 100)}% of its height)`, `容器底部空着 ${Math.round(void_)}px（占高度 ${Math.round((void_ / r.height) * 100)}%）`), e);
+    const g = P(S(e).rowGap), pad = P(S(e).paddingTop); if (pad > 0 && g > pad * 1.6) add('whitespace', 'warn', T(`The ${g}px gap inside the group is larger than the ${pad}px padding around it, which breaks the grouping`, `组内间距 ${g}px 大于容器内边距 ${pad}px，分组关系会反`), e);
   }
   if (vw >= 1000) {
     const xs = [...texts.map((t) => t.r), ...all.filter((e) => e.matches(media)).map((e) => e.getBoundingClientRect())].filter((r) => r.right <= vw + 1);
-    if (xs.length) { const L = Math.min(...xs.map((r) => r.left)), Rr = vw - Math.max(...xs.map((r) => r.right)); if (Math.abs(Rr - L) > vw * 0.22) add('whitespace', 'warn', `内容左侧留白 ${Math.round(L)}px、右侧 ${Math.round(Rr)}px，重心偏向一边`, null); }
+    if (xs.length) { const L = Math.min(...xs.map((r) => r.left)), Rr = vw - Math.max(...xs.map((r) => r.right)); if (Math.abs(Rr - L) > vw * 0.22) add('whitespace', 'warn', T(`Empty space is ${Math.round(L)}px on the left and ${Math.round(Rr)}px on the right, so the page leans to one side`, `内容左侧留白 ${Math.round(L)}px、右侧 ${Math.round(Rr)}px，重心偏向一边`), null); }
   }
 
   // 13 图片与可访问名称
-  for (const i of document.images) if (visible(i) && i.complete && !i.naturalWidth) add('broken', 'error', '图片加载失败', i);
-  for (const i of document.images) if (!i.hasAttribute('alt')) add('a11y', 'error', '图片缺少 alt', i);
+  for (const i of document.images) if (visible(i) && i.complete && !i.naturalWidth) add('broken', 'error', T('Image did not load', '图片加载失败'), i);
+  for (const i of document.images) if (!i.hasAttribute('alt')) add('a11y', 'error', T('Image has no alt', '图片缺少 alt'), i);
   for (const e of controls) {
     const t = (e.innerText || '').trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.value && e.matches('[type=submit],[type=button]') || e.querySelector('img[alt]:not([alt=""]), svg title') || (e.labels && e.labels.length) || e.closest('label');
-    if (!t) add('a11y', 'error', e.matches('input, select, textarea') ? '输入控件没有标签' : '控件没有可访问名称', e);
+    if (!t) add('a11y', 'error', e.matches('input, select, textarea') ? T('Input has no label', '输入控件没有标签') : T('Control has no accessible name', '控件没有可访问名称'), e);
   }
   return out;
 }

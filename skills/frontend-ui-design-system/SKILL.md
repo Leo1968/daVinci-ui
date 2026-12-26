@@ -23,10 +23,10 @@ description: 用 Apple HIG、Material Design 3、Fluent 2、IBM Carbon 四套官
 ```bash
 node <skill>/scripts/init.mjs --system carbon \
   --product "冷链车队的温度监测台" --users "轮班调度员，盯屏时间长" \
-  --reason "表格和告警密集，需要高信息密度" --brand "#0b6e4f"
+  --reason "表格和告警密集，需要高信息密度" --brand "#0b6e4f" --lang zh
 ```
 
-`--brand` 可省略。它会生成 `DESIGN.md`、`design/tokens.css`、`design/base.css`，检测到 Tailwind 时另出主题文件，并在 `AGENTS.md` 和 `CLAUDE.md` 写入规则，让各工具以后自动遵守。
+`--brand` 可省略。`--lang` 决定 `DESIGN.md`、规则文件和脚本提示的语言：默认 `en`，项目用中文时传 `--lang zh`。选定后记在 `DESIGN.md` 里，其他脚本自动沿用。它会生成 `DESIGN.md`、`design/tokens.css`、`design/base.css`，检测到 Tailwind 时另出主题文件，并在 `AGENTS.md` 和 `CLAUDE.md` 写入规则，让各工具以后自动遵守。
 
 3. 读生成的 `DESIGN.md`，把 Overview 里不贴合产品的描述改掉。
 
@@ -78,7 +78,7 @@ node <skill>/scripts/audit.mjs http://localhost:3000/ http://localhost:3000/orde
 
 ## 其他情况
 
-- **用户不用中文**：用用户的语言汇报。生成 `DESIGN.md` 后把正文译成项目使用的语言，front matter 里的 token 和英文小节标题保持不变。
+- **中英文以外的语言**：用用户的语言汇报。用 `--lang en` 生成 `DESIGN.md`，再把正文译成项目使用的语言，front matter 里的 token 和英文小节标题保持不变。
 - **原生 App**（SwiftUI、Compose、WinUI）：`DESIGN.md` 同样适用，优先用系统组件和系统颜色。`audit.mjs` 只能渲染网页，改用模拟器截图，按 `visual-review.md` 看。
 - **只要求审查**：运行第 4 步，按严重程度列出问题和位置，不改代码。
 - **给其他工具安装**：`node <skill>/scripts/init.mjs --install project`（本项目）或 `--install user`（所有项目）。

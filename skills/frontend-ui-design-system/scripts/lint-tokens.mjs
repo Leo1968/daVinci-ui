@@ -3,11 +3,14 @@
 // 退出码：0 通过；1 有硬编码；2 参数问题。单行豁免：在该行写 ds-ignore 并说明原因。
 import fs from 'node:fs';
 import path from 'node:path';
+import { T } from './lib/lang.mjs';
 import { findDesign, loadDesign, px, toCss } from './lib/design.mjs';
 
-const argv = process.argv.slice(2); const i = argv.indexOf('--design');
+const argv = process.argv.slice(2);
+const j = argv.indexOf('--lang'); if (j >= 0) argv.splice(j, 2);
+const i = argv.indexOf('--design');
 const design = i >= 0 ? argv.splice(i, 2)[1] : findDesign();
-if (!argv.length || !design) { console.error(argv.length ? '找不到 DESIGN.md。先运行 init.mjs。' : '用法：node lint-tokens.mjs <文件或目录>...'); process.exit(2); }
+if (!argv.length || !design) { console.error(argv.length ? T('DESIGN.md not found. Run init.mjs first.', '找不到 DESIGN.md。先运行 init.mjs。') : T('Usage: node lint-tokens.mjs <file or folder>... [--lang en|zh]', '用法：node lint-tokens.mjs <文件或目录>...')); process.exit(2); }
 const D = loadDesign(design);
 const defined = new Set([...toCss(D).matchAll(/(--ds-[\w-]+):/g)].map((m) => m[1]));
 const okPx = new Set([0, 1, 2, ...Object.values(D.spacing), ...D.breakpoints.flatMap((b) => [b.margin, b.gutter])]);
@@ -15,7 +18,7 @@ const okRad = new Set(Object.values(D.rounded).map(px)); const okFont = new Set(
 const okBp = new Set(D.breakpoints.flatMap((b) => [b.from, b.from - 1, b.from - 0.02]));
 const EXT = /\.(css|scss|less|html?|vue|svelte|astro|jsx?|tsx?)$/; const SKIP = /node_modules|\.git|dist|build|\.next|coverage|design\/(tokens|tailwind)|tailwind\.preset|\.min\.|\/skills\//;
 const files = []; const walk = (f) => { if (SKIP.test(f)) return; const s = fs.statSync(f); if (s.isDirectory()) fs.readdirSync(f).forEach((x) => walk(path.join(f, x))); else if (EXT.test(f)) files.push(f); };
-argv.forEach((a) => (fs.existsSync(a) ? walk(a) : (console.error(`不存在：${a}`), process.exit(2))));
+argv.forEach((a) => (fs.existsSync(a) ? walk(a) : (console.error(T(`Not found: ${a}`, `不存在：${a}`)), process.exit(2))));
 const near = (v, set) => [...set].filter((x) => Number.isFinite(x)).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
 const hits = []; const PROP = /(?:^|[\s;{"'(,])(padding|margin|gap|row-gap|column-gap|inset|padding-[\w-]+|margin-[\w-]+|paddingTop|paddingBottom|paddingLeft|paddingRight|marginTop|marginBottom|marginLeft|marginRight|border-radius|borderRadius|font-size|fontSize)\s*:\s*([^;}\n]+)/g;
 for (const f of files) {
@@ -25,17 +28,17 @@ for (const f of files) {
     let l = raw.replace(/\/\*.*?\*\//g, ''); if (block) { const e = l.indexOf('*/'); if (e < 0) return; l = l.slice(e + 2); block = false; } if (l.includes('/*')) { block = true; l = l.slice(0, l.indexOf('/*')); }
     const at = `${path.relative(process.cwd(), f)}:${n + 1}`; const push = (m) => hits.push(`${at}  ${m}`);
     const styled = /[:=]|\[#/.test(l) && !/^\s*(import|\/\/)/.test(l) && !/href=["']#|url\(#|id=["']/.test(l);
-    if (styled) for (const m of l.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\([^)v]*\)/gi)) push(`颜色 ${m[0]} 写死，改用 var(--ds-color-*)`);
+    if (styled) for (const m of l.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\([^)v]*\)/gi)) push(T(`Hard-coded color ${m[0]}. Use var(--ds-color-*)`, `颜色 ${m[0]} 写死，改用 var(--ds-color-*)`));
     // 未定义的变量会让整条声明失效，页面不报错，只是间距或颜色悄悄没了
-    for (const m of l.matchAll(/var\((--ds-[\w-]+)/g)) if (!defined.has(m[1]) && !m[1].endsWith('-')) { const num = m[1].match(/^--ds-space-(\d+)$/); push(`${m[1]} 没有定义${num ? `，最近是 --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`); }
+    for (const m of l.matchAll(/var\((--ds-[\w-]+)/g)) if (!defined.has(m[1]) && !m[1].endsWith('-')) { const num = m[1].match(/^--ds-space-(\d+)$/); push(T(`${m[1]} is not defined${num ? `. Nearest is --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`, `${m[1]} 没有定义${num ? `，最近是 --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`)); }
     for (const m of l.matchAll(PROP)) {
       const set = /radius/i.test(m[1]) ? okRad : /font/i.test(m[1]) ? okFont : okPx;
-      for (const v of m[2].replace(/var\([^)]*\)|calc\([^)]*\)/g, '').matchAll(/(-?[\d.]+)(px|rem)\b/g)) { const z = Math.abs(px(v[0])); if (!set.has(z)) push(`${m[1]}: ${v[0]} 不在阶内，最近是 ${near(z, set)}px`); }
+      for (const v of m[2].replace(/var\([^)]*\)|calc\([^)]*\)/g, '').matchAll(/(-?[\d.]+)(px|rem)\b/g)) { const z = Math.abs(px(v[0])); if (!set.has(z)) push(T(`${m[1]}: ${v[0]} is off the scale. Nearest is ${near(z, set)}px`, `${m[1]}: ${v[0]} 不在阶内，最近是 ${near(z, set)}px`)); }
     }
-    for (const m of l.matchAll(/@media[^{]*?(?:min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!okBp.has(px(m[1] + m[2]))) push(`断点 ${m[1]}${m[2]} 不在 DESIGN.md，可用 ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`);
-    for (const m of l.matchAll(/\b(?:p|m|gap|space|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|text|bg|border|rounded)(?:-[xytrbl])?-\[([^\]]+)\]/g)) if (!/var\(/.test(m[1])) push(`Tailwind 任意值 ${m[0]}，改用主题里的 token`);
+    for (const m of l.matchAll(/@media[^{]*?(?:min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!okBp.has(px(m[1] + m[2]))) push(T(`Breakpoint ${m[1]}${m[2]} is not in DESIGN.md. Available: ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`, `断点 ${m[1]}${m[2]} 不在 DESIGN.md，可用 ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`));
+    for (const m of l.matchAll(/\b(?:p|m|gap|space|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|text|bg|border|rounded)(?:-[xytrbl])?-\[([^\]]+)\]/g)) if (!/var\(/.test(m[1])) push(T(`Tailwind arbitrary value ${m[0]}. Use a token from the theme`, `Tailwind 任意值 ${m[0]}，改用主题里的 token`));
   });
 }
-console.log(hits.length ? `${files.length} 个文件，${hits.length} 处绕过 token：` : `${files.length} 个文件，没有绕过 token 的写法。`);
-hits.slice(0, 40).forEach((h) => console.log(`  ${h}`)); if (hits.length > 40) console.log(`  另有 ${hits.length - 40} 处`);
+console.log(hits.length ? T(`Files: ${files.length}. Places that bypass tokens: ${hits.length}`, `${files.length} 个文件，${hits.length} 处绕过 token：`) : T(`Files: ${files.length}. Nothing bypasses the tokens.`, `${files.length} 个文件，没有绕过 token 的写法。`));
+hits.slice(0, 40).forEach((h) => console.log(`  ${h}`)); if (hits.length > 40) console.log(T(`  ${hits.length - 40} more`, `  另有 ${hits.length - 40} 处`));
 process.exit(hits.length ? 1 : 0);

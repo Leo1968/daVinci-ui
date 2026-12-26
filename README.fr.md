@@ -1,6 +1,6 @@
 # daVinci UI
 
-[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | **Français** | [Español](README.es.md)
+[English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | **Français** | [Español](README.es.md)
 
 daVinci est un agent qui conçoit des interfaces et les vérifie. Il choisit pour votre produit l’un des quatre systèmes de design publics (Apple HIG, Material 3, Fluent 2 ou IBM Carbon), le consigne dans le fichier `DESIGN.md` de votre projet et s’en sert pour développer. Il affiche ensuite la page dans un vrai navigateur, aux largeurs ordinateur, tablette et téléphone, repère les débordements, les chevauchements, les défauts d’alignement ou les contrastes trop faibles, puis les corrige.
 
@@ -40,7 +40,7 @@ Demande à daVinci de définir un système de design pour ce projet, couleur de 
 - Playwright, pour les vérifications par capture d’écran. S’il est absent, le script affiche la commande qui l’installe dans votre projet.
 - Les vérifications automatiques ne fonctionnent que sur les pages web. Une application native peut utiliser les règles de design, mais vous devez fournir les captures d’écran.
 
-**Langue :** daVinci répond dans votre langue. Les messages des scripts, les instructions intégrées et les modèles de `DESIGN.md` sont pour l’instant rédigés en chinois. L’agent a pour consigne de traduire le texte de `DESIGN.md` dans la langue de votre projet.
+**Langue :** daVinci répond dans votre langue. Les messages des scripts et `DESIGN.md` existent en anglais (par défaut) et en chinois (`--lang zh`). Pour les autres langues, l’agent a pour consigne de traduire le texte de `DESIGN.md`. Ses instructions intégrées sont rédigées en chinois.
 
 ## Ce qu’il lit, écrit et exécute
 
