@@ -1,37 +1,37 @@
-# 选一套设计体系
+# Choose a design system
 
-一个产品只用一套。混用两套会让间距、圆角、交互习惯互相打架。
+Use one system per product. If you mix two, their spacing, corners and interaction habits work against each other.
 
-## 先看硬条件
+## Hard conditions first
 
-按顺序判断，命中就定下来：
+Go through these in order and stop at the first match:
 
-1. `package.json` 里已有官方组件库：沿用它。`@carbon/*` → carbon；`@fluentui/*` → fluent；`@material/web`、`@mui/material`、`vuetify` → material。
-2. 原生平台：iOS、iPadOS、macOS → apple；Android → material；Windows 桌面、Office 或 Teams 插件 → fluent。
-3. 现有界面已经明显接近某一套：选它，改动最小。
+1. `package.json` already has an official component library. Keep it: `@carbon/*` → carbon; `@fluentui/*` → fluent; `@material/web`, `@mui/material` or `vuetify` → material.
+2. The product is native: iOS, iPadOS or macOS → apple; Android → material; Windows desktop, or an Office or Teams add-in → fluent.
+3. The current UI is already clearly close to one system. Choose that one, because it needs the fewest changes.
 
-同时有 iOS 和 Android 原生端时，两端各用本平台的规范，只统一品牌色、用词和信息结构。
+If the product has both an iOS and an Android app, each follows its own platform. Share only the brand color, wording and information structure.
 
-## 网页产品按任务选
+## Choose by task for web products
 
-| 用户在做什么 | 选 | 理由 |
+| What users do | Choose | Why |
 |---|---|---|
-| 对比和监控大量数据：运维台、数据平台、资料库、合规与审计 | carbon | 16 列栅格，24–64px 五档表格行高，层色分区不靠阴影 |
-| 办公效率：审批、协作、内部工具、管理后台，表单多于图表 | fluent | 14px 正文和 32px 控件紧凑而不挤，操作习惯接近办公软件 |
-| 面向大众、手机和电脑都用，操作多：电商、出行、学习、社区 | material | 五档断点配导航和窗格的明确换法，触控尺寸最大 |
-| 内容和产品本身是主角：展示页、阅读、个人工具、苹果用户为主 | apple | 层级靠字号和留白，控件退后 |
+| Compare and monitor a lot of data: operations consoles, data platforms, reference databases, compliance and audit | carbon | 16-column grid, five table row heights from 24 to 64px, areas separated by layer color instead of shadow |
+| Office work: approvals, collaboration, internal tools, admin pages with more forms than charts | fluent | 14px body text and 32px controls are compact without crowding, and it works much like office software |
+| Many actions by the general public on phones and computers: shopping, travel, learning, communities | material | Five breakpoints with clear changes of navigation and panes, and the largest touch targets |
+| The content or product is the focus: showcase pages, reading, personal tools, mostly Apple users | apple | Hierarchy comes from size and white space, and controls step back |
 
-拿不准时比较这两点：
+If you're unsure, compare two things:
 
-- **一屏要放多少条数据**：20 条以上选 carbon，10–20 条选 fluent，10 条以下选 material 或 apple。
-- **主要用什么操作**：长时间键盘和鼠标选 carbon 或 fluent；手指选 material 或 apple。
+- **How many records fit on one screen**: 20 or more → carbon, 10–20 → fluent, fewer than 10 → material or apple.
+- **Main input**: long sessions with keyboard and mouse → carbon or fluent; fingers → material or apple.
 
-用户明确点名某一套时照用。如果它和产品明显不合，先按用户说的做，再用一句话说明代价。
+If the user names a system, use it. If it clearly doesn't suit the product, still do as they ask, then state the cost in one sentence.
 
-## 这些体系不负责什么
+## What the systems don't cover
 
-它们给出骨架：间距、字阶、栅格、控件、状态。品牌个性不在里面。品牌官网、活动页可以用它们的间距和字阶打底，字体、图像、配色和版式要按品牌单独设计，并把结果写进 `DESIGN.md`。
+They provide the skeleton: spacing, type scale, grid, controls and states. They don't provide brand personality. A brand site or campaign page can build on their spacing and type scale, but its fonts, images, colors and layout need a design of their own. Record the result in `DESIGN.md`.
 
-## 记录决定
+## Record the decision
 
-把结论写成一句话传给 `init.mjs --reason`，说清是哪个事实决定的，例如「调度员同时盯 40 辆车，需要高密度表格」。不要写「专业、现代」这类换到哪都成立的话。
+Pass the conclusion to `init.mjs --reason` as one sentence that names the deciding fact, such as "Dispatchers watch 40 trucks at once and need dense tables". Don't write something that fits any product, such as "professional and modern".

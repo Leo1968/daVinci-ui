@@ -1,47 +1,47 @@
-# 数值来源与官方组件库
+# Sources of values and official component libraries
 
-核对日期：2026-12-26。`DESIGN.md` 里标「推导」（英文版为 derived）的值官方没有给出，可以按产品调整；没标的来自下列官方来源，改动前先想清楚。
+Checked on 2026-12-26. Values marked "derived" in `DESIGN.md` (`推导` in the Chinese version) are not given by the official source, and you can adjust them to the product. Unmarked values come from the official sources below, so think before you change them.
 
-## 来源
+## Sources
 
-| 体系 | 文档 | 数值取自 |
+| System | Documentation | Values from |
 |---|---|---|
-| Apple | developer.apple.com/design/human-interface-guidelines（网址加 `.md` 可得纯文本）：layout、typography、color、accessibility、buttons、materials | 文档内的规格表 |
-| Material 3 | m3.material.io/foundations/layout/breakpoints 与 grids-spacing | npm `@material/web` 2.5.0 的 `tokens/versions/latest` |
-| Fluent 2 | fluent2.microsoft.design：layout、elevation、shapes、color | npm `@fluentui/tokens` 1.0.0-alpha.25，`react-button` / `react-table` / `react-input` 的样式源码 |
-| Carbon | carbondesignsystem.com/elements 与 components | npm `@carbon/layout` 11.65、`themes` 11.88、`type` 11.73、`motion` |
+| Apple | developer.apple.com/design/human-interface-guidelines (add `.md` to a URL for plain text): layout, typography, color, accessibility, buttons, materials | Specification tables in the documentation |
+| Material 3 | m3.material.io/foundations/layout/breakpoints and grids-spacing | npm `@material/web` 2.5.0, `tokens/versions/latest` |
+| Fluent 2 | fluent2.microsoft.design: layout, elevation, shapes, color | npm `@fluentui/tokens` 1.0.0-alpha.25, and the style source of `react-button` / `react-table` / `react-input` |
+| Carbon | carbondesignsystem.com/elements and components | npm `@carbon/layout` 11.65, `themes` 11.88, `type` 11.73, `motion` |
 
-## 哪些是推导的
+## What is derived
 
-- **Apple**：圆角、阴影、动效时长、网页断点和栅格都没有官方数字。HIG 只定义 compact / regular。文字和按钮色用官方的增强对比变体，因为默认系统蓝配白字只有 3.52:1；浅底色按同色相推导。
-- **Material**：列数，以及成功色和警示色。官方给了断点、边距、窗格宽度。
-- **Fluent**：各断点的边距和 gutter（官方只要求 4 的倍数）、导航宽度。文档页的圆角命名与 token 包不同（文档 Large 为 8px，包里 `borderRadiusLarge` 为 6px、`XLarge` 为 8px），这里按包。
-- **Carbon**：点按区域 44px；警示标签的底色和文字（官方标签没有黄色款，按其他标签「浅底取 20 阶、深字取 70 阶」的规律从 `@carbon/colors` 取）。`margin` 是官方外边距加 16px 列内边距。
-- **四套共有**：中文长文的 `reading` 行高。四套规范的正文行高都按西文设定，中文多行会显挤。
+- **Apple**: There are no official numbers for corner radii, shadows, motion durations, web breakpoints or grids. HIG defines only compact / regular. Text and button colors use the official increased-contrast variants, because white on the default system blue reaches only 3.52:1. Tints are derived from the same hues.
+- **Material**: Column counts, and the success and warning colors. Breakpoints, margins and pane widths are official.
+- **Fluent**: Margins and gutters at each breakpoint (officially they only need to be multiples of 4), and navigation widths. The documentation and the token package name corner radii differently: Large is 8px in the documentation, but in the package `borderRadiusLarge` is 6px and `XLarge` is 8px. This skill follows the package.
+- **Carbon**: The 44px hit area, and the fill and text of warning chips. Carbon has no yellow tag, so these follow the pattern of its other tags, with a step 20 fill and step 70 text from `@carbon/colors`. `margin` is the official outer margin plus 16px of column padding.
+- **All four**: The line height of `reading`. The systems set body line heights for Latin text, which looks cramped in several lines of Chinese, Japanese or Korean.
 
-## 字体
+## Fonts
 
-`tokens.css` 只写字体名，不带字体文件。
+`tokens.css` contains font names only, not font files.
 
-- **Carbon**：安装 `@ibm/plex-sans`，中文用 `@ibm/plex-sans-sc`，在入口引入。没引入时退到系统字体，版面仍可用，但不是 Carbon 的样子。
-- **Material**：安装 `@fontsource-variable/roboto` 或自托管 Roboto。
-- **Fluent、Apple**：用系统自带字体，在其他系统上自动退到相近字体。Segoe UI 和 SF Pro 的授权不含网页嵌入，不要打包字体文件。
+- **Carbon**: Install `@ibm/plex-sans`, and `@ibm/plex-sans-sc` for Chinese, and import them at the app's entry point. Without them the page falls back to system fonts. The layout still works, but it won't look like Carbon.
+- **Material**: Install `@fontsource-variable/roboto` or host Roboto yourself.
+- **Fluent and Apple**: Use the fonts that come with the operating system. Other systems fall back to a similar font. The licenses of Segoe UI and SF Pro don't cover web embedding, so don't bundle the font files.
 
-## 官方组件库
+## Official component libraries
 
-项目能用官方库时优先用，状态、键盘操作和无障碍都已做好。
+Prefer the official library when the project can use it. States, keyboard use and accessibility are already taken care of.
 
-| 体系 | React | 其他 |
+| System | React | Other |
 |---|---|---|
-| Carbon | `@carbon/react` | `@carbon/web-components`，Vue、Angular、Svelte 社区版 |
+| Carbon | `@carbon/react` | `@carbon/web-components`, community versions for Vue, Angular and Svelte |
 | Fluent | `@fluentui/react-components` | `@fluentui/web-components` |
-| Material | 无官方 React 版，常用 `@mui/material`（默认外观偏 Material 2，需用主题改） | `@material/web`，Android 用 Jetpack Compose |
-| Apple | 无网页库 | SwiftUI、UIKit、AppKit |
+| Material | No official React version. `@mui/material` is common (it looks closer to Material 2 by default and needs a theme) | `@material/web`, Jetpack Compose on Android |
+| Apple | No web library | SwiftUI, UIKit, AppKit |
 
-换主题时把库的主题变量指向 `--ds-color-*`，不要两套颜色并存。
+When you change the theme, point the library's theme variables to `--ds-color-*`. Don't keep two sets of colors.
 
-## 更新数值
+## Update the values
 
-官方改版后：看 npm 包新版的 token，改 `assets/presets/<体系>.yaml`（数值，两种语言共用），说明文字在 `<体系>.en.md` 和 `<体系>.zh.md`，两份要一起改，运行 `scripts/selftest.mjs`。已有项目的 `DESIGN.md` 不会自动变，需要时手动合并。
+When an official system changes, read the tokens in the new npm package and edit `assets/presets/<system>.yaml`, which holds the values for both languages. The text is in `<system>.en.md` and `<system>.zh.md`, so change both. Then run `scripts/selftest.mjs`. Existing projects keep their `DESIGN.md`, so merge changes by hand where needed.
 
-`DESIGN.md` 采用 Google Labs 的开放格式，可用 `npx @google/design.md@0.5.0 lint DESIGN.md` 校验。它会提示一批 orphaned-tokens，那是因为颜色由 CSS 引用而不是由 components 引用，可忽略。
+`DESIGN.md` uses the open format from Google Labs. You can validate it with `npx @google/design.md@0.5.0 lint DESIGN.md`. It reports a number of orphaned-tokens, because CSS references the colors and components doesn't. You can ignore those.

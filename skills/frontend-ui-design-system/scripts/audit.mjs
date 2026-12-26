@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// 渲染页面，在桌面 / 平板 / 手机 × 明暗主题下截图并自动检查。
-// 用法：node audit.mjs <文件或 URL>... [--design DESIGN.md] [--out design/review] [--themes light,dark]
-//       [--viewports desktop=1440x900,tablet=834x1112,phone=390x844] [--wait 选择器] [--storage state.json]
-//       [--ignore 规则,规则] [--max-primary 1]
-// 退出码：0 无错误；1 有错误；2 环境或参数问题。
+// Renders pages at desktop, tablet and phone widths in light and dark, takes screenshots and checks them.
+// Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--themes light,dark]
+//       [--viewports desktop=1440x900,tablet=834x1112,phone=390x844] [--wait selector] [--storage state.json]
+//       [--ignore rule,rule] [--max-primary 1]
+// Exit codes: 0 no errors, 1 errors found, 2 bad environment or arguments.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const argv = process.argv.slice(2);
 const opt = {}; const targets = [];
 for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else targets.push(argv[i]);
 const die = (m) => { console.error(m); process.exit(2); };
-if (!targets.length) die(T('Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--lang en|zh]', '用法：node audit.mjs <文件或 URL>... [--design DESIGN.md] [--out design/review]'));
+if (!targets.length) die(T('Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--lang en|zh]', 'Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review]'));
 
 async function loadPlaywright() {
   const roots = [process.cwd(), here];
@@ -37,7 +37,7 @@ if (!designFile) die(T('DESIGN.md not found. Run init.mjs first.', '找不到 DE
 let D; try { D = loadDesign(designFile); } catch (e) { die(e.message); }
 const outDir = path.resolve(opt.out ?? path.join(path.dirname(path.resolve(designFile)), 'design/review'));
 fs.mkdirSync(outDir, { recursive: true });
-// 只清掉上一轮自己生成的文件，不动目录里的其他内容
+// Delete only files from the previous run and leave everything else in the folder
 for (const f of fs.readdirSync(outDir)) if (/^sheet-.+\.png$|-(light|dark)(-marked)?\.png$|^report\.(json|md)$/.test(f)) fs.rmSync(path.join(outDir, f));
 const themes = (opt.themes ?? (D.colors.dark ? 'light,dark' : 'light')).split(',');
 const viewports = (opt.viewports ?? 'desktop=1440x900,tablet=834x1112,phone=390x844').split(',').map((v) => { const [, n, w, h] = v.match(/^(\w+)=(\d+)x(\d+)$/) ?? die(T(`Bad viewport format: ${v}`, `视口格式不对：${v}`)); return { name: n, width: +w, height: +h, touch: +w < 600 ? 'phone' : +w < 1100 ? 'tablet' : '' }; });
@@ -107,7 +107,7 @@ for (const t of targets) {
     const real = await page.evaluate(() => document.documentElement.clientWidth);
     if (Math.abs(real - vp.width) > 20) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
     const list = (await run(page, cfgFor(vp.width, theme, vp.touch))).filter((f) => !ignore.has(f.rule));
-    // 桌面有导航、窄屏没有，也没有菜单按钮
+    // Desktop has navigation, but the narrow screen has none and no menu button
     const nav = await page.evaluate(() => { const v = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 2; return { links: [...document.querySelectorAll('nav a, [role=navigation] a')].filter(v).length, menu: [...document.querySelectorAll('[aria-expanded], [aria-haspopup], [popovertarget], summary')].some(v) }; });
     if (!vp.touch) navSeen.set(id, nav.links); else if ((navSeen.get(id) ?? 0) > 1 && !nav.links && !nav.menu) list.push({ rule: 'nav-lost', level: 'error', msg: T(`Desktop shows ${navSeen.get(id)} navigation links. Here there are none, and no menu button`, `桌面有 ${navSeen.get(id)} 个导航入口，这里一个都没有，也没有菜单按钮`), el: 'nav' });
     for (const e of errs) list.push({ rule: 'runtime', level: 'error', msg: e, el: '' });
@@ -133,7 +133,7 @@ for (const t of targets) {
     }
     await ctx.close();
   }
-  // 断点两侧与 320px 只查溢出
+  // On both sides of each breakpoint and at 320px, check overflow only
   const widths = [...new Set([320, ...D.breakpoints.slice(1).flatMap((b) => [b.from - 1, b.from])])];
   const { ctx, page } = await open(t, { width: 320, height: 800, touch: '' }, themes[0]);
   for (const w of widths) {
@@ -141,7 +141,7 @@ for (const t of targets) {
     for (const f of await run(page, { ...cfgFor(w, themes[0], ''), sweep: true })) if (!ignore.has(f.rule)) findings.push({ ...f, page: id, viewport: `${w}px`, theme: themes[0] });
   }
   await ctx.close();
-  // 拼图：一张图看完三个视口
+  // Contact sheet: all three viewports in one image
   for (const [theme, list] of Object.entries(shots)) {
     const colW = { desktop: 860, tablet: 440, phone: 240 };
     const c = await browser.newContext({ viewport: { width: 1640, height: 900 } }); const p = await c.newPage();
@@ -159,7 +159,7 @@ const hasFont = await p.evaluate((f) => { const m = (ff) => { const s = document
 await browser.close();
 for (const x of checkPairs(D)) if (x.kind === 'text') findings.push({ rule: 'contrast', level: 'error', msg: T(`DESIGN.md ${x.mode} ${x.pair} is only ${x.ratio}:1`, `DESIGN.md ${x.mode} ${x.pair} 只有 ${x.ratio}:1`), el: 'DESIGN.md', page: '-', viewport: '-', theme: x.mode });
 
-// 合并同一元素在多个视口、主题下的同一问题
+// Merge the same problem on the same element across viewports and themes
 const groups = new Map();
 for (const f of findings) { const k = [f.page, f.rule, f.level, f.el, f.msg.replace(/-?\d+(\.\d+)?/g, '#')].join('|'); const g = groups.get(k) ?? groups.set(k, { ...f, at: new Set() }).get(k); g.at.add(`${f.viewport}/${f.theme}`); }
 const gs = [...groups.values()].sort((a, b) => (a.level === b.level ? a.rule.localeCompare(b.rule) : a.level === 'error' ? -1 : 1));

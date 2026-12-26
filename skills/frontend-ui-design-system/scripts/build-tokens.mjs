@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// DESIGN.md → design/tokens.css（及 Tailwind 主题）。用法：node build-tokens.mjs [--design DESIGN.md] [--out design] [--tailwind 3|4]
+// DESIGN.md → design/tokens.css (and a Tailwind theme). Usage: node build-tokens.mjs [--design DESIGN.md] [--out design] [--tailwind 3|4]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

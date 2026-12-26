@@ -40,7 +40,7 @@ Pide a daVinci que defina un sistema de diseño para este proyecto, color de mar
 - Playwright, para las revisiones con capturas de pantalla. Si no está, el script muestra el comando para instalarlo en tu proyecto.
 - Las revisiones automáticas solo funcionan con páginas web. Una aplicación nativa puede usar las reglas de diseño, pero tendrás que aportar las capturas.
 
-**Idioma:** daVinci responde en tu idioma. Los mensajes de los scripts y `DESIGN.md` están en inglés (por defecto) y en chino (`--lang zh`). Para otros idiomas, el agente tiene la instrucción de traducir el texto de `DESIGN.md`. Sus instrucciones internas están escritas en chino.
+**Idioma:** daVinci responde en tu idioma. Los mensajes de los scripts y `DESIGN.md` están en inglés (por defecto) y en chino (`--lang zh`). Para otros idiomas, el agente tiene la instrucción de traducir el texto de `DESIGN.md`.
 
 ## Qué lee, escribe y ejecuta
 

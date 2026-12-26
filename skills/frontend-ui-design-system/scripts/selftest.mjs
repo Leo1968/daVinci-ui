@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 自检：四套预设的合格样例都应零错误；缺陷样例里的每类问题都应被抓到。用法：node selftest.mjs
+// Self-test: the good sample must have no errors in all four presets, and the broken sample must trigger every kind of problem. Usage: node selftest.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

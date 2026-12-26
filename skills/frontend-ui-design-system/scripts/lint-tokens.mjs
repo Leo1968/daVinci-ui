@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 扫描源码，找绕过 token 的写法。用法：node lint-tokens.mjs <文件或目录>... [--design DESIGN.md]
-// 退出码：0 通过；1 有硬编码；2 参数问题。单行豁免：在该行写 ds-ignore 并说明原因。
+// Scans source code for values that bypass the tokens. Usage: node lint-tokens.mjs <file or folder>... [--design DESIGN.md]
+// Exit codes: 0 passed, 1 hard-coded values found, 2 bad arguments. To exempt a line, write ds-ignore on it with the reason.
 import fs from 'node:fs';
 import path from 'node:path';
 import { T } from './lib/lang.mjs';
@@ -29,7 +29,7 @@ for (const f of files) {
     const at = `${path.relative(process.cwd(), f)}:${n + 1}`; const push = (m) => hits.push(`${at}  ${m}`);
     const styled = /[:=]|\[#/.test(l) && !/^\s*(import|\/\/)/.test(l) && !/href=["']#|url\(#|id=["']/.test(l);
     if (styled) for (const m of l.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\([^)v]*\)/gi)) push(T(`Hard-coded color ${m[0]}. Use var(--ds-color-*)`, `颜色 ${m[0]} 写死，改用 var(--ds-color-*)`));
-    // 未定义的变量会让整条声明失效，页面不报错，只是间距或颜色悄悄没了
+    // An undefined variable voids the whole declaration. The page shows no error, but the spacing or color silently disappears
     for (const m of l.matchAll(/var\((--ds-[\w-]+)/g)) if (!defined.has(m[1]) && !m[1].endsWith('-')) { const num = m[1].match(/^--ds-space-(\d+)$/); push(T(`${m[1]} is not defined${num ? `. Nearest is --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`, `${m[1]} 没有定义${num ? `，最近是 --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`)); }
     for (const m of l.matchAll(PROP)) {
       const set = /radius/i.test(m[1]) ? okRad : /font/i.test(m[1]) ? okFont : okPx;

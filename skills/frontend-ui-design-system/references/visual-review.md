@@ -1,38 +1,38 @@
-# 看图审查
+# Review the screenshots
 
-脚本负责能算出来的问题。下面这些要看图判断。先看 `sheet-*-light.png`，再看 dark；有标注时打开对应的 `*-marked.png` 定位。
+The scripts handle what can be computed. The points below need your eyes. Look at `sheet-*-light.png` first, then the dark one. If there are markings, open the matching `*-marked.png` to find the spot.
 
-## 看的顺序
+## Order
 
-1. **眯眼看**。把细节忽略掉，最先看到的是不是这页最重要的东西？如果几块一样重，就是没有层级。
-2. **看分组**。不读文字，能不能看出哪些内容是一组？组内间距应明显小于组间，至少差一倍。
-3. **看左边缘**。从上往下扫，正文、标题、卡片的左缘应只有一两条线。每多一条都要有理由。
-4. **看密度**。有没有一块特别挤、旁边一块特别空？大屏右侧有没有空出一大片？
-5. **看每个宽度是否重新安排过**。平板不该是压扁的桌面，手机不该是一长串卡片。主要操作在手机首屏能不能看到？
-6. **读文字，核对数字**。标题、图表、表格里的同一个数要一致。标题在说内容还是在喊口号？按钮说清楚会发生什么了吗？有没有孤零零一个字换行？
-7. **看暗色**。层与层分得开吗？有没有刺眼的纯白块或发灰的文字？
+1. **Squint.** With the details gone, is the most important thing on the page what you see first? If several blocks weigh the same, there is no hierarchy.
+2. **Look at the groups.** Without reading, can you tell what belongs together? Gaps within a group should be clearly smaller than gaps between groups, at most half.
+3. **Follow the left edges.** From top to bottom, text, headings and cards should share one or two lines. Each extra line needs a reason.
+4. **Compare density.** Is one block cramped while the one beside it is empty? Is there a large gap on the right of a wide screen?
+5. **Check that each width has its own arrangement.** A tablet isn't a squeezed desktop, and a phone isn't one long stack of cards. Is the main action visible on the first phone screen?
+6. **Read the text and check the numbers.** The same number must agree in headings, charts and tables. Does the heading state the content or a slogan? Does each button say what will happen? Does a single word or character wrap onto a line of its own?
+7. **Check dark mode.** Can you tell the layers apart? Are there glaring white blocks or washed-out text?
 
-## 常见问题怎么修
+## Common problems
 
-| 看到的 | 多半是因为 | 怎么修 |
+| What you see | Likely cause | Fix |
 |---|---|---|
-| 到处都强调，等于没强调 | 主色、粗体、大字用得太多 | 只留一处最强，其余降为 `body` 和 `on-surface-muted` |
-| 一排同样大小的卡片，看不出重点 | 按组件排版，没按问题排版 | 最关键的一项占两倍宽或换成图，其余并成一行文字 |
-| 看着散 | 间距都一样 | 组内 8–12，组间 32 以上 |
-| 看着乱 | 左缘太多、对齐方式混用 | 全部左对齐，数字列右对齐 |
-| 卡片底部空一截 | 同排卡片内容量差太多 | 重新分配内容，或改成不等宽、不等高的排法 |
-| 图表标签挤在一起 | 刻度太密 | 减少刻度，窄屏只标首尾和极值 |
-| 手机上太长 | 桌面内容照搬 | 次要内容折叠，表格改列表，指标并成一行 |
-| 到处是绿色「正常」标签 | 把常态也做成了强调 | 正常状态用普通文字，只给异常上色 |
-| 图里的文字压在线上 | 标注位置写死 | 放到没有数据经过的一侧。脚本只查文字与文字重叠，线要自己看 |
-| 边框太多，像表格套表格 | 用线分组 | 先去掉线，用间距和底色分 |
-| 输入框横贯整屏 | 控件跟着容器拉满 | 限制表单宽度到 480–560px，短字段（年龄、日期）更窄 |
-| 每行文字太长 | 段落铺满整屏 | 用 `reading`，限制在 45 个汉字内 |
+| Everything is emphasized, so nothing is | Too much primary color, bold or large text | Keep one strongest point and lower the rest to `body` and `on-surface-muted` |
+| A row of equal cards with no focus | Arranged by component, not by question | Give the key item double width or a chart, and merge the rest into one line of text |
+| It looks scattered | All gaps are equal | 8–12 within groups, 32 or more between them |
+| It looks messy | Too many left edges, mixed alignment | Align everything left and number columns right |
+| Empty space at the bottom of a card | Cards in the row hold very different amounts | Move content between them, or use unequal widths and heights |
+| Chart labels run together | Too many ticks | Use fewer ticks. On narrow screens, label only the ends and extremes |
+| Too long on a phone | Desktop content copied as is | Collapse secondary content, turn tables into lists and merge metrics into one line |
+| Green "OK" labels everywhere | The normal state is emphasized | Use plain text for normal and color only for exceptions |
+| Chart text sits on a line | Fixed label position | Move it to a side with no data. The scripts compare only text with text, so check lines yourself |
+| So many borders that it looks like tables in tables | Grouping with lines | Remove the lines first, then separate with spacing and background |
+| Fields as wide as the screen | Controls stretch with the container | Limit forms to 480–560px, and short fields (age, date) to less |
+| Lines of text are too long | Paragraphs fill the screen | Use `reading`, with up to 80 characters per line, or 45 in Chinese, Japanese or Korean |
 
-## 内容压力测试
+## Stress test with content
 
-交付前至少换一次内容再渲染：最长的名称、最大的数字、零条数据、一条报错。真实数据总比设计稿长。
+Before you deliver, change the content and render at least once more: the longest name, the largest number, no data, one error. Real data is always longer than the design.
 
-## 什么时候停
+## When to stop
 
-错误为零，上面七步没有要改的，就停。继续微调通常只是在换口味。
+Stop when there are no errors and the seven steps above turn up nothing to change. Further tweaking is usually just a change of taste.

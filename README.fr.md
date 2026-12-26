@@ -40,7 +40,7 @@ Demande à daVinci de définir un système de design pour ce projet, couleur de 
 - Playwright, pour les vérifications par capture d’écran. S’il est absent, le script affiche la commande qui l’installe dans votre projet.
 - Les vérifications automatiques ne fonctionnent que sur les pages web. Une application native peut utiliser les règles de design, mais vous devez fournir les captures d’écran.
 
-**Langue :** daVinci répond dans votre langue. Les messages des scripts et `DESIGN.md` existent en anglais (par défaut) et en chinois (`--lang zh`). Pour les autres langues, l’agent a pour consigne de traduire le texte de `DESIGN.md`. Ses instructions intégrées sont rédigées en chinois.
+**Langue :** daVinci répond dans votre langue. Les messages des scripts et `DESIGN.md` existent en anglais (par défaut) et en chinois (`--lang zh`). Pour les autres langues, l’agent a pour consigne de traduire le texte de `DESIGN.md`.
 
 ## Ce qu’il lit, écrit et exécute
 

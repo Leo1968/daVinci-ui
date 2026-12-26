@@ -40,7 +40,7 @@ npx github:Leo1968/daVinci-ui
 - 截图检查需要 Playwright。没有时脚本会给出安装命令，装在你的项目里。
 - 自动检查只支持网页。原生 App 可以用它的规范，截图要自己提供。
 
-**语言：** daVinci 用你的语言回复。脚本提示和 `DESIGN.md` 有英文（默认）和中文（`--lang zh`）两版；其他语言由 agent 翻译 `DESIGN.md` 的正文。agent 的内置说明用中文写成。
+**语言：** daVinci 用你的语言回复。脚本提示和 `DESIGN.md` 有英文（默认）和中文（`--lang zh`）两版；其他语言由 agent 翻译 `DESIGN.md` 的正文。
 
 ## 它会读写和运行什么
 

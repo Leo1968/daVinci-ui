@@ -40,7 +40,7 @@ const agentAt = (t) => ({
 const body = fs.readFileSync(path.join(root, 'templates/daVinci.md'), 'utf8').trim();
 const desc = fs.readFileSync(path.join(root, 'templates/description.txt'), 'utf8').trim();
 const render = (t) => {
-  // 项目内用相对路径，团队成员克隆后仍然有效
+  // Relative paths inside a project still work after teammates clone it
   const dir = project ? path.relative(project, skillAt(t)).split(path.sep).join('/') : skillAt(t).split(path.sep).join('/');
   const text = body.replaceAll('{{SKILL}}', () => dir);
   if (t === 'codex') return `# ${MARK}\nname = "${AGENT}"\ndescription = ${JSON.stringify(desc)}\ndeveloper_instructions = '''\n${text}\n'''\n`;
@@ -58,7 +58,7 @@ for (const t of tools) {
   const s = skillAt(t), a = agentAt(t);
   if (o.uninstall) {
     if (ours(a)) act('remove', a, () => fs.rmSync(a));
-    // 其他工具还在用共享的 Skill 目录时先保留
+    // Keep the shared skill folder while another tool still uses it
     const shared = Object.keys(TOOLS).some((x) => !tools.includes(x) && skillAt(x) === s && ours(agentAt(x)));
     if (fs.existsSync(path.join(s, 'SKILL.md')) && !shared) act('remove', s, () => fs.rmSync(s, { recursive: true }));
     continue;

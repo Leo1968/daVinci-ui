@@ -1,4 +1,4 @@
-// 在页面内执行。返回 [{rule, level, msg, el, rect}]。cfg 来自 DESIGN.md。
+// Runs inside the page. Returns [{rule, level, msg, el, rect}]. cfg comes from DESIGN.md.
 (cfg) => {
   const T = (en, zh) => (cfg.lang === 'zh' ? zh : en);
   const out = [];
@@ -16,7 +16,7 @@
   const R = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width ?? r.right - r.left, h: r.height ?? r.bottom - r.top });
   const add = (rule, level, msg, e, r) => out.push({ rule, level, msg, el: e ? name(e) : '', rect: r ? R(r) : e ? R(e.getBoundingClientRect()) : null });
 
-  // 颜色统一走 canvas，兼容 oklch / color()
+  // Resolve all colors through canvas, so oklch and color() work too
   const cv = document.createElement('canvas'); cv.width = cv.height = 1;
   const cx = cv.getContext('2d', { willReadFrequently: true });
   const memo = new Map();
@@ -45,7 +45,7 @@
   const scrollerX = (e) => ancestors(e).find((p) => p !== document.body && p !== document.documentElement && /auto|scroll|hidden|clip/.test(S(p).overflowX));
   const layered = (e) => [e, ...ancestors(e)].some((p) => /fixed|sticky/.test(S(p).position));
   const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
-  // 行内框高度含字体的上下空白，按 1em 收缩到字面，避免把正常行距误判为重叠
+  // Inline boxes include space above and below the glyphs. Shrink them to 1em so that normal leading is not taken for overlap
   const textRect = (e) => {
     let u = null; const z = P(S(e).fontSize);
     for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) {
@@ -61,11 +61,11 @@
   const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
   const controls = all.filter((e) => e.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=menuitem], [role=link], [role=option]'));
 
-  // 1 溢出视口
+  // 1 Overflow past the viewport
   {
     const scrollW = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     const off = all.filter((e) => { const r = e.getBoundingClientRect(); return r.right + sx > vw + 1 && !scrollerX(e) && S(e).position !== 'fixed'; });
-    // 真正撑开页面的是比父元素更靠右的那一个
+    // The element that really widens the page extends further right than its parent
     const deepest = off.filter((e) => e.parentElement === document.body || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1);
     if (scrollW > vw + 1 || deepest.length) {
       const list = deepest.length ? deepest : [document.body];
@@ -77,13 +77,13 @@
 
   for (const { e, r } of texts) {
     const s = S(e);
-    // 2 文字被裁切
+    // 2 Clipped text
     if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) {
       if (s.textOverflow === 'ellipsis') { if (!e.title && !e.getAttribute('aria-label')) add('clip', 'warn', T('Truncated with an ellipsis, with no title or aria-label for the full text', '省略号截断，但没有 title 或 aria-label 给出全文'), e); }
       else add('clip', 'error', T(`Text is cut off by ${e.scrollWidth - e.clientWidth}px horizontally`, `文字被横向裁掉 ${e.scrollWidth - e.clientWidth}px`), e);
     }
     if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
-    // 3 文字溢出或贴近容器边
+    // 3 Text outside its container or too close to its edge
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
     if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
       const b = box.getBoundingClientRect();
@@ -95,7 +95,7 @@
         else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(r.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(r.top - b.top)}px`), e, r);
       }
     }
-    // 4 对比度
+    // 4 Contrast
     const dis = e.closest(':disabled, [aria-disabled=true]');
     if (!dis) {
       const chain = []; let img = false;
@@ -108,11 +108,11 @@
         if (k < min - 0.01) add('contrast', 'error', T(`Contrast is ${k.toFixed(2)}:1, needs ${min}:1`, `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`), e, r);
       }
     }
-    // 5 字号与页边距
+    // 5 Font size and page margin
     const z = Math.round(P(s.fontSize) * 100) / 100;
     if (!cfg.fontSizes.some((f) => Math.abs(f - z) < 0.3)) add('type-scale', 'warn', T(`Font size ${z}px is not on the type scale`, `字号 ${z}px 不在字阶内`), e, r);
     if (!layered(e) && r.left + sx < cfg.margin - 1 && r.left + sx >= 0 && !scrollerX(e) && r.width > 8 && vw < 1000) add('page-margin', 'error', T(`Text is ${Math.round(r.left + sx)}px from the screen edge. The page margin is ${cfg.margin}px`, `文字距屏幕左边 ${Math.round(r.left + sx)}px，页边距应为 ${cfg.margin}px`), e, r);
-    // 6 行长
+    // 6 Line length
     if (e.matches('p, li, dd, blockquote') && r.height > P(s.lineHeight) * 1.6) {
       const t = e.innerText || ''; const cjk = (t.match(/[\u3400-\u9fff]/g) || []).length > t.length * 0.3;
       const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', T(`About ${Math.round(n)} characters per line. Keep it under ${cjk ? '45 for Chinese, Japanese or Korean' : '80'}`, `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`), e, r);
@@ -120,7 +120,7 @@
     }
   }
 
-  // 7 重叠
+  // 7 Overlap
   const clipTo = (e, r) => { let c = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) { const b = p.getBoundingClientRect(); c = { left: Math.max(c.left, b.left), top: Math.max(c.top, b.top), right: Math.min(c.right, b.right), bottom: Math.min(c.bottom, b.bottom) }; } } return c.right - c.left > 1 && c.bottom - c.top > 1 ? c : null; };
   const items = [...texts.map(({ e, r }) => ({ e, r: clipTo(e, r) })), ...controls.map((e) => ({ e, r: clipTo(e, e.getBoundingClientRect()), c: 1 }))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
   let hits = 0;
@@ -132,7 +132,7 @@
     if (w > 2 && h > 4) { const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue; add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break; }
   }
 
-  // 8 点按区域
+  // 8 Hit areas
   for (const e of controls) {
     if (e.matches(':disabled')) continue;
     const s = S(e);
@@ -147,7 +147,7 @@
   }
   window.scrollTo(sx, sy);
 
-  // 横向滚动容器把内容藏在右侧
+  // Content hidden to the right of a sideways-scrolling container
   for (const e of all) {
     if (e instanceof SVGElement || !/auto|scroll/.test(S(e).overflowX)) continue;
     const hid = e.scrollWidth - e.clientWidth; if (hid <= 3) continue;
@@ -156,7 +156,7 @@
     add('hidden-scroll', 'warn', hid <= 24 ? T(`Content is ${Math.round(hid)}px wider than its container, so the right edge is cut off`, `内容比容器宽 ${Math.round(hid)}px，右边缘被切掉`) : T(`${Math.round(hid)}px can only be seen by scrolling sideways${cols.length ? `. Hidden columns: ${cols.join(', ')}` : ''}`, `要横向滚动才能看到 ${Math.round(hid)}px${cols.length ? `，被藏住的列：${cols.join('、')}` : ''}`), e);
   }
 
-  // 9 对齐：同类兄弟元素左缘或同行顶边相差几个像素
+  // 9 Alignment: siblings whose left or top edges are a few pixels apart
   for (const p of [document.body, ...all]) {
     const kids = [...p.children].filter((c) => all.includes(c) && !/absolute|fixed/.test(S(c).position) && !(c instanceof SVGElement));
     if (kids.length < 2 || /table-row|table|inline/.test(S(p).display)) continue;
@@ -172,7 +172,7 @@
     }
   }
 
-  // 10 间距、圆角必须来自 token
+  // 10 Spacing and radii must come from tokens
   const okSpace = (v) => v < 1.6 || cfg.spaces.some((s) => Math.abs(s - v) < 0.6 || Math.abs(s - 1 - v) < 0.1);
   for (const e of all) {
     if (e instanceof SVGElement || e.matches('option, input[type=range], input[type=checkbox], input[type=radio]')) continue;
@@ -183,7 +183,7 @@
     if (rad && !s.borderTopLeftRadius.includes('%') && rad < Math.min(rr.width, rr.height) / 2 && !cfg.radii.some((x) => Math.abs(x - rad) < 0.6 || Math.abs(x - 1 - rad) < 0.1)) add('radius', 'warn', T(`Corner radius ${rad}px is not on the scale`, `圆角 ${rad}px 不在圆角阶内`), e);
   }
 
-  // 11 层级
+  // 11 Hierarchy
   const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName)).map((e) => ({ e, l: +e.tagName[1], z: P(S(e).fontSize) }));
   const h1 = hs.filter((h) => h.l === 1);
   if (h1.length !== 1) add('hierarchy', 'error', T(`The page needs exactly one h1. Found: ${h1.length}`, `页面有 ${h1.length} 个 h1，应当只有 1 个`), h1[1]?.e);
@@ -195,7 +195,7 @@
   const combos = new Set(texts.map((t) => `${S(t.e).fontSize}/${S(t.e).fontWeight}`));
   if (combos.size > 9) add('hierarchy', 'warn', T(`${combos.size} combinations of font size and weight blur the hierarchy`, `用了 ${combos.size} 种字号与字重组合，层级会变乱`), null);
 
-  // 12 留白
+  // 12 White space
   const media = 'img, svg, canvas, video, iframe, table, textarea';
   for (const e of all) {
     if (e instanceof SVGElement || !hasBox(e) || e.matches(`${media}, input, select, button, a, tr, td, th, nav, aside, header`)) continue;
@@ -211,7 +211,7 @@
     if (xs.length) { const L = Math.min(...xs.map((r) => r.left)), Rr = vw - Math.max(...xs.map((r) => r.right)); if (Math.abs(Rr - L) > vw * 0.22) add('whitespace', 'warn', T(`Empty space is ${Math.round(L)}px on the left and ${Math.round(Rr)}px on the right, so the page leans to one side`, `内容左侧留白 ${Math.round(L)}px、右侧 ${Math.round(Rr)}px，重心偏向一边`), null); }
   }
 
-  // 13 图片与可访问名称
+  // 13 Images and accessible names
   for (const i of document.images) if (visible(i) && i.complete && !i.naturalWidth) add('broken', 'error', T('Image did not load', '图片加载失败'), i);
   for (const i of document.images) if (!i.hasAttribute('alt')) add('a11y', 'error', T('Image has no alt', '图片缺少 alt'), i);
   for (const e of controls) {

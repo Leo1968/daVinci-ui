@@ -40,7 +40,7 @@ Have daVinci set up a design system for this project, brand color #0b6e4f
 - Playwright, for the screenshot checks. If it's missing, the script prints the command that installs it in your project.
 - Automatic checks work on web pages only. Native apps can use the design rules, but you need to supply the screenshots.
 
-**Language:** daVinci replies in your language. Script messages and `DESIGN.md` come in English (the default) and Chinese (`--lang zh`). For other languages, the agent is told to translate the text of `DESIGN.md`. The agent's built-in instructions are written in Chinese.
+**Language:** daVinci replies in your language. Script messages and `DESIGN.md` come in English (the default) and Chinese (`--lang zh`). For other languages, the agent is told to translate the text of `DESIGN.md`.
 
 ## What it reads, writes and runs
 
