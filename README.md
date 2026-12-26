@@ -1,8 +1,8 @@
 # daVinci UI
 
-daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 四套公开规范里选一套，写成项目里的 `DESIGN.md`，照着实现，再用真实浏览器渲染桌面、平板、手机三个宽度，找出溢出、重叠、错位、对比度不足等问题并修好。
+**简体中文** | [English](README.en.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-*daVinci is a UI designer agent. It picks one of four public design systems for your product, writes it down as `DESIGN.md`, builds with those tokens, then renders the page at three widths in light and dark, finds what broke, and fixes it. It replies in your language. English install steps are the same commands below.*
+daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 四套公开规范里选一套，写成项目里的 `DESIGN.md`，照着实现，再用真实浏览器渲染桌面、平板、手机三个宽度，找出溢出、重叠、错位、对比度不足等问题并修好。
 
 ## 安装
 

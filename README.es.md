@@ -1,0 +1,64 @@
+# daVinci UI
+
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [Français](README.fr.md) | **Español**
+
+daVinci es un agente que crea interfaces y también las revisa. Elige para tu producto uno de cuatro sistemas de diseño públicos (Apple HIG, Material 3, Fluent 2 o IBM Carbon), lo deja escrito en el archivo `DESIGN.md` de tu proyecto y desarrolla a partir de él. Después muestra la página en un navegador real con anchos de escritorio, tableta y teléfono, detecta desbordamientos, solapamientos, desalineaciones, contraste insuficiente y problemas similares, y los corrige.
+
+## Instalación
+
+**Claude Code**
+
+```
+/plugin install davinci-ui --marketplace Leo1968/daVinci-ui
+```
+
+En versiones anteriores, hazlo en dos pasos: `/plugin marketplace add Leo1968/daVinci-ui` y luego `/plugin install davinci-ui@leo1968`.
+
+**Codex, Muse Code, Antigravity**
+
+```bash
+npx github:Leo1968/daVinci-ui
+```
+
+También puedes descargarlo primero: `git clone https://github.com/Leo1968/daVinci-ui` y luego `node daVinci-ui/install.mjs`. El instalador detecta qué herramientas tienes y configura cada una. Usa `--dry-run` para ver qué archivos escribiría, `--project .` para instalarlo en un solo proyecto y `--tool codex,muse` para elegir las herramientas.
+
+**claude.ai**
+
+En la página de plugins, elige «Add» y luego «Add marketplace», escribe `Leo1968/daVinci-ui` y añade daVinci UI. El chat web solo carga el skill, no el agente. Cowork y Claude Code cargan ambos.
+
+## Uso
+
+```
+Pide a daVinci que cree una página de lista de pedidos. El equipo de soporte consulta cientos de pedidos al día
+Pide a daVinci que revise todas las páginas de http://localhost:3000. Enumera los problemas sin cambiar el código
+Pide a daVinci que defina un sistema de diseño para este proyecto, color de marca #0b6e4f
+```
+
+## Requisitos
+
+- Node.js 18 o posterior.
+- Playwright, para las revisiones con capturas de pantalla. Si no está, el script muestra el comando para instalarlo en tu proyecto.
+- Las revisiones automáticas solo funcionan con páginas web. Una aplicación nativa puede usar las reglas de diseño, pero tendrás que aportar las capturas.
+
+**Idioma:** daVinci responde en tu idioma. Por ahora, los mensajes de los scripts, las instrucciones internas y las plantillas de `DESIGN.md` están en chino. El agente tiene la instrucción de traducir el texto de `DESIGN.md` al idioma de tu proyecto.
+
+## Qué lee, escribe y ejecuta
+
+- **Al instalar:** copia los archivos del skill y del agente en las carpetas de configuración de las herramientas elegidas. No cambia ningún otro archivo y omite una herramienta que ya tenga otro agente con el mismo nombre.
+- **Al usarlo:** crea `DESIGN.md` y `design/` en tu proyecto, añade un bloque de reglas marcado a `AGENTS.md` y `CLAUDE.md`, y una línea a `.gitignore`. No sobrescribe un `DESIGN.md` existente.
+- **Ejecución:** abre las páginas que indiques en un navegador de tu equipo y hace capturas de pantalla, que los scripts guardan solo en tu equipo.
+- **Red:** los scripts no recopilan datos ni envían nada a ningún servidor. Solo abren las páginas que pidas.
+
+## Desinstalación
+
+Ejecuta `npx github:Leo1968/daVinci-ui --uninstall`. En Claude Code, usa `/plugin uninstall davinci-ui@leo1968`. Los archivos `DESIGN.md` y `design/` de tus proyectos se conservan.
+
+## Mantenimiento
+
+- Para cambiar el comportamiento del agente, edita `templates/daVinci.md` y ejecuta `node build.mjs`.
+- Para cambiar los valores de diseño, edita `skills/frontend-ui-design-system/assets/presets/` y luego ejecuta `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
+- Para publicar una versión nueva, sube `version` tanto en `plugin.json` como en `package.json`. Si no, los usuarios actuales no recibirán la actualización.
+
+## Licencia
+
+MIT. Consulta en [NOTICE.md](NOTICE.md) las fuentes y licencias de los valores de terceros. Este proyecto no está afiliado a Apple, Google, Microsoft ni IBM.
