@@ -22,7 +22,7 @@ npx github:Leo1968/daVinci-ui
 
 也可以先下载再运行：`git clone https://github.com/Leo1968/daVinci-ui`，然后 `node daVinci-ui/install.mjs`。它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
 
-在 Kimi Code 里，agent 的名称是小写的 `davinci`，因为 Kimi Code 会跳过名称含大写字母的 agent。可以用 `kimi --agent davinci` 直接启动。
+agent 在所有工具里都叫 `davinci`。在 Kimi Code 里还可以用 `kimi --agent davinci` 直接启动。
 
 **DeepSeek、GLM 和其他模型**
 
@@ -35,9 +35,9 @@ npx github:Leo1968/daVinci-ui
 ## 使用
 
 ```
-让 daVinci 做一个订单列表页，客服每天要在上面查几百单
-让 daVinci 检查 http://localhost:3000 的所有页面，只列问题不改代码
-让 daVinci 给这个项目定一套设计规范，品牌色 #0b6e4f
+让 davinci 做一个订单列表页，客服每天要在上面查几百单
+让 davinci 检查 http://localhost:3000 的所有页面，只列问题不改代码
+让 davinci 给这个项目定一套设计规范，品牌色 #0b6e4f
 ```
 
 ## 需要什么
@@ -51,7 +51,7 @@ npx github:Leo1968/daVinci-ui
 
 ## 它会读写和运行什么
 
-- **安装时**：把 Skill 和 agent 文件复制到所选工具的配置目录。不改其他文件，遇到同名的 agent 会跳过。
+- **安装时**：把 Skill 和 agent 文件复制到所选工具的配置目录。1.3.0 及更早版本装的旧文件名为 `daVinci`，会自动清理。不改其他文件，遇到同名的 agent 会跳过。
 - **使用时**：在你的项目里写 `DESIGN.md`、`design/`，在 `AGENTS.md` 和 `CLAUDE.md` 里加一段带标记的规则，在 `.gitignore` 里加一行。已有的 `DESIGN.md` 不会被覆盖。
 - **运行**：用本机浏览器打开你指定的页面并截图，截图只存在本机。
 - **网络**：不收集数据，不向任何服务器上报。只访问你让它打开的页面。
@@ -62,7 +62,7 @@ npx github:Leo1968/daVinci-ui
 
 ## 维护
 
-- 改 agent 的行为：编辑 `templates/daVinci.md`，运行 `node build.mjs`。
+- 改 agent 的行为：编辑 `templates/davinci.md`，运行 `node build.mjs`。
 - 改规范数值：编辑 `skills/frontend-ui-design-system/assets/presets/`，再运行 `node skills/frontend-ui-design-system/scripts/selftest.mjs`。
 - 发新版：`plugin.json` 和 `package.json` 的 `version` 都要加，否则已安装的用户收不到更新。
 

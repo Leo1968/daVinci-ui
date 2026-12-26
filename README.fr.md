@@ -22,7 +22,7 @@ npx github:Leo1968/daVinci-ui
 
 Vous pouvez aussi le télécharger d’abord : `git clone https://github.com/Leo1968/daVinci-ui`, puis `node daVinci-ui/install.mjs`. Le programme détecte les outils présents sur votre machine et configure chacun d’eux. Utilisez `--dry-run` pour voir quels fichiers seraient écrits, `--project .` pour l’installer dans un seul projet et `--tool codex,muse` pour choisir les outils.
 
-Dans Kimi Code, l’agent s’appelle `davinci`, car Kimi Code ignore les agents dont le nom contient des majuscules. Vous pouvez le lancer avec `kimi --agent davinci`.
+L’agent s’appelle `davinci` dans tous les outils. Dans Kimi Code, vous pouvez aussi le lancer avec `kimi --agent davinci`.
 
 **DeepSeek, GLM et autres modèles**
 
@@ -35,9 +35,9 @@ Sur la page des plugins, choisissez « Add », puis « Add marketplace », saisi
 ## Utilisation
 
 ```
-Demande à daVinci de créer une page de liste des commandes. Le support y cherche des centaines de commandes par jour
-Demande à daVinci de vérifier toutes les pages de http://localhost:3000. Liste les problèmes sans modifier le code
-Demande à daVinci de définir un système de design pour ce projet, couleur de marque #0b6e4f
+Demande à davinci de créer une page de liste des commandes. Le support y cherche des centaines de commandes par jour
+Demande à davinci de vérifier toutes les pages de http://localhost:3000. Liste les problèmes sans modifier le code
+Demande à davinci de définir un système de design pour ce projet, couleur de marque #0b6e4f
 ```
 
 ## Prérequis
@@ -51,7 +51,7 @@ Demande à daVinci de définir un système de design pour ce projet, couleur de 
 
 ## Ce qu’il lit, écrit et exécute
 
-- **À l’installation :** il copie les fichiers du skill et de l’agent dans les dossiers de configuration des outils choisis. Il ne modifie aucun autre fichier et ignore un outil qui possède déjà un autre agent du même nom.
+- **À l’installation :** il copie les fichiers du skill et de l’agent dans les dossiers de configuration des outils choisis. Il supprime aussi ses propres fichiers d’agent des versions 1.3.0 et antérieures, nommés `daVinci`. Il ne modifie aucun autre fichier et ignore un outil qui possède déjà un autre agent du même nom.
 - **À l’utilisation :** il crée `DESIGN.md` et `design/` dans votre projet, ajoute un bloc de règles balisé à `AGENTS.md` et `CLAUDE.md`, ainsi qu’une ligne à `.gitignore`. Il n’écrase pas un `DESIGN.md` existant.
 - **Exécution :** il ouvre les pages indiquées dans un navigateur sur votre machine et prend des captures d’écran, que les scripts enregistrent uniquement sur votre machine.
 - **Réseau :** les scripts ne collectent aucune donnée et n’envoient rien à aucun serveur. Ils n’ouvrent que les pages demandées.
@@ -62,7 +62,7 @@ Exécutez `npx github:Leo1968/daVinci-ui --uninstall`. Dans Claude Code, utilise
 
 ## Maintenance
 
-- Pour changer le comportement de l’agent, modifiez `templates/daVinci.md` et exécutez `node build.mjs`.
+- Pour changer le comportement de l’agent, modifiez `templates/davinci.md` et exécutez `node build.mjs`.
 - Pour changer les valeurs de design, modifiez `skills/frontend-ui-design-system/assets/presets/`, puis exécutez `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
 - Pour publier une nouvelle version, augmentez `version` dans `plugin.json` et dans `package.json`. Sinon, les utilisateurs existants ne recevront pas la mise à jour.
 

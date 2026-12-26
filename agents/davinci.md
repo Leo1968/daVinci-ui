@@ -1,5 +1,5 @@
 ---
-name: daVinci
+name: davinci
 description: "daVinci, a UI designer agent. Builds, restyles and reviews web UI with the official Apple HIG, Material 3, Fluent 2 and IBM Carbon guidelines, renders it at desktop, tablet and phone widths, and fixes what breaks until the check passes. Use it when the user wants a page, component, dashboard, form or responsive layout, or says that a UI looks bad, is misaligned, has odd spacing or overflows. Not for backend-only work."
 model: inherit
 color: blue

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const SKILL = 'frontend-ui-design-system', AGENT = 'daVinci', MARK = 'davinci-ui';
+const SKILL = 'frontend-ui-design-system', AGENT = 'davinci', OLD_AGENT = 'daVinci', MARK = 'davinci-ui';
 const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigravity: 'Antigravity', kimi: 'Kimi Code', qwen: 'Qwen Code' };
 
 const argv = process.argv.slice(2);
@@ -31,46 +31,48 @@ if (!tools.length) { console.error(T('No supported tool found. Name one with --t
 
 const base = project ?? home;
 const skillAt = (t) => path.join(base, { claude: '.claude/skills', qwen: '.qwen/skills' }[t] ?? '.agents/skills', SKILL);
-// Kimi Code skips agents whose name is not lowercase kebab-case
-const nameFor = (t) => (t === 'kimi' ? AGENT.toLowerCase() : AGENT);
 const agentAt = (t) => ({
   claude: path.join(base, '.claude/agents', `${AGENT}.md`),
   codex: path.join(base, '.codex/agents', `${AGENT}.toml`),
   muse: project ? path.join(base, '.agents/agents', `${AGENT}.md`) : path.join(muse, 'agents', `${AGENT}.md`),
   antigravity: project ? path.join(base, '.agents/agents', `${AGENT}.md`) : path.join(home, '.gemini/config/agents', `${AGENT}.md`),
-  kimi: path.join(project ? path.join(base, '.kimi-code') : kimi, 'agents', `${nameFor('kimi')}.md`),
+  kimi: path.join(project ? path.join(base, '.kimi-code') : kimi, 'agents', `${AGENT}.md`),
   qwen: path.join(base, '.qwen/agents', `${AGENT}.md`),
 })[t];
 
-const body = fs.readFileSync(path.join(root, 'templates/daVinci.md'), 'utf8').trim();
+const body = fs.readFileSync(path.join(root, 'templates/davinci.md'), 'utf8').trim();
 const desc = fs.readFileSync(path.join(root, 'templates/description.txt'), 'utf8').trim();
 const render = (t) => {
   // Relative paths inside a project still work after teammates clone it
   const dir = project ? path.relative(project, skillAt(t)).split(path.sep).join('/') : skillAt(t).split(path.sep).join('/');
   const text = body.replaceAll('{{SKILL}}', () => dir);
   if (t === 'codex') return `# ${MARK}\nname = "${AGENT}"\ndescription = ${JSON.stringify(desc)}\ndeveloper_instructions = '''\n${text}\n'''\n`;
-  return `---\nname: ${nameFor(t)}\ndescription: ${JSON.stringify(desc)}\n---\n<!-- ${MARK} -->\n\n${text}\n`;
+  return `---\nname: ${AGENT}\ndescription: ${JSON.stringify(desc)}\n---\n<!-- ${MARK} -->\n\n${text}\n`;
 };
 
 const VERB = { install: [T('would install', '将安装'), T('installed', '已安装')], remove: [T('would remove', '将删除'), T('removed', '已删除')] };
 const ours = (f) => { try { return fs.readFileSync(f, 'utf8').includes(MARK); } catch { return false; } };
+// Up to 1.3.0 the file was called daVinci. Match the exact name, because macOS and Windows treat both spellings as one file
+const oldAt = (t) => { const a = agentAt(t), dir = path.dirname(a), n = OLD_AGENT + path.extname(a), f = path.join(dir, n); return fs.existsSync(dir) && fs.readdirSync(dir).includes(n) && ours(f) ? f : null; };
 const show = (f) => (f.startsWith(home) ? `~${f.slice(home.length)}` : f);
 const done = new Set(); let skipped = 0;
 const act = (label, f, fn) => { if (done.has(f)) return console.log(T(`  shared     ${show(f)}`, `  共用  ${show(f)}`)); done.add(f); if (!o['dry-run']) fn(); console.log(`  ${VERB[label][o['dry-run'] ? 0 : 1]}  ${show(f)}`); };
 
 for (const t of tools) {
   console.log(TOOLS[t]);
-  const s = skillAt(t), a = agentAt(t);
+  const s = skillAt(t), a = agentAt(t), old = oldAt(t);
   if (o.uninstall) {
+    if (old) act('remove', old, () => fs.rmSync(old));
     if (ours(a)) act('remove', a, () => fs.rmSync(a));
     // Keep the shared skill folder while another tool still uses it
-    const shared = Object.keys(TOOLS).some((x) => !tools.includes(x) && skillAt(x) === s && ours(agentAt(x)));
+    const shared = Object.keys(TOOLS).some((x) => !tools.includes(x) && skillAt(x) === s && (ours(agentAt(x)) || oldAt(x)));
     if (fs.existsSync(path.join(s, 'SKILL.md')) && !shared) act('remove', s, () => fs.rmSync(s, { recursive: true }));
     continue;
   }
   if (fs.existsSync(a) && !ours(a) && !o.force) { console.log(T(`  skipped    ${show(a)} exists and was not written by this installer. Rename it and try again, or overwrite it with --force`, `  跳过  ${show(a)} 已存在且不是本工具写的。改名后重试，或加 --force 覆盖`)); skipped++; continue; }
   act('install', s, () => { fs.rmSync(s, { recursive: true, force: true }); fs.cpSync(path.join(root, 'skills', SKILL), s, { recursive: true }); });
+  if (old) act('remove', old, () => fs.rmSync(old));
   act('install', a, () => { fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, render(t)); });
 }
-if (!o.uninstall && !o['dry-run'] && !skipped) console.log(T('\nRestart the tool, then say: Have daVinci build a ... page', '\n重新打开工具后说：让 daVinci 做一个……页面'));
+if (!o.uninstall && !o['dry-run'] && !skipped) console.log(T('\nRestart the tool, then say: Have davinci build a ... page', '\n重新打开工具后说：让 davinci 做一个……页面'));
 process.exit(skipped ? 1 : 0);
