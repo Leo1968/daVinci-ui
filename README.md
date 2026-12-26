@@ -4,6 +4,8 @@
 
 daVinci is an agent that builds user interfaces and checks them. It picks one of four public design systems for your product (Apple HIG, Material 3, Fluent 2 or IBM Carbon), writes it down as `DESIGN.md` in your project, and builds with it. It then renders the page in a real browser at desktop, tablet and phone widths, finds overflow, overlaps, misalignment, weak contrast and similar problems, and fixes them.
 
+![A sample truck monitoring page at desktop, tablet and phone widths](docs/three-widths.png)
+
 ## Install
 
 **Claude Code**
@@ -23,6 +25,14 @@ npx github:Leo1968/daVinci-ui
 You can also download it first: `git clone https://github.com/Leo1968/daVinci-ui`, then `node daVinci-ui/install.mjs`. The installer finds which of these tools you have and sets up each one. Use `--dry-run` to see which files it would write, `--project .` to install into one project only, and `--tool codex,muse` to choose tools.
 
 The agent is named `davinci` in every tool. In Kimi Code, you can also start it with `kimi --agent davinci`.
+
+**Skill only, through skills.sh**
+
+```bash
+npx skills add Leo1968/daVinci-ui
+```
+
+This works with any tool the `skills` command supports. It installs the design and checking skill, but not the davinci agent.
 
 **DeepSeek, GLM and other models**
 

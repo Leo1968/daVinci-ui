@@ -4,6 +4,8 @@
 
 daVinci es un agente que crea interfaces y también las revisa. Elige para tu producto uno de cuatro sistemas de diseño públicos (Apple HIG, Material 3, Fluent 2 o IBM Carbon), lo deja escrito en el archivo `DESIGN.md` de tu proyecto y desarrolla a partir de él. Después muestra la página en un navegador real con anchos de escritorio, tableta y teléfono, detecta desbordamientos, solapamientos, desalineaciones, contraste insuficiente y problemas similares, y los corrige.
 
+![Una página de ejemplo de seguimiento de camiones con anchos de escritorio, tableta y teléfono](docs/three-widths.png)
+
 ## Instalación
 
 **Claude Code**
@@ -23,6 +25,14 @@ npx github:Leo1968/daVinci-ui
 También puedes descargarlo primero: `git clone https://github.com/Leo1968/daVinci-ui` y luego `node daVinci-ui/install.mjs`. El instalador detecta qué herramientas tienes y configura cada una. Usa `--dry-run` para ver qué archivos escribiría, `--project .` para instalarlo en un solo proyecto y `--tool codex,muse` para elegir las herramientas.
 
 El agente se llama `davinci` en todas las herramientas. En Kimi Code, también puedes iniciarlo con `kimi --agent davinci`.
+
+**Solo el skill, con skills.sh**
+
+```bash
+npx skills add Leo1968/daVinci-ui
+```
+
+Funciona con todas las herramientas compatibles con el comando `skills`. Instala el skill de diseño y revisión, pero no el agente davinci.
 
 **DeepSeek, GLM y otros modelos**
 

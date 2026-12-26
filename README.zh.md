@@ -4,6 +4,8 @@
 
 daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 四套公开规范里选一套，写成项目里的 `DESIGN.md`，照着实现，再用真实浏览器渲染桌面、平板、手机三个宽度，找出溢出、重叠、错位、对比度不足等问题并修好。
 
+![一个货车监测示例页在桌面、平板和手机宽度下的样子](docs/three-widths.png)
+
 ## 安装
 
 **Claude Code**
@@ -23,6 +25,14 @@ npx github:Leo1968/daVinci-ui
 也可以先下载再运行：`git clone https://github.com/Leo1968/daVinci-ui`，然后 `node daVinci-ui/install.mjs`。它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
 
 agent 在所有工具里都叫 `davinci`。在 Kimi Code 里还可以用 `kimi --agent davinci` 直接启动。
+
+**只装 Skill（通过 skills.sh）**
+
+```bash
+npx skills add Leo1968/daVinci-ui
+```
+
+适用于 `skills` 命令支持的所有工具。它只安装负责设计和检查的 Skill，不包含 davinci agent。
 
 **DeepSeek、GLM 和其他模型**
 

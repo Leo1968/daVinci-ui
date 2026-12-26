@@ -4,6 +4,8 @@
 
 daVinci は、画面の制作と検査の両方を行うエージェントです。Apple HIG、Material 3、Fluent 2、IBM Carbon という 4 つの公開デザインシステムから製品に合うものを 1 つ選び、プロジェクト内の `DESIGN.md` にまとめ、それに沿って実装します。その後、実際のブラウザーでデスクトップ、タブレット、スマートフォンの 3 つの幅に表示し、はみ出し、重なり、ずれ、コントラスト不足などを見つけて修正します。
 
+![トラック監視のサンプルページを、デスクトップ、タブレット、スマートフォンの幅で表示した画面](docs/three-widths.png)
+
 ## インストール
 
 **Claude Code**
@@ -23,6 +25,14 @@ npx github:Leo1968/daVinci-ui
 先にダウンロードする場合は、`git clone https://github.com/Leo1968/daVinci-ui` のあとに `node daVinci-ui/install.mjs` を実行します。インストーラーは、お使いの環境にあるツールを探して順に設定します。書き込まれるファイルを事前に確認するには `--dry-run`、特定のプロジェクトだけに入れるには `--project .`、ツールを指定するには `--tool codex,muse` を付けます。
 
 エージェント名は、どのツールでも `davinci` です。Kimi Code では `kimi --agent davinci` で直接起動することもできます。
+
+**スキルだけを入れる（skills.sh）**
+
+```bash
+npx skills add Leo1968/daVinci-ui
+```
+
+`skills` コマンドが対応するすべてのツールで使えます。入るのはデザインと検査のスキルだけで、davinci エージェントは含まれません。
 
 **DeepSeek、GLM などのモデル**
 
