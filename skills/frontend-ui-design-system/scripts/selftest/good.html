@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>合格样例</title>
+<link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css">
+<style>
+main{padding-block:var(--ds-space-32)}
+.card{padding:var(--ds-space-inset);display:grid;gap:var(--ds-space-8);align-content:start;grid-column:span 4}
+.bar{justify-content:space-between;margin-bottom:var(--ds-space-24)}
+</style></head><body><main class="ds-page">
+<div class="ds-row bar"><h1 class="ds-headline">样例页面</h1><button class="ds-btn ds-btn--primary">新建记录</button></div>
+<div class="ds-grid">
+<section class="ds-surface card"><h2 class="ds-subtitle">登录提醒</h2><p class="ds-reading">有新设备登录时发送邮件，可以在这里关闭。</p><div class="ds-row"><button class="ds-btn ds-btn--secondary">修改</button><span class="ds-chip ds-chip--success">已开启</span></div></section>
+<section class="ds-surface card"><h2 class="ds-subtitle">数据导出</h2><p class="ds-reading">导出文件保留七天，过期后需要重新生成。</p><div class="ds-row"><button class="ds-btn ds-btn--secondary">导出</button><span class="ds-chip ds-chip--warning">即将过期</span></div></section>
+<section class="ds-surface card"><h2 class="ds-subtitle">联系方式</h2><label for="m">邮箱</label><input class="ds-field" id="m" placeholder="name@example.com"><p class="ds-muted">用于接收提醒。</p></section>
+</div></main></body></html>

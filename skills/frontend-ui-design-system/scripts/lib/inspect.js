@@ -1,0 +1,221 @@
+// 在页面内执行。返回 [{rule, level, msg, el, rect}]。cfg 来自 DESIGN.md。
+(cfg) => {
+  const out = [];
+  const vw = document.documentElement.clientWidth;
+  const sx = window.scrollX, sy = window.scrollY;
+  const css = new WeakMap();
+  const S = (e) => { let s = css.get(e); if (!s) css.set(e, (s = getComputedStyle(e))); return s; };
+  const P = (v) => parseFloat(v) || 0;
+  const skipSel = '[data-audit-ignore], [data-audit-ignore] *, script, style, template, noscript, head, head *';
+  const name = (e) => {
+    const one = (n) => n.tagName.toLowerCase() + (n.id ? `#${n.id}` : [...n.classList].slice(0, 2).map((c) => `.${c}`).join(''));
+    const txt = (e.innerText || e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+    return `${e.parentElement && e.parentElement !== document.body ? one(e.parentElement) + ' > ' : ''}${one(e)}${txt ? `「${txt}」` : ''}`;
+  };
+  const R = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width ?? r.right - r.left, h: r.height ?? r.bottom - r.top });
+  const add = (rule, level, msg, e, r) => out.push({ rule, level, msg, el: e ? name(e) : '', rect: r ? R(r) : e ? R(e.getBoundingClientRect()) : null });
+
+  // 颜色统一走 canvas，兼容 oklch / color()
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const memo = new Map();
+  const rgba = (c) => {
+    if (memo.has(c)) return memo.get(c);
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data; const v = [d[0], d[1], d[2], d[3] / 255]; memo.set(c, v); return v;
+  };
+  const over = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
+  const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+  const visible = (e) => {
+    if (e.matches(skipSel) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    for (let p = e; p && p !== document.body; p = p.parentElement) {
+      const s = S(p);
+      if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
+      if (P(s.width) <= 1 && s.overflow === 'hidden') return false;
+    }
+    return true;
+  };
+  const all = [...document.body.querySelectorAll('*')].filter(visible);
+  const ancestors = (e) => { const a = []; for (let p = e.parentElement; p; p = p.parentElement) a.push(p); return a; };
+  const scrollerX = (e) => ancestors(e).find((p) => p !== document.body && p !== document.documentElement && /auto|scroll|hidden|clip/.test(S(p).overflowX));
+  const layered = (e) => [e, ...ancestors(e)].some((p) => /fixed|sticky/.test(S(p).position));
+  const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  // 行内框高度含字体的上下空白，按 1em 收缩到字面，避免把正常行距误判为重叠
+  const textRect = (e) => {
+    let u = null; const z = P(S(e).fontSize);
+    for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) {
+      const g = document.createRange(); g.selectNodeContents(n);
+      for (const r of g.getClientRects()) if (r.width > 0) {
+        const k = Math.max(0, (r.height - z) / 2), t = r.top + k, b = r.bottom - k;
+        u = u ? { left: Math.min(u.left, r.left), top: Math.min(u.top, t), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, b) } : { left: r.left, top: t, right: r.right, bottom: b };
+      }
+    }
+    return u && { ...u, width: u.right - u.left, height: u.bottom - u.top };
+  };
+  const texts = all.filter((e) => ownText(e) && !(e instanceof SVGElement && !['text', 'tspan'].includes(e.tagName))).map((e) => ({ e, r: e instanceof SVGElement ? e.getBoundingClientRect() : textRect(e) })).filter((t) => t.r && t.r.width > 0);
+  const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
+  const controls = all.filter((e) => e.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=menuitem], [role=link], [role=option]'));
+
+  // 1 溢出视口
+  {
+    const scrollW = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const off = all.filter((e) => { const r = e.getBoundingClientRect(); return r.right + sx > vw + 1 && !scrollerX(e) && S(e).position !== 'fixed'; });
+    // 真正撑开页面的是比父元素更靠右的那一个
+    const deepest = off.filter((e) => e.parentElement === document.body || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1);
+    if (scrollW > vw + 1 || deepest.length) {
+      const list = deepest.length ? deepest : [document.body];
+      for (const e of list.slice(0, 6)) add('overflow', 'error', `超出视口右侧 ${Math.round(e.getBoundingClientRect().right + sx - vw)}px（视口 ${vw}px）`, e);
+      if (!deepest.length) out.at(-1).msg = `页面可横向滚动 ${scrollW - vw}px，但找不到具体元素，检查负外边距或伪元素`;
+    }
+    if (cfg.sweep) return out;
+  }
+
+  for (const { e, r } of texts) {
+    const s = S(e);
+    // 2 文字被裁切
+    if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) {
+      if (s.textOverflow === 'ellipsis') { if (!e.title && !e.getAttribute('aria-label')) add('clip', 'warn', '省略号截断，但没有 title 或 aria-label 给出全文', e); }
+      else add('clip', 'error', `文字被横向裁掉 ${e.scrollWidth - e.clientWidth}px`, e);
+    }
+    if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`, e);
+    // 3 文字溢出或贴近容器边
+    let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
+    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
+      const b = box.getBoundingClientRect();
+      const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
+      if (!hid) {
+        const spill = Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom);
+        if (spill > 1) add('spill', 'error', `文字超出所在容器 ${Math.round(spill)}px`, e, r);
+        else if (b.width >= 120 && b.width < vw - 1 && r.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', `文字距容器左边只有 ${Math.round(r.left - b.left)}px`, e, r);
+        else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', `文字距容器上边只有 ${Math.round(r.top - b.top)}px`, e, r);
+      }
+    }
+    // 4 对比度
+    const dis = e.closest(':disabled, [aria-disabled=true]');
+    if (!dis) {
+      const chain = []; let img = false;
+      for (let p = e; p; p = p.parentElement) { const ps = S(p); if (!(p instanceof SVGElement)) { if (ps.backgroundImage !== 'none') { img = true; break; } const c = rgba(ps.backgroundColor); if (c[3] > 0) { chain.push(c); if (c[3] === 1) break; } } }
+      if (!img) {
+        const base = chain.length && chain.at(-1)[3] === 1 ? chain.pop() : rgba(cfg.dark ? '#000' : '#fff');
+        const bg = chain.reverse().reduce((b, c) => over(c, b), base);
+        const fg = over(rgba(e instanceof SVGElement ? s.fill : s.color), bg);
+        const k = ratio(fg, bg), z = P(s.fontSize), w = P(s.fontWeight), min = z >= 24 || (z >= 18.66 && w >= 700) ? 3 : 4.5;
+        if (k < min - 0.01) add('contrast', 'error', `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`, e, r);
+      }
+    }
+    // 5 字号与页边距
+    const z = Math.round(P(s.fontSize) * 100) / 100;
+    if (!cfg.fontSizes.some((f) => Math.abs(f - z) < 0.3)) add('type-scale', 'warn', `字号 ${z}px 不在字阶内`, e, r);
+    if (!layered(e) && r.left + sx < cfg.margin - 1 && r.left + sx >= 0 && !scrollerX(e) && r.width > 8 && vw < 1000) add('page-margin', 'error', `文字距屏幕左边 ${Math.round(r.left + sx)}px，页边距应为 ${cfg.margin}px`, e, r);
+    // 6 行长
+    if (e.matches('p, li, dd, blockquote') && r.height > P(s.lineHeight) * 1.6) {
+      const t = e.innerText || ''; const cjk = (t.match(/[\u3400-\u9fff]/g) || []).length > t.length * 0.3;
+      const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`, e, r);
+      if (cjk && r.height > P(s.lineHeight) * 2.6 && P(s.lineHeight) / z < 1.45) add('measure', 'warn', `三行以上的中文行高只有 ${(P(s.lineHeight) / z).toFixed(2)}，用 reading 角色`, e, r);
+    }
+  }
+
+  // 7 重叠
+  const clipTo = (e, r) => { let c = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) { const b = p.getBoundingClientRect(); c = { left: Math.max(c.left, b.left), top: Math.max(c.top, b.top), right: Math.min(c.right, b.right), bottom: Math.min(c.bottom, b.bottom) }; } } return c.right - c.left > 1 && c.bottom - c.top > 1 ? c : null; };
+  const items = [...texts.map(({ e, r }) => ({ e, r: clipTo(e, r) })), ...controls.map((e) => ({ e, r: clipTo(e, e.getBoundingClientRect()), c: 1 }))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
+  let hits = 0;
+  for (let i = 0; i < items.length && hits < 12; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i], b = items[j];
+    if (b.r.top >= a.r.bottom) break;
+    if (a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue;
+    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (w > 2 && h > 4) { const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue; add('overlap', 'error', `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`, a.e, a.r); hits++; break; }
+  }
+
+  // 8 点按区域
+  for (const e of controls) {
+    if (e.matches(':disabled')) continue;
+    const s = S(e);
+    if (e.tagName === 'A' && s.display === 'inline' && e.closest('p, li, td, dd, span') && (e.closest('p, li, td, dd, span').innerText || '').trim() !== e.innerText.trim()) continue;
+    const lab = e.matches('input[type=checkbox], input[type=radio]') && (e.closest('label') || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)));
+    let r = (lab || e).getBoundingClientRect(); const need = cfg.touch ? cfg.target : 24;
+    if (r.width >= need - 0.5 && r.height >= need - 0.5) continue;
+    e.scrollIntoView({ block: 'center', inline: 'nearest' }); r = (lab || e).getBoundingClientRect();
+    const X = r.left + r.width / 2, Y = r.top + r.height / 2, d = need / 2 - 1;
+    const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });
+    if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`, el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }
+  }
+  window.scrollTo(sx, sy);
+
+  // 横向滚动容器把内容藏在右侧
+  for (const e of all) {
+    if (e instanceof SVGElement || !/auto|scroll/.test(S(e).overflowX)) continue;
+    const hid = e.scrollWidth - e.clientWidth; if (hid <= 3) continue;
+    const right = e.getBoundingClientRect().right;
+    const cols = [...e.querySelectorAll('th')].filter((t) => t.getBoundingClientRect().right > right + 4).map((t) => t.innerText.trim()).filter(Boolean);
+    add('hidden-scroll', 'warn', hid <= 24 ? `内容比容器宽 ${Math.round(hid)}px，右边缘被切掉` : `要横向滚动才能看到 ${Math.round(hid)}px${cols.length ? `，被藏住的列：${cols.join('、')}` : ''}`, e);
+  }
+
+  // 9 对齐：同类兄弟元素左缘或同行顶边相差几个像素
+  for (const p of [document.body, ...all]) {
+    const kids = [...p.children].filter((c) => all.includes(c) && !/absolute|fixed/.test(S(c).position) && !(c instanceof SVGElement));
+    if (kids.length < 2 || /table-row|table|inline/.test(S(p).display)) continue;
+    const rects = kids.map((c) => ({ c, r: c.getBoundingClientRect(), sig: c.tagName + '.' + (c.classList[0] || '') }));
+    const ps = S(p), center = /center|baseline|end/.test(ps.alignItems);
+    for (let i = 1; i < rects.length; i++) {
+      const a = rects[i - 1], b = rects[i], same = a.sig === b.sig;
+      const stacked = b.r.top >= a.r.bottom - 1, side = b.r.left >= a.r.right - 1 && b.r.top < a.r.bottom;
+      const dx = Math.abs(a.r.left - b.r.left), dy = Math.abs(a.r.top - b.r.top);
+      if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center)) add('align', 'error', `左缘与上一项相差 ${dx.toFixed(1)}px`, b.c);
+      if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4)) add('align', 'error', `顶边与左侧一项相差 ${dy.toFixed(1)}px`, b.c);
+      if (side && same && hasBox(a.c) && hasBox(b.c) && dy <= 0.75) { const dh = Math.abs(a.r.height - b.r.height); if (dh > 0.75 && dh < 24) add('align', 'warn', `同排同类容器高度相差 ${dh.toFixed(1)}px`, b.c); }
+    }
+  }
+
+  // 10 间距、圆角必须来自 token
+  const okSpace = (v) => v < 1.6 || cfg.spaces.some((s) => Math.abs(s - v) < 0.6 || Math.abs(s - 1 - v) < 0.1);
+  for (const e of all) {
+    if (e instanceof SVGElement || e.matches('option, input[type=range], input[type=checkbox], input[type=radio]')) continue;
+    const s = S(e); const bad = new Set();
+    for (const k of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap', 'marginTop', 'marginBottom']) { const v = P(s[k]); if (v > 0 && v < 200 && !okSpace(v)) bad.add(`${k} ${Math.round(v * 10) / 10}px`); }
+    if (bad.size) add('space-scale', 'warn', `${[...bad].slice(0, 3).join('，')} 不在间距阶内`, e);
+    const rad = P(s.borderTopLeftRadius), rr = e.getBoundingClientRect();
+    if (rad && !s.borderTopLeftRadius.includes('%') && rad < Math.min(rr.width, rr.height) / 2 && !cfg.radii.some((x) => Math.abs(x - rad) < 0.6 || Math.abs(x - 1 - rad) < 0.1)) add('radius', 'warn', `圆角 ${rad}px 不在圆角阶内`, e);
+  }
+
+  // 11 层级
+  const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName)).map((e) => ({ e, l: +e.tagName[1], z: P(S(e).fontSize) }));
+  const h1 = hs.filter((h) => h.l === 1);
+  if (h1.length !== 1) add('hierarchy', 'error', `页面有 ${h1.length} 个 h1，应当只有 1 个`, h1[1]?.e);
+  for (let i = 1; i < hs.length; i++) if (hs[i].l > hs[i - 1].l + 1) add('hierarchy', 'warn', `标题从 h${hs[i - 1].l} 跳到 h${hs[i].l}`, hs[i].e);
+  for (const h of hs) { const up = hs.filter((o) => o.l < h.l).sort((a, b) => a.z - b.z)[0]; if (up && h.z > up.z + 0.5) add('hierarchy', 'error', `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`, h.e); }
+  const prim = rgba(cfg.primary).join();
+  const pri = controls.filter((e) => rgba(S(e).backgroundColor).join() === prim && !e.closest('dialog, [role=dialog]') && !e.matches('[role=tab], [aria-current], [aria-pressed], [aria-selected]'));
+  if (pri.length > cfg.maxPrimary) add('hierarchy', 'warn', `同一页有 ${pri.length} 个主按钮，最多 ${cfg.maxPrimary} 个`, pri[1]);
+  const combos = new Set(texts.map((t) => `${S(t.e).fontSize}/${S(t.e).fontWeight}`));
+  if (combos.size > 9) add('hierarchy', 'warn', `用了 ${combos.size} 种字号与字重组合，层级会变乱`, null);
+
+  // 12 留白
+  const media = 'img, svg, canvas, video, iframe, table, textarea';
+  for (const e of all) {
+    if (e instanceof SVGElement || !hasBox(e) || e.matches(`${media}, input, select, button, a, tr, td, th, nav, aside, header`)) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 160 || r.height < 160 || r.width > vw * 0.98) continue;
+    const inner = [...e.querySelectorAll('*')].filter((c) => (ownText(c) || c.matches(`${media}, input, select, button`)) && all.includes(c)).map((c) => (c.matches(media) || !ownText(c) ? c.getBoundingClientRect() : textRect(c))).filter(Boolean);
+    if (!inner.length) continue;
+    const void_ = r.bottom - Math.max(...inner.map((i) => i.bottom)) - P(S(e).paddingBottom);
+    if (void_ > 96 && void_ > r.height * 0.3) add('whitespace', 'warn', `容器底部空着 ${Math.round(void_)}px（占高度 ${Math.round((void_ / r.height) * 100)}%）`, e);
+    const g = P(S(e).rowGap), pad = P(S(e).paddingTop); if (pad > 0 && g > pad * 1.6) add('whitespace', 'warn', `组内间距 ${g}px 大于容器内边距 ${pad}px，分组关系会反`, e);
+  }
+  if (vw >= 1000) {
+    const xs = [...texts.map((t) => t.r), ...all.filter((e) => e.matches(media)).map((e) => e.getBoundingClientRect())].filter((r) => r.right <= vw + 1);
+    if (xs.length) { const L = Math.min(...xs.map((r) => r.left)), Rr = vw - Math.max(...xs.map((r) => r.right)); if (Math.abs(Rr - L) > vw * 0.22) add('whitespace', 'warn', `内容左侧留白 ${Math.round(L)}px、右侧 ${Math.round(Rr)}px，重心偏向一边`, null); }
+  }
+
+  // 13 图片与可访问名称
+  for (const i of document.images) if (visible(i) && i.complete && !i.naturalWidth) add('broken', 'error', '图片加载失败', i);
+  for (const i of document.images) if (!i.hasAttribute('alt')) add('a11y', 'error', '图片缺少 alt', i);
+  for (const e of controls) {
+    const t = (e.innerText || '').trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.value && e.matches('[type=submit],[type=button]') || e.querySelector('img[alt]:not([alt=""]), svg title') || (e.labels && e.labels.length) || e.closest('label');
+    if (!t) add('a11y', 'error', e.matches('input, select, textarea') ? '输入控件没有标签' : '控件没有可访问名称', e);
+  }
+  return out;
+}

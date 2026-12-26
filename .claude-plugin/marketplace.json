@@ -1,0 +1,12 @@
+{
+  "name": "leo1968",
+  "description": "daVinci: 界面设计 agent",
+  "owner": { "name": "Leo1968" },
+  "plugins": [
+    {
+      "name": "davinci-ui",
+      "source": "./",
+      "description": "按 Apple HIG、Material 3、Fluent 2、Carbon 做界面，渲染三个宽度并修到检查通过"
+    }
+  ]
+}

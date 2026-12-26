@@ -1,0 +1,11 @@
+{
+  "name": "davinci-ui",
+  "version": "1.0.0",
+  "description": "daVinci, a UI designer agent for Claude Code, Codex, Muse Code and Antigravity",
+  "type": "module",
+  "bin": { "davinci-ui": "install.mjs" },
+  "files": ["install.mjs", "templates", "skills", "licenses", "LICENSE", "NOTICE.md", "README.md"],
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/Leo1968/daVinci-ui.git" },
+  "license": "MIT"
+}
