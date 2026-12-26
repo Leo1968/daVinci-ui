@@ -14,13 +14,19 @@ daVinci es un agente que crea interfaces y también las revisa. Elige para tu pr
 
 En versiones anteriores, hazlo en dos pasos: `/plugin marketplace add Leo1968/daVinci-ui` y luego `/plugin install davinci-ui@leo1968`.
 
-**Codex, Muse Code, Antigravity**
+**Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
 
 También puedes descargarlo primero: `git clone https://github.com/Leo1968/daVinci-ui` y luego `node daVinci-ui/install.mjs`. El instalador detecta qué herramientas tienes y configura cada una. Usa `--dry-run` para ver qué archivos escribiría, `--project .` para instalarlo en un solo proyecto y `--tool codex,muse` para elegir las herramientas.
+
+En Kimi Code, el agente se llama `davinci`, porque Kimi Code omite los agentes cuyo nombre contiene mayúsculas. Puedes iniciarlo con `kimi --agent davinci`.
+
+**DeepSeek, GLM y otros modelos**
+
+Son modelos, no herramientas. Conecta uno a alguna de las herramientas anteriores, como Claude Code, siguiendo las instrucciones del proveedor del modelo, y luego instala daVinci en esa herramienta.
 
 **claude.ai**
 
@@ -38,6 +44,7 @@ Pide a daVinci que defina un sistema de diseño para este proyecto, color de mar
 
 - Node.js 18 o posterior.
 - Playwright, para las revisiones con capturas de pantalla. Si no está, el script muestra el comando para instalarlo en tu proyecto.
+- Un modelo que admita imágenes, para el paso en que daVinci mira las capturas de pantalla. Con un modelo solo de texto, las revisiones automáticas siguen funcionando.
 - Las revisiones automáticas solo funcionan con páginas web. Una aplicación nativa puede usar las reglas de diseño, pero tendrás que aportar las capturas.
 
 **Idioma:** daVinci responde en tu idioma. Los mensajes de los scripts y `DESIGN.md` están en inglés (por defecto) y en chino (`--lang zh`). Para otros idiomas, el agente tiene la instrucción de traducir el texto de `DESIGN.md`.

@@ -14,13 +14,19 @@ daVinci est un agent qui conçoit des interfaces et les vérifie. Il choisit pou
 
 Avec une version plus ancienne, procédez en deux étapes : `/plugin marketplace add Leo1968/daVinci-ui`, puis `/plugin install davinci-ui@leo1968`.
 
-**Codex, Muse Code, Antigravity**
+**Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
 
 Vous pouvez aussi le télécharger d’abord : `git clone https://github.com/Leo1968/daVinci-ui`, puis `node daVinci-ui/install.mjs`. Le programme détecte les outils présents sur votre machine et configure chacun d’eux. Utilisez `--dry-run` pour voir quels fichiers seraient écrits, `--project .` pour l’installer dans un seul projet et `--tool codex,muse` pour choisir les outils.
+
+Dans Kimi Code, l’agent s’appelle `davinci`, car Kimi Code ignore les agents dont le nom contient des majuscules. Vous pouvez le lancer avec `kimi --agent davinci`.
+
+**DeepSeek, GLM et autres modèles**
+
+Ce sont des modèles, pas des outils. Connectez-en un à l’un des outils ci-dessus, par exemple Claude Code, en suivant les instructions du fournisseur du modèle, puis installez daVinci dans cet outil.
 
 **claude.ai**
 
@@ -38,6 +44,7 @@ Demande à daVinci de définir un système de design pour ce projet, couleur de 
 
 - Node.js 18 ou version ultérieure.
 - Playwright, pour les vérifications par capture d’écran. S’il est absent, le script affiche la commande qui l’installe dans votre projet.
+- Un modèle qui accepte les images, pour l’étape où daVinci examine les captures d’écran. Avec un modèle limité au texte, les vérifications automatiques fonctionnent quand même.
 - Les vérifications automatiques ne fonctionnent que sur les pages web. Une application native peut utiliser les règles de design, mais vous devez fournir les captures d’écran.
 
 **Langue :** daVinci répond dans votre langue. Les messages des scripts et `DESIGN.md` existent en anglais (par défaut) et en chinois (`--lang zh`). Pour les autres langues, l’agent a pour consigne de traduire le texte de `DESIGN.md`.

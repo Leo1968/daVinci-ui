@@ -14,13 +14,19 @@ daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Ap
 
 较旧的版本分两步：`/plugin marketplace add Leo1968/daVinci-ui`，然后 `/plugin install davinci-ui@leo1968`。
 
-**Codex、Muse Code、Antigravity**
+**Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
 
 也可以先下载再运行：`git clone https://github.com/Leo1968/daVinci-ui`，然后 `node daVinci-ui/install.mjs`。它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
+
+在 Kimi Code 里，agent 的名称是小写的 `davinci`，因为 Kimi Code 会跳过名称含大写字母的 agent。可以用 `kimi --agent davinci` 直接启动。
+
+**DeepSeek、GLM 和其他模型**
+
+它们是模型，不是工具。按模型厂商的说明把模型接入上面的某个工具（例如 Claude Code），再在那个工具里安装 daVinci。
 
 **claude.ai**
 
@@ -38,6 +44,7 @@ npx github:Leo1968/daVinci-ui
 
 - Node.js 18 或更新版本。
 - 截图检查需要 Playwright。没有时脚本会给出安装命令，装在你的项目里。
+- daVinci 要亲自看截图，这一步需要支持图片输入的模型。换成纯文本模型时，自动检查仍可运行。
 - 自动检查只支持网页。原生 App 可以用它的规范，截图要自己提供。
 
 **语言：** daVinci 用你的语言回复。脚本提示和 `DESIGN.md` 有英文（默认）和中文（`--lang zh`）两版；其他语言由 agent 翻译 `DESIGN.md` 的正文。

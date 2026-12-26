@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Installs the daVinci agent and its skill into Claude Code, Codex, Muse Code and Antigravity.
-// Usage: node install.mjs [--tool claude,codex,muse,antigravity|all] [--project folder] [--dry-run] [--uninstall] [--force] [--lang en|zh]
+// Installs the daVinci agent and its skill into Claude Code, Codex, Muse Code, Antigravity, Kimi Code and Qwen Code.
+// Usage: node install.mjs [--tool claude,codex,muse,antigravity,kimi,qwen|all] [--project folder] [--dry-run] [--uninstall] [--force] [--lang en|zh]
 // By default it installs for the current user, only into tools found on this machine.
 // --project installs into one project instead. Messages are in English, or in Chinese on a Chinese system.
 import fs from 'node:fs';
@@ -10,31 +10,36 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = 'frontend-ui-design-system', AGENT = 'daVinci', MARK = 'davinci-ui';
-const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigravity: 'Antigravity' };
+const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigravity: 'Antigravity', kimi: 'Kimi Code', qwen: 'Qwen Code' };
 
 const argv = process.argv.slice(2);
 const at = argv.indexOf('--lang');
 const locale = at >= 0 ? argv.splice(at, 2)[1] ?? '' : process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
 const T = (en, zh) => (/^zh/i.test(locale) ? zh : en);
- const o = {};
+const o = {};
 for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (['tool', 'project'].includes(k)) o[k] = argv[++i]; else if (['dry-run', 'uninstall', 'force', 'help'].includes(k)) o[k] = true; else { console.error(T(`Unknown option: ${argv[i]}`, `不认识的参数：${argv[i]}`)); process.exit(2); } }
 if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 5).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 const home = os.homedir(); const project = o.project && path.resolve(o.project);
 if (project && !fs.existsSync(project)) { console.error(T(`Folder not found: ${project}`, `目录不存在：${project}`)); process.exit(2); }
 const muse = path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'muse');
-const present = { claude: path.join(home, '.claude'), codex: path.join(home, '.codex'), muse, antigravity: path.join(home, '.gemini') };
+const kimi = process.env.KIMI_CODE_HOME || path.join(home, '.kimi-code');
+const present = { claude: path.join(home, '.claude'), codex: path.join(home, '.codex'), muse, antigravity: path.join(home, '.gemini'), kimi, qwen: path.join(home, '.qwen') };
 let tools = o.tool ? (o.tool === 'all' ? Object.keys(TOOLS) : o.tool.split(',')) : project ? Object.keys(TOOLS) : Object.keys(TOOLS).filter((t) => fs.existsSync(present[t]));
 for (const t of tools) if (!TOOLS[t]) { console.error(T(`Unknown tool: ${t} (choose ${Object.keys(TOOLS).join(', ')})`, `没有这个工具：${t}（可选 ${Object.keys(TOOLS).join('、')}）`)); process.exit(2); }
 if (!tools.length) { console.error(T('No supported tool found. Name one with --tool, such as --tool codex', '没有找到已安装的工具。用 --tool 指定，例如 --tool codex')); process.exit(2); }
 
 const base = project ?? home;
-const skillAt = (t) => path.join(base, t === 'claude' ? '.claude/skills' : '.agents/skills', SKILL);
+const skillAt = (t) => path.join(base, { claude: '.claude/skills', qwen: '.qwen/skills' }[t] ?? '.agents/skills', SKILL);
+// Kimi Code skips agents whose name is not lowercase kebab-case
+const nameFor = (t) => (t === 'kimi' ? AGENT.toLowerCase() : AGENT);
 const agentAt = (t) => ({
   claude: path.join(base, '.claude/agents', `${AGENT}.md`),
   codex: path.join(base, '.codex/agents', `${AGENT}.toml`),
   muse: project ? path.join(base, '.agents/agents', `${AGENT}.md`) : path.join(muse, 'agents', `${AGENT}.md`),
   antigravity: project ? path.join(base, '.agents/agents', `${AGENT}.md`) : path.join(home, '.gemini/config/agents', `${AGENT}.md`),
+  kimi: path.join(project ? path.join(base, '.kimi-code') : kimi, 'agents', `${nameFor('kimi')}.md`),
+  qwen: path.join(base, '.qwen/agents', `${AGENT}.md`),
 })[t];
 
 const body = fs.readFileSync(path.join(root, 'templates/daVinci.md'), 'utf8').trim();
@@ -44,7 +49,7 @@ const render = (t) => {
   const dir = project ? path.relative(project, skillAt(t)).split(path.sep).join('/') : skillAt(t).split(path.sep).join('/');
   const text = body.replaceAll('{{SKILL}}', () => dir);
   if (t === 'codex') return `# ${MARK}\nname = "${AGENT}"\ndescription = ${JSON.stringify(desc)}\ndeveloper_instructions = '''\n${text}\n'''\n`;
-  return `---\nname: ${AGENT}\ndescription: ${JSON.stringify(desc)}\n---\n<!-- ${MARK} -->\n\n${text}\n`;
+  return `---\nname: ${nameFor(t)}\ndescription: ${JSON.stringify(desc)}\n---\n<!-- ${MARK} -->\n\n${text}\n`;
 };
 
 const VERB = { install: [T('would install', '将安装'), T('installed', '已安装')], remove: [T('would remove', '将删除'), T('removed', '已删除')] };

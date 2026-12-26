@@ -2,7 +2,7 @@
 // Sets up the design guidelines in a project. Run once, after choosing a system.
 // Usage: node init.mjs --system apple|material|fluent|carbon --product "what it does" --users "who it is for" --reason "why this system"
 //       [--name project] [--brand "#0b6e4f"] [--root .] [--tailwind 3|4] [--force] [--lang en|zh]
-//       node init.mjs --install project|user      installs this skill for Claude Code, Codex, Muse Code and Antigravity
+//       node init.mjs --install project|user      installs this skill for Claude Code, Codex, Muse Code, Antigravity and Kimi Code
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -75,5 +75,5 @@ if (o.install) {
   const same = (x, y) => fs.existsSync(x) && fs.realpathSync(x) === fs.realpathSync(y);
   if (!same(real, skill)) { fs.rmSync(real, { recursive: true, force: true }); fs.cpSync(skill, real, { recursive: true, filter: (s) => !/(^|[\\/])(evals|node_modules)([\\/]|$)/.test(path.relative(skill, s)) }); }
   if (!fs.existsSync(link)) { fs.mkdirSync(path.dirname(link), { recursive: true }); try { fs.symlinkSync(path.relative(path.dirname(link), real), link, 'dir'); } catch { fs.cpSync(real, link, { recursive: true }); } }
-  console.log(T(`Installed for ${o.install === 'user' ? 'all your projects' : 'this project'}:\n  ${real}  read by Codex, Muse Code, Antigravity\n  ${link}  read by Claude Code`, `已安装（${o.install === 'user' ? '当前用户的所有项目' : '本项目'}）：\n  ${real}　Codex、Muse Code、Antigravity 读取\n  ${link}　Claude Code 读取`));
+  console.log(T(`Installed for ${o.install === 'user' ? 'all your projects' : 'this project'}:\n  ${real}  read by Codex, Muse Code, Antigravity, Kimi Code\n  ${link}  read by Claude Code`, `已安装（${o.install === 'user' ? '当前用户的所有项目' : '本项目'}）：\n  ${real}　Codex、Muse Code、Antigravity、Kimi Code 读取\n  ${link}　Claude Code 读取`));
 }

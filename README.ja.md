@@ -14,13 +14,19 @@ daVinci は、画面の制作と検査の両方を行うエージェントです
 
 古いバージョンでは 2 段階で行います。まず `/plugin marketplace add Leo1968/daVinci-ui`、次に `/plugin install davinci-ui@leo1968` を実行します。
 
-**Codex、Muse Code、Antigravity**
+**Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
 
 先にダウンロードする場合は、`git clone https://github.com/Leo1968/daVinci-ui` のあとに `node daVinci-ui/install.mjs` を実行します。インストーラーは、お使いの環境にあるツールを探して順に設定します。書き込まれるファイルを事前に確認するには `--dry-run`、特定のプロジェクトだけに入れるには `--project .`、ツールを指定するには `--tool codex,muse` を付けます。
+
+Kimi Code でのエージェント名は小文字の `davinci` です。Kimi Code は大文字を含む名前のエージェントを読み飛ばすためです。`kimi --agent davinci` で直接起動できます。
+
+**DeepSeek、GLM などのモデル**
+
+これらはツールではなくモデルです。モデル提供元の手順に従って、Claude Code など上記のツールに接続し、そのツールに daVinci をインストールしてください。
 
 **claude.ai**
 
@@ -38,6 +44,7 @@ daVinci にこのプロジェクトのデザイン規約を作らせて。ブラ
 
 - Node.js 18 以降。
 - スクリーンショットの検査には Playwright が必要です。見つからない場合は、プロジェクトに入れるためのコマンドをスクリプトが表示します。
+- daVinci がスクリーンショットを目で確認する工程には、画像入力に対応したモデルが必要です。テキスト専用のモデルでも、自動検査は動作します。
 - 自動検査の対象は Web ページだけです。ネイティブアプリでもデザイン規約は使えますが、スクリーンショットはご自身で用意してください。
 
 **言語：** daVinci は利用者の言語で返答します。スクリプトのメッセージと `DESIGN.md` は、英語（既定）と中国語（`--lang zh`）に対応しています。それ以外の言語では、`DESIGN.md` の本文を翻訳するようエージェントに指示してあります。

@@ -1,7 +1,7 @@
 {
   "name": "davinci-ui",
-  "version": "1.2.0",
-  "description": "daVinci, a UI designer agent for Claude Code, Codex, Muse Code and Antigravity",
+  "version": "1.3.0",
+  "description": "daVinci, a UI designer agent for Claude Code, Codex, Muse Code, Antigravity, Kimi Code and Qwen Code",
   "type": "module",
   "bin": { "davinci-ui": "install.mjs" },
   "files": ["install.mjs", "templates", "skills", "licenses", "LICENSE", "NOTICE.md", "README.md"],
