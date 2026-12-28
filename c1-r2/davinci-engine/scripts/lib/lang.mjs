@@ -1,0 +1,20 @@
+// Output language. Order: --lang, DS_LANG, `lang` in DESIGN.md, English.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
+function fromDesign() {
+  let f = arg('design');
+  for (let d = path.resolve(arg('root') ?? '.'); !f; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, 'DESIGN.md'))) f = path.join(d, 'DESIGN.md');
+    else if (d === path.dirname(d)) return undefined;
+  }
+  try {
+    const s = fs.readFileSync(f, 'utf8');
+    // Files made before `lang` existed were always Chinese
+    return s.match(/^lang:\s*"?(\w+)/m)?.[1] ?? (s.includes('设计规范') ? 'zh' : undefined);
+  } catch { return undefined; }
+}
+const want = arg('lang') ?? process.env.DS_LANG ?? fromDesign() ?? 'en';
+export const lang = /^zh/i.test(want) ? 'zh' : 'en';
+export const T = (en, zh) => (lang === 'zh' ? zh : en);

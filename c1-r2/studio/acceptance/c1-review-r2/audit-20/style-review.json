@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "blocking": false,
+  "inspectSha256": "77c1a5568b3c08936203da4b1289f10e51183566fc8cf37cb0725a6f44d378c9",
+  "rulesSha256": "d8be6aaf51a97538e2f98817b7dab82a5cf9376864f9fca826d395210bfd9988",
+  "checked": 6,
+  "incomplete": [],
+  "suggestions": [],
+  "visualReview": "pending"
+}

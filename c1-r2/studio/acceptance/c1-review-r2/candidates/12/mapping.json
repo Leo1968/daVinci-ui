@@ -1,0 +1,836 @@
+{
+  "revision": 2,
+  "profile": "hig",
+  "system": "hig",
+  "source": "apple.yaml",
+  "brand": null,
+  "entries": [
+    {
+      "role": "colors.light.background",
+      "target": "--ds-color-background",
+      "value": "#f2f2f7"
+    },
+    {
+      "role": "colors.light.surface",
+      "target": "--ds-color-surface",
+      "value": "#ffffff"
+    },
+    {
+      "role": "colors.light.surface-alt",
+      "target": "--ds-color-surface-alt",
+      "value": "#f2f2f7"
+    },
+    {
+      "role": "colors.light.surface-hover",
+      "target": "--ds-color-surface-hover",
+      "value": "#ebebf0"
+    },
+    {
+      "role": "colors.light.surface-selected",
+      "target": "--ds-color-surface-selected",
+      "value": "#e5e5ea"
+    },
+    {
+      "role": "colors.light.outline",
+      "target": "--ds-color-outline",
+      "value": "#d1d1d6"
+    },
+    {
+      "role": "colors.light.outline-strong",
+      "target": "--ds-color-outline-strong",
+      "value": "#8e8e93"
+    },
+    {
+      "role": "colors.light.on-surface",
+      "target": "--ds-color-on-surface",
+      "value": "#000000"
+    },
+    {
+      "role": "colors.light.on-surface-muted",
+      "target": "--ds-color-on-surface-muted",
+      "value": "#636366"
+    },
+    {
+      "role": "colors.light.on-surface-subtle",
+      "target": "--ds-color-on-surface-subtle",
+      "value": "#6c6c70"
+    },
+    {
+      "role": "colors.light.primary",
+      "target": "--ds-color-primary",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "colors.light.primary-hover",
+      "target": "--ds-color-primary-hover",
+      "value": "#1a62db"
+    },
+    {
+      "role": "colors.light.on-primary",
+      "target": "--ds-color-on-primary",
+      "value": "#ffffff"
+    },
+    {
+      "role": "colors.light.link",
+      "target": "--ds-color-link",
+      "value": "#1760d8"
+    },
+    {
+      "role": "colors.light.primary-container",
+      "target": "--ds-color-primary-container",
+      "value": "#e3eeff"
+    },
+    {
+      "role": "colors.light.on-primary-container",
+      "target": "--ds-color-on-primary-container",
+      "value": "#1450b8"
+    },
+    {
+      "role": "colors.light.focus",
+      "target": "--ds-color-focus",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "colors.light.success",
+      "target": "--ds-color-success",
+      "value": "#008932"
+    },
+    {
+      "role": "colors.light.warning",
+      "target": "--ds-color-warning",
+      "value": "#c55300"
+    },
+    {
+      "role": "colors.light.error",
+      "target": "--ds-color-error",
+      "value": "#e9152d"
+    },
+    {
+      "role": "colors.light.info",
+      "target": "--ds-color-info",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "colors.light.success-container",
+      "target": "--ds-color-success-container",
+      "value": "#e0f5e6"
+    },
+    {
+      "role": "colors.light.on-success-container",
+      "target": "--ds-color-on-success-container",
+      "value": "#00662a"
+    },
+    {
+      "role": "colors.light.warning-container",
+      "target": "--ds-color-warning-container",
+      "value": "#fff0e0"
+    },
+    {
+      "role": "colors.light.on-warning-container",
+      "target": "--ds-color-on-warning-container",
+      "value": "#9a4100"
+    },
+    {
+      "role": "colors.light.error-container",
+      "target": "--ds-color-error-container",
+      "value": "#ffe8ea"
+    },
+    {
+      "role": "colors.light.on-error-container",
+      "target": "--ds-color-on-error-container",
+      "value": "#b30f22"
+    },
+    {
+      "role": "colors.light.info-container",
+      "target": "--ds-color-info-container",
+      "value": "#e3eeff"
+    },
+    {
+      "role": "colors.light.on-info-container",
+      "target": "--ds-color-on-info-container",
+      "value": "#1450b8"
+    },
+    {
+      "role": "elevation.light.0",
+      "target": "--ds-shadow-0",
+      "value": "none"
+    },
+    {
+      "role": "elevation.light.1",
+      "target": "--ds-shadow-1",
+      "value": "0 1px 2px rgba(0, 0, 0, 0.06)"
+    },
+    {
+      "role": "elevation.light.2",
+      "target": "--ds-shadow-2",
+      "value": "0 8px 24px rgba(0, 0, 0, 0.12)"
+    },
+    {
+      "role": "elevation.light.3",
+      "target": "--ds-shadow-3",
+      "value": "0 16px 48px rgba(0, 0, 0, 0.2)"
+    },
+    {
+      "role": "colors.dark.background",
+      "target": "--ds-color-background",
+      "value": "#000000"
+    },
+    {
+      "role": "colors.dark.surface",
+      "target": "--ds-color-surface",
+      "value": "#1c1c1e"
+    },
+    {
+      "role": "colors.dark.surface-alt",
+      "target": "--ds-color-surface-alt",
+      "value": "#2c2c2e"
+    },
+    {
+      "role": "colors.dark.surface-hover",
+      "target": "--ds-color-surface-hover",
+      "value": "#2c2c2e"
+    },
+    {
+      "role": "colors.dark.surface-selected",
+      "target": "--ds-color-surface-selected",
+      "value": "#3a3a3c"
+    },
+    {
+      "role": "colors.dark.outline",
+      "target": "--ds-color-outline",
+      "value": "#3a3a3c"
+    },
+    {
+      "role": "colors.dark.outline-strong",
+      "target": "--ds-color-outline-strong",
+      "value": "#7c7c80"
+    },
+    {
+      "role": "colors.dark.on-surface",
+      "target": "--ds-color-on-surface",
+      "value": "#ffffff"
+    },
+    {
+      "role": "colors.dark.on-surface-muted",
+      "target": "--ds-color-on-surface-muted",
+      "value": "#aeaeb2"
+    },
+    {
+      "role": "colors.dark.on-surface-subtle",
+      "target": "--ds-color-on-surface-subtle",
+      "value": "#aeaeb2"
+    },
+    {
+      "role": "colors.dark.primary",
+      "target": "--ds-color-primary",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "colors.dark.primary-hover",
+      "target": "--ds-color-primary-hover",
+      "value": "#1a62db"
+    },
+    {
+      "role": "colors.dark.on-primary",
+      "target": "--ds-color-on-primary",
+      "value": "#ffffff"
+    },
+    {
+      "role": "colors.dark.link",
+      "target": "--ds-color-link",
+      "value": "#5cb8ff"
+    },
+    {
+      "role": "colors.dark.primary-container",
+      "target": "--ds-color-primary-container",
+      "value": "#0b2a52"
+    },
+    {
+      "role": "colors.dark.on-primary-container",
+      "target": "--ds-color-on-primary-container",
+      "value": "#9ed3ff"
+    },
+    {
+      "role": "colors.dark.focus",
+      "target": "--ds-color-focus",
+      "value": "#5cb8ff"
+    },
+    {
+      "role": "colors.dark.success",
+      "target": "--ds-color-success",
+      "value": "#30d158"
+    },
+    {
+      "role": "colors.dark.warning",
+      "target": "--ds-color-warning",
+      "value": "#ff9230"
+    },
+    {
+      "role": "colors.dark.error",
+      "target": "--ds-color-error",
+      "value": "#ff6165"
+    },
+    {
+      "role": "colors.dark.info",
+      "target": "--ds-color-info",
+      "value": "#5cb8ff"
+    },
+    {
+      "role": "colors.dark.success-container",
+      "target": "--ds-color-success-container",
+      "value": "#0d3a1a"
+    },
+    {
+      "role": "colors.dark.on-success-container",
+      "target": "--ds-color-on-success-container",
+      "value": "#7be495"
+    },
+    {
+      "role": "colors.dark.warning-container",
+      "target": "--ds-color-warning-container",
+      "value": "#432408"
+    },
+    {
+      "role": "colors.dark.on-warning-container",
+      "target": "--ds-color-on-warning-container",
+      "value": "#ffbd80"
+    },
+    {
+      "role": "colors.dark.error-container",
+      "target": "--ds-color-error-container",
+      "value": "#4a1214"
+    },
+    {
+      "role": "colors.dark.on-error-container",
+      "target": "--ds-color-on-error-container",
+      "value": "#ffb3b5"
+    },
+    {
+      "role": "colors.dark.info-container",
+      "target": "--ds-color-info-container",
+      "value": "#0b2a52"
+    },
+    {
+      "role": "colors.dark.on-info-container",
+      "target": "--ds-color-on-info-container",
+      "value": "#9ed3ff"
+    },
+    {
+      "role": "elevation.dark.0",
+      "target": "--ds-shadow-0",
+      "value": "none"
+    },
+    {
+      "role": "elevation.dark.1",
+      "target": "--ds-shadow-1",
+      "value": "none"
+    },
+    {
+      "role": "elevation.dark.2",
+      "target": "--ds-shadow-2",
+      "value": "0 8px 24px rgba(0, 0, 0, 0.5)"
+    },
+    {
+      "role": "elevation.dark.3",
+      "target": "--ds-shadow-3",
+      "value": "0 16px 48px rgba(0, 0, 0, 0.6)"
+    },
+    {
+      "role": "typography.display",
+      "target": "--ds-text-display",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "34px",
+        "fontWeight": 700,
+        "lineHeight": "41px"
+      }
+    },
+    {
+      "role": "typography.headline",
+      "target": "--ds-text-headline",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "28px",
+        "fontWeight": 700,
+        "lineHeight": "34px"
+      }
+    },
+    {
+      "role": "typography.title",
+      "target": "--ds-text-title",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "22px",
+        "fontWeight": 700,
+        "lineHeight": "28px"
+      }
+    },
+    {
+      "role": "typography.subtitle",
+      "target": "--ds-text-subtitle",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "17px",
+        "fontWeight": 600,
+        "lineHeight": "22px"
+      }
+    },
+    {
+      "role": "typography.body",
+      "target": "--ds-text-body",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "17px",
+        "fontWeight": 400,
+        "lineHeight": "22px"
+      }
+    },
+    {
+      "role": "typography.label",
+      "target": "--ds-text-label",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "15px",
+        "fontWeight": 600,
+        "lineHeight": "20px"
+      }
+    },
+    {
+      "role": "typography.reading",
+      "target": "--ds-text-reading",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "17px",
+        "fontWeight": 400,
+        "lineHeight": "30px"
+      }
+    },
+    {
+      "role": "typography.caption",
+      "target": "--ds-text-caption",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "13px",
+        "fontWeight": 400,
+        "lineHeight": "18px"
+      }
+    },
+    {
+      "role": "typography.code",
+      "target": "--ds-text-code",
+      "value": {
+        "fontFamily": "SF Mono",
+        "fontSize": "15px",
+        "fontWeight": 400,
+        "lineHeight": "20px"
+      }
+    },
+    {
+      "role": "spacing.2",
+      "target": "--ds-space-2",
+      "value": 2
+    },
+    {
+      "role": "spacing.4",
+      "target": "--ds-space-4",
+      "value": 4
+    },
+    {
+      "role": "spacing.6",
+      "target": "--ds-space-6",
+      "value": 6
+    },
+    {
+      "role": "spacing.8",
+      "target": "--ds-space-8",
+      "value": 8
+    },
+    {
+      "role": "spacing.12",
+      "target": "--ds-space-12",
+      "value": 12
+    },
+    {
+      "role": "spacing.16",
+      "target": "--ds-space-16",
+      "value": 16
+    },
+    {
+      "role": "spacing.20",
+      "target": "--ds-space-20",
+      "value": 20
+    },
+    {
+      "role": "spacing.24",
+      "target": "--ds-space-24",
+      "value": 24
+    },
+    {
+      "role": "spacing.32",
+      "target": "--ds-space-32",
+      "value": 32
+    },
+    {
+      "role": "spacing.40",
+      "target": "--ds-space-40",
+      "value": 40
+    },
+    {
+      "role": "spacing.48",
+      "target": "--ds-space-48",
+      "value": 48
+    },
+    {
+      "role": "spacing.64",
+      "target": "--ds-space-64",
+      "value": 64
+    },
+    {
+      "role": "spacing.80",
+      "target": "--ds-space-80",
+      "value": 80
+    },
+    {
+      "role": "spacing.inset",
+      "target": "--ds-space-inset",
+      "value": 16
+    },
+    {
+      "role": "spacing.stack",
+      "target": "--ds-space-stack",
+      "value": 16
+    },
+    {
+      "role": "spacing.section",
+      "target": "--ds-space-section",
+      "value": 32
+    },
+    {
+      "role": "spacing.inline",
+      "target": "--ds-space-inline",
+      "value": 8
+    },
+    {
+      "role": "rounded.none",
+      "target": "--ds-radius-none",
+      "value": "0px"
+    },
+    {
+      "role": "rounded.xs",
+      "target": "--ds-radius-xs",
+      "value": "6px"
+    },
+    {
+      "role": "rounded.sm",
+      "target": "--ds-radius-sm",
+      "value": "8px"
+    },
+    {
+      "role": "rounded.md",
+      "target": "--ds-radius-md",
+      "value": "12px"
+    },
+    {
+      "role": "rounded.lg",
+      "target": "--ds-radius-lg",
+      "value": "16px"
+    },
+    {
+      "role": "rounded.xl",
+      "target": "--ds-radius-xl",
+      "value": "24px"
+    },
+    {
+      "role": "rounded.full",
+      "target": "--ds-radius-full",
+      "value": "9999px"
+    },
+    {
+      "role": "rounded.control",
+      "target": "--ds-radius-control",
+      "value": "9999px"
+    },
+    {
+      "role": "rounded.field",
+      "target": "--ds-radius-field",
+      "value": "12px"
+    },
+    {
+      "role": "rounded.card",
+      "target": "--ds-radius-card",
+      "value": "16px"
+    },
+    {
+      "role": "rounded.overlay",
+      "target": "--ds-radius-overlay",
+      "value": "24px"
+    },
+    {
+      "role": "rounded.chip",
+      "target": "--ds-radius-chip",
+      "value": "9999px"
+    },
+    {
+      "role": "motion.state-change",
+      "target": "--ds-motion-state-change",
+      "value": {
+        "duration": "150ms",
+        "timingFunction": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+      }
+    },
+    {
+      "role": "motion.surface-enter",
+      "target": "--ds-motion-surface-enter",
+      "value": {
+        "duration": "350ms",
+        "timingFunction": "cubic-bezier(0.32, 0.72, 0, 1)"
+      }
+    },
+    {
+      "role": "motion.surface-exit",
+      "target": "--ds-motion-surface-exit",
+      "value": {
+        "duration": "250ms",
+        "timingFunction": "cubic-bezier(0.32, 0, 0.67, 0)"
+      }
+    },
+    {
+      "role": "spacing.sm.margin",
+      "target": "--ds-margin",
+      "value": 16
+    },
+    {
+      "role": "spacing.sm.gutter",
+      "target": "--ds-gutter",
+      "value": 12
+    },
+    {
+      "role": "spacing.sm.columns",
+      "target": "--ds-columns",
+      "value": 4
+    },
+    {
+      "role": "spacing.md.margin",
+      "target": "--ds-margin",
+      "value": 24
+    },
+    {
+      "role": "spacing.md.gutter",
+      "target": "--ds-gutter",
+      "value": 16
+    },
+    {
+      "role": "spacing.md.columns",
+      "target": "--ds-columns",
+      "value": 8
+    },
+    {
+      "role": "spacing.lg.margin",
+      "target": "--ds-margin",
+      "value": 32
+    },
+    {
+      "role": "spacing.lg.gutter",
+      "target": "--ds-gutter",
+      "value": 20
+    },
+    {
+      "role": "spacing.lg.columns",
+      "target": "--ds-columns",
+      "value": 12
+    },
+    {
+      "role": "spacing.xl.margin",
+      "target": "--ds-margin",
+      "value": 40
+    },
+    {
+      "role": "spacing.xl.gutter",
+      "target": "--ds-gutter",
+      "value": 24
+    },
+    {
+      "role": "spacing.xl.columns",
+      "target": "--ds-columns",
+      "value": 12
+    },
+    {
+      "role": "components.button-primary.light.backgroundColor",
+      "target": "--ds-color-primary",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "components.button-primary.light.textColor",
+      "target": "--ds-color-on-primary",
+      "value": "#ffffff"
+    },
+    {
+      "role": "components.button-primary.dark.backgroundColor",
+      "target": "--ds-color-primary",
+      "value": "#1e6ef4"
+    },
+    {
+      "role": "components.button-primary.dark.textColor",
+      "target": "--ds-color-on-primary",
+      "value": "#ffffff"
+    },
+    {
+      "role": "components.chip-success.light.backgroundColor",
+      "target": "--ds-color-success-container",
+      "value": "#e0f5e6"
+    },
+    {
+      "role": "components.chip-success.light.textColor",
+      "target": "--ds-color-on-success-container",
+      "value": "#00662a"
+    },
+    {
+      "role": "components.chip-success.dark.backgroundColor",
+      "target": "--ds-color-success-container",
+      "value": "#0d3a1a"
+    },
+    {
+      "role": "components.chip-success.dark.textColor",
+      "target": "--ds-color-on-success-container",
+      "value": "#7be495"
+    },
+    {
+      "role": "components.chip-warning.light.backgroundColor",
+      "target": "--ds-color-warning-container",
+      "value": "#fff0e0"
+    },
+    {
+      "role": "components.chip-warning.light.textColor",
+      "target": "--ds-color-on-warning-container",
+      "value": "#9a4100"
+    },
+    {
+      "role": "components.chip-warning.dark.backgroundColor",
+      "target": "--ds-color-warning-container",
+      "value": "#432408"
+    },
+    {
+      "role": "components.chip-warning.dark.textColor",
+      "target": "--ds-color-on-warning-container",
+      "value": "#ffbd80"
+    },
+    {
+      "role": "components.chip-error.light.backgroundColor",
+      "target": "--ds-color-error-container",
+      "value": "#ffe8ea"
+    },
+    {
+      "role": "components.chip-error.light.textColor",
+      "target": "--ds-color-on-error-container",
+      "value": "#b30f22"
+    },
+    {
+      "role": "components.chip-error.dark.backgroundColor",
+      "target": "--ds-color-error-container",
+      "value": "#4a1214"
+    },
+    {
+      "role": "components.chip-error.dark.textColor",
+      "target": "--ds-color-on-error-container",
+      "value": "#ffb3b5"
+    },
+    {
+      "role": "components.control-sm",
+      "target": "--ds-size-control-sm",
+      "value": "28px"
+    },
+    {
+      "role": "components.control-md",
+      "target": "--ds-size-control-md",
+      "value": "36px"
+    },
+    {
+      "role": "components.control-lg",
+      "target": "--ds-size-control-lg",
+      "value": "44px"
+    },
+    {
+      "role": "components.row-sm",
+      "target": "--ds-size-row-sm",
+      "value": "36px"
+    },
+    {
+      "role": "components.row-md",
+      "target": "--ds-size-row-md",
+      "value": "44px"
+    },
+    {
+      "role": "components.row-lg",
+      "target": "--ds-size-row-lg",
+      "value": "60px"
+    },
+    {
+      "role": "components.header",
+      "target": "--ds-size-header",
+      "value": "52px"
+    },
+    {
+      "role": "components.nav-side",
+      "target": "--ds-size-nav-side",
+      "value": "260px"
+    },
+    {
+      "role": "components.nav-rail",
+      "target": "--ds-size-nav-rail",
+      "value": "72px"
+    },
+    {
+      "role": "components.icon",
+      "target": "--ds-size-icon",
+      "value": "20px"
+    },
+    {
+      "role": "components.touch-target",
+      "target": "--ds-size-touch-target",
+      "value": "44px"
+    },
+    {
+      "role": "components.button-primary.rounded",
+      "target": "--ds-radius-control",
+      "value": "9999px"
+    },
+    {
+      "role": "components.button-primary.height",
+      "target": "--ds-size-control-md",
+      "value": "36px"
+    },
+    {
+      "role": "components.button-primary.typography",
+      "target": "--ds-text-label",
+      "value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "15px",
+        "fontWeight": 600,
+        "lineHeight": "20px"
+      }
+    },
+    {
+      "role": "components.button-primary.padding",
+      "target": "--ds-space-16",
+      "value": "16px"
+    }
+  ],
+  "unmapped": [
+    "colors.light.data-viz",
+    "colors.dark.data-viz",
+    "spacing.xxl.margin",
+    "spacing.xxl.gutter",
+    "spacing.xxl.columns",
+    "components.banner",
+    "components.card-media"
+  ],
+  "checks": [],
+  "sourceConstraints": "No third-party scripts",
+  "scope": "本地 DESIGN.md 到 CSS 变量。只自动绑定明确的主色；其余业务、字体及技术限制只读，不代表已实施。未覆盖角色不写回默认值。",
+  "files": {
+    "DESIGN.md": "c276e1373b27ee240abd2e98932e17f156b9cb8c99551b76b1f98d461b482953",
+    "design/base.css": "36d1acfe565b7db9580103c772f0baef6891844693eda4d6b4129fad7cfb9230",
+    "design/tokens.css": "f135752bd47753fe1da5a6062a58fc74458edd283d55b70887a6b8221317cd20"
+  },
+  "briefSha256": "edfafcf3531a5bad8b3dbf43ecea8c88e43c4fa38edc200938a264abf8c4e4fb"
+}

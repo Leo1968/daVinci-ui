@@ -1,0 +1,233 @@
+version: alpha
+name: "{{name}}"
+description: "{{description}}"
+lang: {{lang}}
+# {{source}}
+colors:
+  light:
+    background: "#fef7ff"
+    surface: "#f7f2fa"
+    surface-alt: "#f3edf7"
+    surface-hover: "#ece6f0"
+    surface-selected: "#e8def8"
+    outline: "#cac4d0"
+    outline-strong: "#79747e"
+    on-surface: "#1d1b20"
+    on-surface-muted: "#49454f"
+    on-surface-subtle: "#49454f"
+    primary: "#6750a4"
+    primary-hover: "#735eab"  # derived
+    on-primary: "#ffffff"
+    link: "#6750a4"
+    primary-container: "#eaddff"
+    on-primary-container: "#4f378b"
+    success: "#006d43"  # derived
+    success-container: "#92f7bc"  # derived
+    on-success-container: "#005231"  # derived
+    warning: "#974806"  # derived
+    warning-container: "#ffdbc8"  # derived
+    on-warning-container: "#743400"  # derived
+    error: "#b3261e"
+    error-container: "#f9dedc"
+    on-error-container: "#8c1d18"
+    info: "#6750a4"
+    info-container: "#eaddff"
+    on-info-container: "#4f378b"
+    focus: "#625b71"
+  dark:
+    background: "#141218"
+    surface: "#1d1b20"
+    surface-alt: "#211f26"
+    surface-hover: "#2b2930"
+    surface-selected: "#4a4458"
+    outline: "#49454f"
+    outline-strong: "#938f99"
+    on-surface: "#e6e0e9"
+    on-surface-muted: "#cac4d0"
+    on-surface-subtle: "#cac4d0"
+    primary: "#d0bcff"
+    primary-hover: "#c4aff4"  # derived
+    on-primary: "#381e72"
+    link: "#d0bcff"
+    primary-container: "#4f378b"
+    on-primary-container: "#eaddff"
+    success: "#76daa1"  # derived
+    success-container: "#005231"  # derived
+    on-success-container: "#92f7bc"  # derived
+    warning: "#ffb68a"  # derived
+    warning-container: "#743400"  # derived
+    on-warning-container: "#ffdbc8"  # derived
+    error: "#f2b8b5"
+    error-container: "#8c1d18"
+    on-error-container: "#f9dedc"
+    info: "#d0bcff"
+    info-container: "#4f378b"
+    on-info-container: "#eaddff"
+    focus: "#ccc2dc"
+typography:
+  display:
+    fontFamily: "Roboto"
+    fontSize: 36px
+    fontWeight: 400
+    lineHeight: 44px
+  headline:
+    fontFamily: "Roboto"
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 36px
+  title:
+    fontFamily: "Roboto"
+    fontSize: 22px
+    fontWeight: 400
+    lineHeight: 28px
+  subtitle:
+    fontFamily: "Roboto"
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0.15px
+  body:
+    fontFamily: "Roboto"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0.25px
+  label:
+    fontFamily: "Roboto"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
+    letterSpacing: 0.1px
+  reading:  # derived
+    fontFamily: "Roboto"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 28px
+  caption:
+    fontFamily: "Roboto"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 16px
+    letterSpacing: 0.4px
+  code:  # derived
+    fontFamily: "Roboto Mono"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+rounded:
+  none: 0px
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 28px
+  full: 9999px
+  control: "{rounded.full}"
+  field: "{rounded.xs}"
+  card: "{rounded.md}"
+  overlay: "{rounded.xl}"
+  chip: "{rounded.sm}"
+spacing:
+  "2": 2px
+  "4": 4px
+  "8": 8px
+  "12": 12px
+  "16": 16px
+  "20": 20px
+  "24": 24px
+  "28": 28px
+  "32": 32px
+  "40": 40px
+  "48": 48px
+  "56": 56px
+  "64": 64px
+  inset: "{spacing.16}"
+  stack: "{spacing.16}"
+  section: "{spacing.24}"
+  inline: "{spacing.8}"
+  # {{grid}}
+  sm:  # compact
+    from: 0px
+    margin: 16px
+    gutter: 16px
+    columns: 4
+  md:  # medium
+    from: 600px
+    margin: 24px
+    gutter: 24px
+    columns: 8
+  lg:  # expanded
+    from: 840px
+    margin: 24px
+    gutter: 24px
+    columns: 12
+  xl:  # large
+    from: 1200px
+    margin: 24px
+    gutter: 24px
+    columns: 12
+  xxl:  # extra-large
+    from: 1600px
+    margin: 24px
+    gutter: 24px
+    columns: 12
+motion:
+  state-change:
+    duration: 150ms
+    timingFunction: "cubic-bezier(0.2, 0, 0, 1)"
+  surface-enter:
+    duration: 400ms
+    timingFunction: "cubic-bezier(0.05, 0.7, 0.1, 1)"
+  surface-exit:
+    duration: 200ms
+    timingFunction: "cubic-bezier(0.3, 0, 0.8, 0.15)"
+components:
+  button-primary:
+    backgroundColor: "{colors.light.primary}"
+    textColor: "{colors.light.on-primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    height: 40px
+    padding: "{spacing.16}"
+  chip-success:
+    backgroundColor: "{colors.light.success-container}"
+    textColor: "{colors.light.on-success-container}"
+  chip-warning:
+    backgroundColor: "{colors.light.warning-container}"
+    textColor: "{colors.light.on-warning-container}"
+  chip-error:
+    backgroundColor: "{colors.light.error-container}"
+    textColor: "{colors.light.on-error-container}"
+  control-sm:
+    height: 32px
+  control-md:
+    height: 40px
+  control-lg:
+    height: 56px
+  row-sm:
+    height: 44px  # derived
+  row-md:
+    height: 52px
+  row-lg:
+    height: 60px  # derived
+  header:
+    height: 64px
+  nav-side:
+    width: 280px  # derived
+  nav-rail:
+    width: 96px
+  icon:
+    size: 24px
+  touch-target:
+    size: 48px
+elevation:
+  light:
+    "0": "none"
+    "1": "0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15)"
+    "2": "0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15)"
+    "3": "0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15)"
+  dark:
+    "0": "none"
+    "1": "0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15)"
+    "2": "0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15)"
+    "3": "0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15)"
