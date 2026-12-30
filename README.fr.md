@@ -32,8 +32,8 @@ Pour une version plus ancienne, un seul projet, claude.ai ou le skill seul, voir
 
 ## Ce qu’il fait
 
-- **Il choisit un système de design et le consigne.** Apple HIG, Material 3, Fluent 2 ou IBM Carbon, selon votre produit. Les règles vont dans le fichier `DESIGN.md` de votre projet, et les pages suivantes les respectent aussi.
-- **Il vérifie la page affichée.** Il l’ouvre aux largeurs ordinateur, tablette et téléphone et cherche les débordements, les chevauchements, les défauts d’alignement, les contrastes trop faibles, les zones tactiles trop petites et d’autres défauts du même genre.
+- **Il choisit un système de design et le consigne.** Apple HIG, Material 3, Fluent 2 ou IBM Carbon, selon votre produit. Les règles vont dans le fichier `DESIGN.md` de votre projet, et les pages suivantes les respectent aussi. Le mouvement suit les mêmes règles : chaque système définit trois durées, et daVinci fournit des recommandations pour les animations d’entrée, les effets de défilement et la réduction des mouvements. Pour les besoins de marque au-delà des quatre systèmes, des options documentées couvrent les polices de marque, la palette encre de Flexoki et Fluent Emoji.
+- **Il vérifie la page affichée.** Il l’ouvre aux largeurs ordinateur, tablette et téléphone et cherche les débordements, les chevauchements, les défauts d’alignement, les contrastes trop faibles, les zones tactiles trop petites, les transitions qui animent la mise en page et d’autres défauts du même genre.
 - **Il corrige, puis vérifie de nouveau.** Il continue jusqu’à ce qu’il n’y ait plus d’erreurs. S’il est bloqué, il s’arrête et vous dit ce qui reste.
 
 ![Une page d’exemple de suivi de camions aux largeurs ordinateur, tablette et téléphone](docs/three-widths.png)

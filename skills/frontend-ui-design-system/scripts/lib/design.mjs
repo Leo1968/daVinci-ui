@@ -71,6 +71,9 @@ const STACKS = {
   'Roboto Mono': `"Roboto Mono", Menlo, Consolas, ${CJK}, monospace`,
   'SF Pro': `-apple-system, BlinkMacSystemFont, "SF Pro Text", ${CJK}, "Helvetica Neue", sans-serif`,
   'SF Mono': `ui-monospace, "SF Mono", Menlo, ${CJK}, monospace`,
+  'Mona Sans': `"Mona Sans Variable", "Mona Sans", ${CJK}, system-ui, sans-serif`,
+  'Maple Mono': `"Maple Mono", Menlo, Consolas, ${CJK}, monospace`,
+  'Departure Mono': `"Departure Mono", Menlo, Consolas, ${CJK}, monospace`,
 };
 export const fontStack = (f) => (f.includes(',') ? f : STACKS[f] ?? `"${f}", ${CJK}, system-ui, sans-serif`);
 
