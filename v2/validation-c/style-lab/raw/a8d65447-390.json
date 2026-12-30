@@ -5,7 +5,7 @@
     "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text.",
     "severity": "warning",
     "category": "slop",
-    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/a8d65447/index.html",
+    "file": "file://<repo>/validation-c/style-lab/pages/a8d65447/index.html",
     "line": 0,
     "snippet": "background-clip: text + gradient",
     "selector": "h1"

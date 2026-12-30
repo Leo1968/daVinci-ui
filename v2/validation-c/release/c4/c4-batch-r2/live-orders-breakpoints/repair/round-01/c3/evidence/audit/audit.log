@@ -14,5 +14,5 @@
 修法：
   overlap: 改用 grid/flex 排版，去掉绝对定位或负边距；图表标签错开或减少。
   spill: 容器改用 min-height 和 padding 撑开；长词加 overflow-wrap:anywhere。
-看图： ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-light.png  ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-dark.png
-标注图： ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/*-marked.png
+看图： <repo>/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-light.png  <repo>/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-dark.png
+标注图： <repo>/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/*-marked.png

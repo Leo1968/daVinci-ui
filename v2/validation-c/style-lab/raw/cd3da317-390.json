@@ -5,7 +5,7 @@
     "description": "A tiny uppercase letter-spaced label sitting immediately above an oversized hero headline — or the same shape rendered as a pill chip — is now the default AI SaaS hero. Drop the eyebrow, integrate the kicker into the headline, or run it as a navigation breadcrumb instead.",
     "severity": "warning",
     "category": "slop",
-    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/cd3da317/index.html",
+    "file": "file://<repo>/validation-c/style-lab/pages/cd3da317/index.html",
     "line": 0,
     "snippet": "eyebrow chip (tracked-caps) \"THE NEXT LEVEL\" above h1 \"LOUD TOUR\"",
     "selector": "small"

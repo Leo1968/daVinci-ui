@@ -5,7 +5,7 @@
     "description": "A heading binds to the content it introduces, so the rendered space above it should exceed the space below it. When headings across a page sit as close or closer to the block above than to their own content, every section reads as if it captions the previous one. Open up the space above each heading.",
     "severity": "warning",
     "category": "quality",
-    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/b4e933cb/index.html",
+    "file": "file://<repo>/validation-c/style-lab/pages/b4e933cb/index.html",
     "line": 0,
     "snippet": "h2 \"龙井初沏\" has 3px above vs 15px below — it reads as bound to the block above (3 headings on page)",
     "selector": "article:nth-of-type(1) > h2"
@@ -16,7 +16,7 @@
     "description": "A heading binds to the content it introduces, so the rendered space above it should exceed the space below it. When headings across a page sit as close or closer to the block above than to their own content, every section reads as if it captions the previous one. Open up the space above each heading.",
     "severity": "warning",
     "category": "quality",
-    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/b4e933cb/index.html",
+    "file": "file://<repo>/validation-c/style-lab/pages/b4e933cb/index.html",
     "line": 0,
     "snippet": "h2 \"桂花乌龙\" has 3px above vs 15px below — it reads as bound to the block above (3 headings on page)",
     "selector": "article:nth-of-type(2) > h2"
@@ -27,7 +27,7 @@
     "description": "A heading binds to the content it introduces, so the rendered space above it should exceed the space below it. When headings across a page sit as close or closer to the block above than to their own content, every section reads as if it captions the previous one. Open up the space above each heading.",
     "severity": "warning",
     "category": "quality",
-    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/b4e933cb/index.html",
+    "file": "file://<repo>/validation-c/style-lab/pages/b4e933cb/index.html",
     "line": 0,
     "snippet": "h2 \"白茶慢煮\" has 3px above vs 15px below — it reads as bound to the block above (3 headings on page)",
     "selector": "article:nth-of-type(3) > h2"
