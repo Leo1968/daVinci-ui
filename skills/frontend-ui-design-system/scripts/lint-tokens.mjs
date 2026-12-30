@@ -16,9 +16,15 @@ const defined = new Set([...toCss(D).matchAll(/(--ds-[\w-]+):/g)].map((m) => m[1
 const okPx = new Set([0, 1, 2, ...Object.values(D.spacing), ...D.breakpoints.flatMap((b) => [b.margin, b.gutter])]);
 const okRad = new Set(Object.values(D.rounded).map(px)); const okFont = new Set(Object.values(D.typography).map((t) => px(t.fontSize)));
 const okBp = new Set(D.breakpoints.flatMap((b) => [b.from, b.from - 1, b.from - 0.02]));
-const EXT = /\.(css|scss|less|html?|vue|svelte|astro|jsx?|tsx?)$/; const SKIP = /node_modules|\.git|dist|build|\.next|coverage|design\/(tokens|tailwind)|tailwind\.preset|\.min\.|\/skills\//;
-const files = []; const walk = (f) => { if (SKIP.test(f)) return; const s = fs.statSync(f); if (s.isDirectory()) fs.readdirSync(f).forEach((x) => walk(path.join(f, x))); else if (EXT.test(f)) files.push(f); };
-argv.forEach((a) => (fs.existsSync(a) ? walk(a) : (console.error(T(`Not found: ${a}`, `不存在：${a}`)), process.exit(2))));
+const EXT = /\.(css|scss|less|html?|vue|svelte|astro|jsx?|tsx?)$/;
+// Skip by whole path segment, so src/builder/ or src/distance.css is still checked. Folders above the working directory, or above a target outside it, don't count
+const SKIP_DIR = /(^|\/)(node_modules|\.git|dist|build|\.next|coverage|\.[^/]+\/skills)(\/|$)/;
+const SKIP_FILE = /(^|\/)(design\/(tokens|tailwind)\.css|tailwind\.preset\.[cm]?js|[^/]+\.min\.[^/]+)$/;
+const slash = (p) => p.split(path.sep).join('/');
+const baseOf = (a) => { const rel = path.relative(process.cwd(), path.resolve(a)); return rel.startsWith('..') || path.isAbsolute(rel) ? path.dirname(path.resolve(a)) : process.cwd(); };
+const skipped = (f, base) => { const abs = path.resolve(f); return SKIP_FILE.test(slash(abs)) || SKIP_DIR.test(slash(path.relative(base, abs))); };
+const files = []; const walk = (f, base) => { if (skipped(f, base)) return; const s = fs.statSync(f); if (s.isDirectory()) fs.readdirSync(f).forEach((x) => walk(path.join(f, x), base)); else if (EXT.test(f)) files.push(f); };
+argv.forEach((a) => (fs.existsSync(a) ? walk(a, baseOf(a)) : (console.error(T(`Not found: ${a}`, `不存在：${a}`)), process.exit(2))));
 const near = (v, set) => [...set].filter((x) => Number.isFinite(x)).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
 const hits = []; const PROP = /(?:^|[\s;{"'(,])(padding|margin|gap|row-gap|column-gap|inset|padding-[\w-]+|margin-[\w-]+|paddingTop|paddingBottom|paddingLeft|paddingRight|marginTop|marginBottom|marginLeft|marginRight|border-radius|borderRadius|font-size|fontSize)\s*:\s*([^;}\n]+)/g;
 for (const f of files) {
@@ -39,6 +45,7 @@ for (const f of files) {
     for (const m of l.matchAll(/\b(?:p|m|gap|space|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|text|bg|border|rounded)(?:-[xytrbl])?-\[([^\]]+)\]/g)) if (!/var\(/.test(m[1])) push(T(`Tailwind arbitrary value ${m[0]}. Use a token from the theme`, `Tailwind 任意值 ${m[0]}，改用主题里的 token`));
   });
 }
+if (!files.length) { console.log(T('No files were checked. Check the paths: build output, dependencies and generated token files are skipped.', '没有检查任何文件。请核对路径：构建产物、依赖目录和生成的 token 文件会被跳过。')); process.exit(0); }
 console.log(hits.length ? T(`Files: ${files.length}. Places that bypass tokens: ${hits.length}`, `${files.length} 个文件，${hits.length} 处绕过 token：`) : T(`Files: ${files.length}. Nothing bypasses the tokens.`, `${files.length} 个文件，没有绕过 token 的写法。`));
 hits.slice(0, 40).forEach((h) => console.log(`  ${h}`)); if (hits.length > 40) console.log(T(`  ${hits.length - 40} more`, `  另有 ${hits.length - 40} 处`));
 process.exit(hits.length ? 1 : 0);

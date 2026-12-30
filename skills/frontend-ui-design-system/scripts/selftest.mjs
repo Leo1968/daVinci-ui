@@ -27,5 +27,20 @@ for (const id of ['apple', 'material', 'fluent', 'carbon']) {
 const got = new Set(audit(path.join(tmp, 'carbon'), 'broken.html').findings.map((f) => f.rule));
 const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
 for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷样例抓到 ${r}`));
+// SVG text is judged against the shapes painted behind it, not against the page background
+const cdir = path.join(tmp, 'carbon');
+const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
+for (const [f, fill, want] of [['svg-good.html', '#fff', false], ['svg-bad.html', '#222', true]]) {
+  fs.writeFileSync(path.join(cdir, f), svg(fill));
+  say(audit(cdir, f).findings.some((x) => x.rule === 'contrast') === want, want ? T('dark SVG text on a dark shape is reported', 'SVG 深色底上的深色文字会报对比度') : T('white SVG text on a dark shape is not reported', 'SVG 深色底上的白字不误报'));
+}
+// The linter skips build output by whole folder name only
+const lint = (cwd, target) => spawnSync(process.execPath, [path.join(here, 'lint-tokens.mjs'), target, '--design', path.join(cdir, 'DESIGN.md')], { cwd, encoding: 'utf8' }).status;
+const ldir = path.join(tmp, 'build', 'app');
+for (const [f, want] of [['src/builder/a.css', 1], ['src/distance.css', 1], ['dist/a.css', 0], ['src/node_modules/a.css', 0], ['src/a.min.css', 0]]) {
+  const file = path.join(ldir, f); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, '.a { color: #ff0000; }\n');
+  say(lint(ldir, f) === want, want ? T(`linter checks ${f}`, `lint 会检查 ${f}`) : T(`linter skips ${f}`, `lint 会跳过 ${f}`));
+}
+say(lint(cdir, path.join(ldir, 'src')) === 1, T('linter ignores folder names above an outside target', 'lint 不受目标上级目录名影响'));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);
