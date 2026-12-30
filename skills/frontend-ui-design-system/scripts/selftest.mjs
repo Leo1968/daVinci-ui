@@ -49,6 +49,16 @@ for (const [f, code, want, en, zh] of [
   ['bp-ok.css', '@media (min-width: 672px) and (max-width: 1055px) { .a { margin: 0; } }', 0, 'nothing when all breakpoints are allowed', '断点都合规时不报错'],
   ['id.html', '<div id="x" style="color:#ff0000">a</div>', 1, 'a color on a line that has an id', '带 id 的行里写死的颜色'],
   ['id-ok.html', '<a id="add" href="#fade">&#8226;</a><rect id="b" fill="url(#abc)"/>', 0, 'nothing for ids and links that look like colors', '形似颜色的 id 和锚点不误报'],
+  ['trans-all.css', 'a { transition: all .2s; }', 1, 'a transition on all properties', 'transition 用 all'],
+  ['trans-width.css', 'a { transition: width .2s; }', 1, 'a transition on a layout property', 'transition 动画布局属性'],
+  ['trans-ok.css', 'a { transition: opacity .2s, transform .2s; }', 0, 'nothing for a transition on transform and opacity', 'transition 只动 transform 和 opacity 时不报'],
+  ['kf.css', '@keyframes slide { from { width: 0; } to { width: 100px; } }', 1, 'a keyframes rule that animates width', 'keyframes 里动画 width'],
+  ['kf-ok.css', '@keyframes spin { to { transform: rotate(360deg); } }\n.b { padding: 8px; }', 0, 'nothing after a one-line keyframes rule', '单行 keyframes 之后的规则不误报'],
+  ['trans-svg.html', '<svg style="transition: transform .2s" width="24" height="24"></svg>', 0, 'nothing for size attributes after an inline transition', '行内 transition 之后的宽高属性不误报'],
+  ['trans-jsx.jsx', "const a = <div style={{ transition: 'opacity .2s', width: w }} />;", 0, 'nothing for a width next to a transition in a style object', '样式对象里 transition 旁边的 width 不误报'],
+  ['trans-jsx-bad.jsx', "const a = <div style={{ transition: 'width .2s' }} />;", 1, 'a quoted transition on a layout property', '引号里的 transition 动画布局属性'],
+  ['kf-min.css', '@keyframes a { from { opacity: 0; } to { opacity: 1; } } .b { width: 100%; }', 0, 'nothing for a rule on the same line after keyframes', '与 keyframes 同一行的后续规则不误报'],
+  ['prop-all.css', '.u { --transition-all: color .2s; }', 0, 'nothing for a --transition-all custom property', '--transition-all 自定义属性不误报'],
 ]) {
   fs.writeFileSync(path.join(cdir, f), code + '\n');
   say(lint(cdir, f) === want, T(`linter reports ${en}`, `lint：${zh}`));

@@ -47,6 +47,7 @@ Avoid the marks of a template: a row of equal metric cards at the top, every blo
 ## 3. Build
 
 - Use only `var(--ds-*)`: `font: var(--ds-text-<role>)` for text, `--ds-space-*` for spacing, `--ds-margin` for page margins, and `--ds-columns` with `--ds-gutter` for the grid. In Tailwind projects, use the generated theme classes, not arbitrary values such as `p-[13px]`.
+- If the page should move — hover transitions, entrances, scroll effects — read `<skill>/references/motion.md` first.
 - If the project already uses the system's official component library, use its components and don't rewrite them. Leave out the Controls part of `base.css`. The libraries are listed in `<skill>/references/sources.md`.
 - Use only the breakpoints in `DESIGN.md` in media queries. Don't add a breakpoint where an adaptive grid or a container query would do.
 - Write grid tracks as `minmax(0, 1fr)`, and give containers `min-height` instead of a fixed height. Most overflow comes from missing one of these.

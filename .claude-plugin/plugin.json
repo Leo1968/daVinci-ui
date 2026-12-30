@@ -1,7 +1,7 @@
 {
   "name": "davinci-ui",
   "displayName": "daVinci UI",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "description": "daVinci is a UI designer agent that builds and reviews web interfaces against four official design systems, renders them at three widths, and fixes what breaks.",
   "author": { "name": "Leo1968", "url": "https://github.com/Leo1968" },
   "homepage": "https://github.com/Leo1968/daVinci-ui",

@@ -27,8 +27,13 @@ const files = []; const walk = (f, base) => { if (skipped(f, base)) return; cons
 argv.forEach((a) => (fs.existsSync(a) ? walk(a, baseOf(a)) : (console.error(T(`Not found: ${a}`, `不存在：${a}`)), process.exit(2))));
 const near = (v, set) => [...set].filter((x) => Number.isFinite(x)).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
 const hits = []; const PROP = /(?:^|[\s;{"'(,])(padding|margin|gap|row-gap|column-gap|inset|padding-[\w-]+|margin-[\w-]+|paddingTop|paddingBottom|paddingLeft|paddingRight|marginTop|marginBottom|marginLeft|marginRight|border-radius|borderRadius|font-size|fontSize)\s*:\s*([^;}\n]+)/g;
+// Animating a layout property runs layout on every frame. Checked in the transition/animation shorthand, inside @keyframes bodies, and for the Tailwind class. A word only counts when it stands alone, so margin-top matches but width-grow or border-left-width doesn't. The scan is line-based; multi-line declarations and JS assignments are not seen
+const LAYOUT = 'grid-template-rows|grid-template-columns|min-width|max-width|min-height|max-height|row-gap|column-gap|flex-basis|font-size|margin(?:-[\\w-]+)?|padding(?:-[\\w-]+)?|width|height|inset|top|left|right|bottom|gap|all';
+const MOTION = /(?<![\w-])(?:transition-property|transition|animation)\s*:\s*(["'`]?[^;{}"'`]+)/g;
+const LAYOUT_DECL = new RegExp(`(?<![\\w-])(${LAYOUT})\\s*:`, 'g');
+const LAYOUT_WORD = new RegExp(`(?<![\\w-])(${LAYOUT})(?![\\w-])`, 'g');
 for (const f of files) {
-  let block = false;
+  let block = false; let kf = false; let kfDepth = 0;
   fs.readFileSync(f, 'utf8').split('\n').forEach((raw, n) => {
     if (/ds-ignore/.test(raw)) return;
     let l = raw.replace(/\/\*.*?\*\//g, ''); if (block) { const e = l.indexOf('*/'); if (e < 0) return; l = l.slice(e + 2); block = false; } if (l.includes('/*')) { block = true; l = l.slice(0, l.indexOf('/*')); }
@@ -45,6 +50,14 @@ for (const f of files) {
     }
     for (const q of l.matchAll(/@media[^{]*/g)) for (const m of q[0].matchAll(/(?:min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!okBp.has(px(m[1] + m[2]))) push(T(`Breakpoint ${m[1]}${m[2]} is not in DESIGN.md. Available: ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`, `断点 ${m[1]}${m[2]} 不在 DESIGN.md，可用 ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`));
     for (const m of l.matchAll(/\b(?:p|m|gap|space|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|text|bg|border|rounded)(?:-[xytrbl])?-\[([^\]]+)\]/g)) if (!/var\(/.test(m[1])) push(T(`Tailwind arbitrary value ${m[0]}. Use a token from the theme`, `Tailwind 任意值 ${m[0]}，改用主题里的 token`));
+    for (const m of l.matchAll(MOTION)) for (const w of m[1].matchAll(LAYOUT_WORD)) push(T(`Animating ${w[1]} runs layout every frame. Animate transform or opacity instead`, `对 ${w[1]} 做动画会逐帧触发布局，改用 transform 或 opacity`));
+    const kfLine = /@keyframes/.test(l);
+    const net = (l.match(/\{/g)?.length ?? 0) - (l.match(/\}/g)?.length ?? 0);
+    if (kfLine) { kf = net > 0; kfDepth = net; } else if (kf) { kfDepth += net; if (kfDepth <= 0) kf = false; }
+    let kt = kfLine ? l.slice(l.indexOf('{') + 1) : kf ? l : null;
+    if (kfLine && net <= 0) { let d = 1; const e = [...kt].findIndex((c) => (d += c === '{' ? 1 : c === '}' ? -1 : 0) === 0); if (e >= 0) kt = kt.slice(0, e); }
+    if (kt) for (const m of kt.matchAll(LAYOUT_DECL)) push(T(`@keyframes animates ${m[1]}, which runs layout every frame. Animate transform or opacity instead`, `@keyframes 对 ${m[1]} 做动画，会逐帧触发布局，改用 transform 或 opacity`));
+    if (/(?<![\w-])transition-all\b/.test(l)) push(T(`Tailwind transition-all animates layout properties too. Use transition, transition-colors or transition-transform`, `Tailwind 的 transition-all 会连布局属性一起动，改用 transition、transition-colors 或 transition-transform`));
   });
 }
 if (!files.length) { console.log(T('No files were checked. Check the paths: build output, dependencies and generated token files are skipped.', '没有检查任何文件。请核对路径：构建产物、依赖目录和生成的 token 文件会被跳过。')); process.exit(0); }

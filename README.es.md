@@ -32,8 +32,8 @@ Para versiones anteriores, un solo proyecto, claude.ai o solo el skill, consulta
 
 ## Qué hace
 
-- **Elige un sistema de diseño y lo deja por escrito.** Apple HIG, Material 3, Fluent 2 o IBM Carbon, el que mejor encaje con tu producto. Las reglas van en el archivo `DESIGN.md` de tu proyecto, así que las páginas siguientes también las cumplen.
-- **Revisa la página ya mostrada.** La abre con anchos de escritorio, tableta y teléfono y busca desbordamientos, solapamientos, desalineaciones, contraste insuficiente, zonas táctiles demasiado pequeñas y fallos similares.
+- **Elige un sistema de diseño y lo deja por escrito.** Apple HIG, Material 3, Fluent 2 o IBM Carbon, el que mejor encaje con tu producto. Las reglas van en el archivo `DESIGN.md` de tu proyecto, así que las páginas siguientes también las cumplen. El movimiento sigue las mismas reglas: cada sistema define tres duraciones, y daVinci incluye guías para las animaciones de entrada, los efectos de desplazamiento y la reducción del movimiento. Para las necesidades de marca que van más allá de los cuatro sistemas, hay opciones documentadas que cubren las fuentes de marca, la paleta de tinta de Flexoki y Fluent Emoji.
+- **Revisa la página ya mostrada.** La abre con anchos de escritorio, tableta y teléfono y busca desbordamientos, solapamientos, desalineaciones, contraste insuficiente, zonas táctiles demasiado pequeñas, transiciones que animan la maquetación y fallos similares.
 - **Corrige y vuelve a revisar.** Sigue hasta que no quedan errores. Si se atasca, se detiene y te dice qué falta.
 
 ![Una página de ejemplo de seguimiento de camiones con anchos de escritorio, tableta y teléfono](docs/three-widths.png)
