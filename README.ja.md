@@ -19,7 +19,7 @@
 **Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
-npx github:Leo1968/daVinci-ui
+npx davinci-ui-agent
 ```
 
 あとはページを頼むだけです。
@@ -92,13 +92,13 @@ davinci にこのプロジェクトのデザイン規約を作らせて。ブラ
 
 ## アンインストール
 
-`npx github:Leo1968/daVinci-ui --uninstall` を実行します。Claude Code では `/plugin uninstall davinci-ui@leo1968` を使います。プロジェクト内の `DESIGN.md` と `design/` は残ります。
+`npx davinci-ui-agent --uninstall` を実行します。Claude Code では `/plugin uninstall davinci-ui@leo1968` を使います。プロジェクト内の `DESIGN.md` と `design/` は残ります。
 
 ## メンテナンス
 
 - エージェントの動作を変えるには、`templates/davinci.md` を編集して `node build.mjs` を実行します。
 - デザインの数値を変えるには、`skills/frontend-ui-design-system/assets/presets/` を編集し、`node skills/frontend-ui-design-system/scripts/selftest.mjs` を実行します。
-- 新しいバージョンを出すときは、`plugin.json` と `package.json` の両方の `version` を上げます。上げないと、既存の利用者に更新が届きません。
+- 新しいバージョンを出すときは、`plugin.json` と `package.json` の両方の `version` を上げます。上げないと、既存の利用者に更新が届きません。そのあと `npm publish` を実行します。`npx davinci-ui-agent` でインストールされるのは npm 上のバージョンだからです。
 
 ## ライセンス
 

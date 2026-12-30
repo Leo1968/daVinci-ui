@@ -19,7 +19,7 @@ A la izquierda, una página de ejemplo con fallos comunes puestos a propósito; 
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
-npx github:Leo1968/daVinci-ui
+npx davinci-ui-agent
 ```
 
 Después, pide una página:
@@ -92,13 +92,13 @@ Pide a davinci que defina un sistema de diseño para este proyecto, color de mar
 
 ## Desinstalación
 
-Ejecuta `npx github:Leo1968/daVinci-ui --uninstall`. En Claude Code, usa `/plugin uninstall davinci-ui@leo1968`. Los archivos `DESIGN.md` y `design/` de tus proyectos se conservan.
+Ejecuta `npx davinci-ui-agent --uninstall`. En Claude Code, usa `/plugin uninstall davinci-ui@leo1968`. Los archivos `DESIGN.md` y `design/` de tus proyectos se conservan.
 
 ## Mantenimiento
 
 - Para cambiar el comportamiento del agente, edita `templates/davinci.md` y ejecuta `node build.mjs`.
 - Para cambiar los valores de diseño, edita `skills/frontend-ui-design-system/assets/presets/` y luego ejecuta `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
-- Para publicar una versión nueva, sube `version` tanto en `plugin.json` como en `package.json`. Si no, los usuarios actuales no recibirán la actualización.
+- Para publicar una versión nueva, sube `version` tanto en `plugin.json` como en `package.json`. Si no, los usuarios actuales no recibirán la actualización. Después, ejecuta `npm publish`, porque `npx davinci-ui-agent` instala la versión publicada en npm.
 
 ## Licencia
 
