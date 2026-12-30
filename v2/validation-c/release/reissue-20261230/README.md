@@ -2,6 +2,8 @@
 
 在本机（macOS arm64，Python 3.13.7）对 v2 全部离线验收门禁重跑，全部通过后以全新 issuer 存储重新签发订单第 3 版包。原始 [c5 签发证据](../c5/real-verification.json)保持原样，本目录只记录本次重签。
 
+门禁在合并 release 2.0.2（改动了 `v2/app.js`、`v2/styles.css`、`v2/scripts/smoke.mjs`）之后的代码上复跑确认；签发绑定冻结 C3 证据、与工作区代码无关，C3 摘要逐字一致即证明冻结证据未漂移。
+
 ## 验收门禁（全部通过）
 
 | 门禁 | 命令（项目根执行） | 结果 |
@@ -12,6 +14,9 @@
 | C4 限次修复 | `python3 -B studio/c4/test.py` | 10/10 |
 | C5 签发回归 | `python3 -B -W error::ResourceWarning studio/c5/test.py` | 14/14 |
 | 集成回环 | `python3 -B studio/integration/test.py` | 2/2 |
+| 引擎 SVG/样式 | `npm test` | 通过，样式覆盖 extras 0 |
+| 冒烟 | `node scripts/smoke.mjs` | 53/53（2.0.2 扩充后），零 console 报错 |
+| 三档截图审计 | `npm run audit -- index.html` | 0 错误、4 条提醒（原记录 5 条，2.0.2 修复后减 1）、风格建议 0、6/6 状态完整 |
 
 ## 重签结果
 
@@ -28,4 +33,4 @@
 - 未重跑完整浏览器 C3（Chromium 六态截图）；`publish` 按设计只对冻结运行重执行离线可信 C3。
 - 未使用 daemon、模型额度或凭据。
 - issuer 私钥存放于临时目录、不入库，与原签发同一约定。
-- 本批未包含 npm 引擎测试与 audit 截图检查。
+- audit 截图落在 `design/review/`（按 .gitignore 约定仅存本地）。

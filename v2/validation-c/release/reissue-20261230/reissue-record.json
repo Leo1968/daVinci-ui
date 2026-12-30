@@ -1,7 +1,8 @@
 {
   "date": "2026-12-30",
-  "host": "macOS arm64 (darwin 27.3.0), Python 3.13.7",
-  "scope": "Offline re-run of the v2 acceptance gates and a fresh C5 issuance of the orders-3 package. No browser C3, no daemon, no model calls, no credentials.",
+  "host": "macOS arm64 (darwin 27.3.0), Python 3.13.7, Node with Playwright 1.66.1",
+  "scope": "Offline re-run of the v2 acceptance gates and a fresh C5 issuance of the orders-3 package. No browser C3 rerun, no daemon, no model calls, no credentials.",
+  "baseCommit": "06afd45 (v2 tree merged with release 2.0.2: 3482793 changed v2/app.js, v2/styles.css, v2/scripts/smoke.mjs; 880ff23 sanitized local paths in unsealed logs)",
   "gates": {
     "validationcVerify": {
       "command": "python3 validation-c/tools/verify.py",
@@ -32,6 +33,21 @@
       "command": "python3 -B studio/integration/test.py",
       "result": "2/2 OK (loopback preview and gate)",
       "passed": true
+    },
+    "engineSvgAndStyle": {
+      "command": "npm test (davinci-engine svg-test.mjs + style-test.mjs)",
+      "result": "passed, style extras 0",
+      "passed": true
+    },
+    "smoke": {
+      "command": "node scripts/smoke.mjs",
+      "result": "53/53 PASS, six states, zero console errors (suite extended by release 2.0.2)",
+      "passed": true
+    },
+    "audit": {
+      "command": "npm run audit -- index.html",
+      "result": "0 errors, 4 reminders, 0 style suggestions, 6/6 states checked (desktop/tablet/phone x light/dark; IBM Plex Sans absent, fallback fonts). Reminders: 3 hidden-scroll (tablet and phone table/tab overflow by design of dense tables), 1 table-align first-row offset. Original record noted 5 reminders; 2.0.2 fixes reduced to 4. Zero-error gate met.",
+      "passed": true
     }
   },
   "issuance": {
@@ -55,11 +71,12 @@
       "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd"
     },
     "restoredMatchesOriginal": true,
-    "issuerStore": "fresh ephemeral store under /private/tmp (HMAC keys not archived, same convention as the original run)"
+    "issuerStore": "fresh ephemeral store under /private/tmp (HMAC keys not archived, same convention as the original run)",
+    "note": "Issuance binds to the frozen C3 run, not the working tree; the C3 digest matching the original record byte-for-byte proves the frozen evidence did not drift when release 2.0.2 changed workspace files."
   },
   "boundaries": [
     "The full browser C3 flow (Chromium, six-state screenshots at 1440/834/390) was NOT re-executed; publish.py re-ran the trusted offline C3 executor against the frozen run studio/c3/evidence/contracts-8a819f37b3f7/orders-3, by design.",
     "Original c5/ evidence untouched; this directory records only the 2026-12-30 re-issuance.",
-    "npm engine tests and the audit screenshot pass were not part of this batch."
+    "Audit screenshots land in design/review/ (local-only by .gitignore convention)."
   ]
 }
