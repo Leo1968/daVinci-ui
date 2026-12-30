@@ -1,2 +1,0 @@
-Files: 2. Places that bypass tokens: 1
-  index.html:13  Hard-coded color #181818. Use var(--ds-color-*)

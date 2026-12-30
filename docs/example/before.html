@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders, before</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { font: 15px/1.5 system-ui, sans-serif; background: #f6f5ff; color: #2b2b3a; }
+header { background: linear-gradient(90deg, #6d5bf6, #a855f7); color: #fff; padding: 18px 28px; display: flex; gap: 28px; align-items: center; white-space: nowrap; }
+header b { font-size: 21px; }
+header a { color: #fff; text-decoration: none; }
+main { padding: 26px; }
+h1 { font-size: 30px; }
+.sub { color: #b3b1c6; margin-bottom: 22px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.stat { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px #6d5bf622; height: 104px; }
+.stat span { color: #b3b1c6; font-size: 13px; white-space: nowrap; }
+.stat strong { display: block; font-size: 27px; }
+.panel { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px #6d5bf622; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; }
+th { text-align: left; color: #b3b1c6; font-size: 13px; }
+td, th { padding: 11px 8px; border-bottom: 1px solid #eee; }
+.tag { background: #fff3c4; color: #e0a800; border-radius: 99px; padding: 2px 9px; font-size: 13px; }
+.tag.ok { background: #d9f9e5; color: #4cc97f; }
+td button { background: #6d5bf6; color: #fff; border: 0; border-radius: 9px; padding: 4px 11px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header><b>Order desk</b><nav><a href="#orders">Orders</a> &nbsp; <a href="#returns">Returns</a> &nbsp; <a href="#customers">Customers</a> &nbsp; <a href="#reports">Reports</a></nav></header>
+<main>
+<h1>Orders</h1>
+<p class="sub">38 open, 3 past their ship date</p>
+<div class="stats">
+<div class="stat"><span>Open orders</span><strong>38</strong></div>
+<div class="stat"><span>Past ship date</span><strong>3</strong></div>
+<div class="stat"><span>Shipped today</span><strong>112</strong></div>
+<div class="stat"><span>Revenue today</span><strong>$9,482.50</strong></div>
+</div>
+<div class="panel">
+<table>
+<thead><tr><th>Order</th><th>Customer</th><th>Ship by</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>#20418</td><td>Marguerite Delacroix-Fontaine</td><td>Dec 28</td><td>$1,284.00</td><td><span class="tag">Late</span></td><td><button>Ship</button></td></tr>
+<tr><td>#20421</td><td>Tom Okafor</td><td>Dec 29</td><td>$76.50</td><td><span class="tag">Late</span></td><td><button>Ship</button></td></tr>
+<tr><td>#20425</td><td>Ines Carvalho</td><td>Dec 29</td><td>$342.00</td><td><span class="tag">Late</span></td><td><button>Ship</button></td></tr>
+<tr><td>#20433</td><td>Hana Sato</td><td>Dec 31</td><td>$58.90</td><td><span class="tag ok">Ready</span></td><td><button>Ship</button></td></tr>
+<tr><td>#20434</td><td>Bright Dental Supplies</td><td>Jan 2</td><td>$2,910.00</td><td><span class="tag ok">Ready</span></td><td><button>Ship</button></td></tr>
+<tr><td>#20437</td><td>Lukas Meyer</td><td>Jan 2</td><td>$119.00</td><td><span class="tag ok">Ready</span></td><td><button>Ship</button></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</body>
+</html>

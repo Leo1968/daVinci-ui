@@ -2,9 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | **Español**
 
-daVinci es un agente que crea interfaces y también las revisa. Elige para tu producto uno de cuatro sistemas de diseño públicos (Apple HIG, Material 3, Fluent 2 o IBM Carbon), lo deja escrito en el archivo `DESIGN.md` de tu proyecto y desarrolla a partir de él. Después muestra la página en un navegador real con anchos de escritorio, tableta y teléfono, detecta desbordamientos, solapamientos, desalineaciones, contraste insuficiente y problemas similares, y los corrige.
+**Tu agente de programación crea listas de pedidos, paneles y formularios según un sistema de diseño oficial, y luego los revisa en un navegador real hasta que no quedan errores.**
 
-![Una página de ejemplo de seguimiento de camiones con anchos de escritorio, tableta y teléfono](docs/three-widths.png)
+![La misma página de pedidos en un teléfono. Antes: 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla. Después: 0 errores, con todos los pedidos legibles](docs/before-after.png)
+
+A la izquierda, una página de ejemplo con fallos comunes puestos a propósito; a la derecha, la misma página rehecha con IBM Carbon. Las cifras son de la revisión del propio daVinci, en tres anchos y con tema claro y oscuro. Los recuadros rojos son los errores que encontró en el teléfono. [Pruébalo tú mismo](docs/example/README.md).
 
 ## Instalación
 
@@ -14,13 +16,35 @@ daVinci es un agente que crea interfaces y también las revisa. Elige para tu pr
 /plugin install davinci-ui --marketplace Leo1968/daVinci-ui
 ```
 
-En versiones anteriores, hazlo en dos pasos: `/plugin marketplace add Leo1968/daVinci-ui` y luego `/plugin install davinci-ui@leo1968`.
-
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
+
+Después, pide una página:
+
+```
+Pide a davinci que cree una página de lista de pedidos. El equipo de soporte consulta cientos de pedidos al día
+```
+
+Para versiones anteriores, un solo proyecto, claude.ai o solo el skill, consulta [Otras formas de instalarlo](#otras-formas-de-instalarlo).
+
+## Qué hace
+
+- **Elige un sistema de diseño y lo deja por escrito.** Apple HIG, Material 3, Fluent 2 o IBM Carbon, el que mejor encaje con tu producto. Las reglas van en el archivo `DESIGN.md` de tu proyecto, así que las páginas siguientes también las cumplen.
+- **Revisa la página ya mostrada.** La abre con anchos de escritorio, tableta y teléfono y busca desbordamientos, solapamientos, desalineaciones, contraste insuficiente, zonas táctiles demasiado pequeñas y fallos similares.
+- **Corrige y vuelve a revisar.** Sigue hasta que no quedan errores. Si se atasca, se detiene y te dice qué falta.
+
+![Una página de ejemplo de seguimiento de camiones con anchos de escritorio, tableta y teléfono](docs/three-widths.png)
+
+## Otras formas de instalarlo
+
+**Claude Code**
+
+En versiones anteriores, hazlo en dos pasos: `/plugin marketplace add Leo1968/daVinci-ui` y luego `/plugin install davinci-ui@leo1968`.
+
+**Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 También puedes descargarlo primero: `git clone https://github.com/Leo1968/daVinci-ui` y luego `node daVinci-ui/install.mjs`. El instalador detecta qué herramientas tienes y configura cada una. Usa `--dry-run` para ver qué archivos escribiría, `--project .` para instalarlo en un solo proyecto y `--tool codex,muse` para elegir las herramientas.
 
