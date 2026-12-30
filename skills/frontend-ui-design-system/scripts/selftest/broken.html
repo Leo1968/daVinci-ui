@@ -13,6 +13,7 @@
 .trunc{position:relative;width:300px}.trunc p{margin:0;width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trunc span{position:absolute;left:40px;top:6px}
 .inl{position:relative;height:40px}.inl b{overflow:hidden}.inl span{position:absolute;left:40px;top:6px}
 .runs{width:140px;height:24px;overflow-x:clip;background:var(--ds-color-surface)}
+.clipx{width:140px;height:24px;margin-bottom:96px;overflow-x:clip;background:var(--ds-color-surface)}
 .cut{width:120px;height:24px;overflow:hidden;white-space:nowrap;background-image:linear-gradient(#eee,#eee)}
 .tiny{width:18px;height:18px;padding:0;border:0;background:var(--ds-color-surface-selected)}
 .list>div{padding:8px}.list>div:nth-child(2){margin-left:5px}
@@ -37,6 +38,7 @@ h3{font-size:40px}
 <div class="trunc"><p>省略号前面看得见的文字被别的内容压住</p><span>压住</span></div>
 <div class="inl"><b>行内元素不会裁切自己的文字</b><span>压住</span></div>
 <div class="runs">只裁掉了横向，换行后的文字还是从底色下面露出来，仍然要报</div>
+<div class="clipx"><p>卡片只裁掉了横向，子元素的文字还是从卡片下面露出来</p></div>
 <p class="cut">有背景图但文字只被裁掉一半，仍然要报</p>
 <button class="tiny" aria-label="关闭">×</button>
 <button class="ds-btn ds-btn--primary">保存</button><button class="ds-btn ds-btn--primary">提交</button>
