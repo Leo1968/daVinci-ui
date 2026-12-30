@@ -9,6 +9,8 @@
 .pale{color:#b5b5b5}
 .odd{font-size:19px}
 .over{position:relative;height:40px}.over span{position:absolute;left:0;top:0}.over span+span{left:20px;top:6px}
+.cover{position:relative;width:200px;line-height:24px}.cover p{margin:0}.cover span{position:absolute;left:0;top:26px}
+.cut{width:120px;height:24px;overflow:hidden;white-space:nowrap;background-image:linear-gradient(#eee,#eee)}
 .tiny{width:18px;height:18px;padding:0;border:0;background:var(--ds-color-surface-selected)}
 .list>div{padding:8px}.list>div:nth-child(2){margin-left:5px}
 .gap{padding:13px;border-radius:11px;background:var(--ds-color-surface)}
@@ -28,6 +30,8 @@ h3{font-size:40px}
 <div class="tight"><span>贴着容器左边</span></div>
 <p class="pale">浅灰文字看不清</p><p class="odd">字号不在字阶内</p>
 <div class="over"><span>第一段文字压在</span><span>第二段文字上面</span></div>
+<div class="cover"><p>Some words and then <a href="#w">a link that wraps to line two</a></p><span>Covering</span></div>
+<p class="cut">有背景图但文字只被裁掉一半，仍然要报</p>
 <button class="tiny" aria-label="关闭">×</button>
 <button class="ds-btn ds-btn--primary">保存</button><button class="ds-btn ds-btn--primary">提交</button>
 <div class="list"><div>第一行</div><div>第二行错开</div><div>第三行</div></div>

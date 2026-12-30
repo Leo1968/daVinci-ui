@@ -24,9 +24,12 @@ for (const id of ['apple', 'material', 'fluent', 'carbon']) {
   say(g.errors === 0, T(`${id}: good sample, errors ${g.errors}, warnings ${g.warnings}`, `${id}：合格样例 ${g.errors} 个错误、${g.warnings} 个提醒`));
   g.findings.forEach((x) => console.log(`        ${x.level} [${x.rule}] ${x.msg} ${x.el} ${x.at.join(' ')}`));
 }
-const got = new Set(audit(path.join(tmp, 'carbon'), 'broken.html').findings.map((f) => f.rule));
+const broken = audit(path.join(tmp, 'carbon'), 'broken.html').findings;
+const got = new Set(broken.map((f) => f.rule));
 const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
 for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷样例抓到 ${r}`));
+// Real problems next to the cases that good.html must not report: absolute text over text, the second line of a wrapped link, half-cut text on a background image
+for (const [r, el] of [['overlap', 'div.over > span'], ['overlap', 'div.cover > span'], ['clip', 'p.cut']]) say(broken.some((f) => f.rule === r && `${f.el} ${f.msg}`.includes(el)), T(`broken sample triggers ${r} on ${el}`, `缺陷样例在 ${el} 上抓到 ${r}`));
 // SVG text is judged against the shapes painted behind it, not against the page background
 const cdir = path.join(tmp, 'carbon');
 const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
