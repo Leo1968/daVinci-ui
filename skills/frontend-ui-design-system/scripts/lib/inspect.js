@@ -36,7 +36,8 @@
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const s = S(p);
       if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
-      if (P(s.width) <= 1 && s.overflow === 'hidden') return false;
+      // A width of auto means an inline element, which ignores overflow. Nested SVG also has it, but does clip
+      if (P(s.width) <= 1 && s.overflow === 'hidden' && (s.width !== 'auto' || p instanceof SVGElement)) return false;
       // Older visually hidden styles only set an empty clip rectangle, such as rect(1px, 1px, 1px, 1px)
       const c = /absolute|fixed/.test(s.position) && s.clip.match(/^rect\(([\d.]+)px, ([\d.]+)px, ([\d.]+)px, ([\d.]+)px\)$/);
       if (c && (+c[2] <= +c[4] || +c[3] <= +c[1])) return false;
@@ -188,7 +189,7 @@
     if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 Text outside its container or too close to its edge
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
-    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
+    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
       const b = box.getBoundingClientRect();
       const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
       // Lines hidden by the element's own clipping, such as a line clamp, are not outside the container
