@@ -4,5 +4,5 @@
 提醒 [space-scale] paddingTop 57.6px，paddingBottom 57.6px 不在间距阶内 — main.ds-page「订单工作台 示例数据 订单列表 2 」（desktop/light，tablet/light，desktop/dark 等 4 处）
 修法：
   space-scale: 换成最近的 --ds-space-*。
-看图： ../../../../Users/leoyoung/Desktop/davinci-test/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/sheet-index-light.png  ../../../../Users/leoyoung/Desktop/davinci-test/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/sheet-index-dark.png
-标注图： ../../../../Users/leoyoung/Desktop/davinci-test/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/*-marked.png
+看图： <repo>/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/sheet-index-light.png  <repo>/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/sheet-index-dark.png
+标注图： <repo>/studio/c3/evidence/contracts-1e9654cb7660/orders-1/evidence/audit/*-marked.png

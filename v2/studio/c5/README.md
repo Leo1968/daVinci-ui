@@ -10,7 +10,7 @@
 DVC_SIGNING_DIR=$(mktemp -d /private/tmp/dvc-c5.XXXXXXXX)
 python3 -B studio/c5/publish.py init "$DVC_SIGNING_DIR/issuer"
 python3 -B studio/c5/publish.py advance "$DVC_SIGNING_DIR/issuer" demo-orders 0 \
-  studio/c3/evidence/contracts-8a819f37b3f7/orders-3
+  studio/c3/evidence/contracts-ea877c872524/orders-3
 python3 -B studio/c5/publish.py publish "$DVC_SIGNING_DIR/issuer" demo-orders 1 "$DVC_SIGNING_DIR/orders.zip"
 python3 -B studio/c5/publish.py verify "$DVC_SIGNING_DIR/orders.zip" "$DVC_SIGNING_DIR/issuer"
 python3 -B studio/c5/publish.py restore "$DVC_SIGNING_DIR/orders.zip" "$DVC_SIGNING_DIR/issuer" "$DVC_SIGNING_DIR/restored"
@@ -34,4 +34,4 @@ python3 -B studio/c5/publish.py restore "$DVC_SIGNING_DIR/orders.zip" "$DVC_SIGN
 
 订单第 3 版实跑完成 302 项断言、六态截图、零机械错误、零提醒。核验了签发记录和归档的 60 份内容摘要，恢复的四个文件与原冻结候选摘要一致。桌面、平板和手机明暗截图已归档，独立看图结论由后续验收另行记录。此包未修改页面、组件或设计规范。
 
-[真实核验](../../validation-c/release/c5/real-verification.json) · [14 项整改测试输出](../../validation-c/release/c5/final-fixes-tests.log) · [实跑签发归档](../../validation-c/release/c5/orders-3-verified.zip)
+[真实核验](../../validation-c/release/c5/real-verification.json) · [14 项整改测试输出](../../validation-c/release/c5/final-fixes-tests.log) · [当前签发归档](../../validation-c/release/reissue-20261230-r2/orders-3-verified.zip)及其[签发记录](../../validation-c/release/reissue-20261230-r2/reissue-record.json)（Skill 2.0.2）

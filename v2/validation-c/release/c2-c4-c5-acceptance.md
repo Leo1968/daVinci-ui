@@ -12,7 +12,7 @@
 |---|---|---|
 | C2 | OpenDesign 项目页出现工作台；方向预览可切换且简报与证据节点保留；未授权对照项目无入口。桌面 1440、平板 834、手机 390 的明暗六态 0 错误、2 条平板原生弹窗居中间距提醒，断点溢出 0，交互失败 0。下载得到 C5 已签 ZIP；候选改动后旧链接 409，恢复后恢复可用。宿主外部服务的控制台错误另列，不计为工作台错误。 | [C2 实跑结果](c2/result.json) · [浅色截图](c2/sheet-index-light.png) · [深色截图](c2/sheet-index-dark.png) · [实现说明](../../studio/c2/README.md) |
 | C4 | 10 例中修复 9 例，超过至少 7 例门槛。C3 拒绝的真实订单候选两轮后通过 290 项断言，六态 0 错误、0 提醒。14 份原始证据摘要不变；业务负例五轮封顶且未获放行。 | [原始 C3 拒绝](c3/live-orders/result.json) · [批次结果](c4/c4-batch-r2/corpus.json) · [第二轮 C3 结果](c4/c4-batch-r2/live-orders-breakpoints/repair/round-02/c3/result.json) · [实现说明](../../studio/c4/README.md) |
-| C5 | 14 项回归通过。真实修复稿独立重跑 C3 290 项断言后签发；签发 ZIP 经当前版本核验，61 个 ZIP 成员 CRC 无坏项，恢复的四个源文件摘要一致。回环 HTTP 初次下载 200、改稿后旧链接 409。 | [核验](c4-c5/verified.json) · [恢复](c4-c5/restored.json) · [下载](c4-c5/download.json) · [已签 ZIP](c4-c5/repaired-orders.zip) · [实现说明](../../studio/c5/README.md) |
+| C5 | 14 项回归通过。真实修复稿独立重跑 C3 290 项断言后签发；签发 ZIP 经当前版本核验，61 个 ZIP 成员 CRC 无坏项，恢复的四个源文件摘要一致。回环 HTTP 初次下载 200、改稿后旧链接 409。 | [核验](c4-c5/verified.json) · [恢复](c4-c5/restored.json) · [下载](c4-c5/download.json) · 已签 ZIP（含本机路径，已移除，摘要见[清理记录](path-redaction.md)） · [实现说明](../../studio/c5/README.md) |
 
 ## 复跑与看图
 
