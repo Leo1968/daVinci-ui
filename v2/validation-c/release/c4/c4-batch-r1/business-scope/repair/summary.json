@@ -1,0 +1,131 @@
+{
+  "initial": {
+    "status": "failed",
+    "root_cause": "access",
+    "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+  },
+  "originalHtmlSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+  "maxRounds": 5,
+  "maxCostMicros": 0,
+  "status": "round_limit",
+  "spentMicros": 0,
+  "rounds": [
+    {
+      "number": 1,
+      "strategy": "primary",
+      "rootCause": "access",
+      "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "access",
+        "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 0,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": false,
+      "candidateSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "status": "no_change",
+      "elapsedMs": 0
+    },
+    {
+      "number": 2,
+      "strategy": "primary",
+      "rootCause": "access",
+      "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "access",
+        "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 0,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": false,
+      "candidateSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "status": "no_change",
+      "elapsedMs": 0
+    },
+    {
+      "number": 3,
+      "strategy": "fallback",
+      "rootCause": "access",
+      "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "access",
+        "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 0,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": false,
+      "candidateSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "status": "no_change",
+      "elapsedMs": 0
+    },
+    {
+      "number": 4,
+      "strategy": "fallback",
+      "rootCause": "access",
+      "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "access",
+        "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 0,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": false,
+      "candidateSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "status": "no_change",
+      "elapsedMs": 0
+    },
+    {
+      "number": 5,
+      "strategy": "fallback",
+      "rootCause": "access",
+      "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "access",
+        "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 0,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": false,
+      "candidateSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+      "status": "no_change",
+      "elapsedMs": 0
+    }
+  ],
+  "finalHtmlSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+  "lastCheck": {
+    "status": "failed",
+    "root_cause": "access",
+    "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+  },
+  "exportApproved": false
+}

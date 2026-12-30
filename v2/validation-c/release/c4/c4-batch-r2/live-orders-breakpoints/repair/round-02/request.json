@@ -1,0 +1,12 @@
+{
+  "number": 2,
+  "strategy": "primary",
+  "rootCause": "audit:mobile-table-header",
+  "inputSha256": "71a164c1ac6f7b50f6140271ace1eaac5f34b41c6e77968a8b32131326a4c3b5",
+  "reservedCostMicros": 0,
+  "inputCheck": {
+    "status": "failed",
+    "root_cause": "audit:mobile-table-header",
+    "report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/result.json"
+  }
+}

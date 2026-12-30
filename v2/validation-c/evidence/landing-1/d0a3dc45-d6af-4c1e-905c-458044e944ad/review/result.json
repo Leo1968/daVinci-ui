@@ -1,0 +1,39 @@
+{
+  "run": "d0a3dc45-d6af-4c1e-905c-458044e944ad",
+  "digest": "b676e950cd0c0c04b826cd61071010fc607f1121d351a429fc8d695f16ff7dc9",
+  "status": "passed",
+  "tests": {
+    "status": "passed",
+    "assertions": 128
+  },
+  "audit": {
+    "status": "passed",
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshots": [
+    "index-desktop-light.png",
+    "index-desktop-dark.png",
+    "index-tablet-light.png",
+    "index-tablet-dark.png",
+    "index-phone-light.png",
+    "index-phone-dark.png"
+  ],
+  "files": {
+    "index-phone-dark.png": "3caaff8297090579339fa69bba7012d062f35f9c26c01418d6dbb6bed47877ab",
+    "index-tablet-light.png": "d7f24e8ca91d250c231addb05f8e162809275f8787f46a3f5e2761d1f123dd1a",
+    "index-tablet-dark.png": "32928ee7d6b7c44d975f87c48de24d1c7124d3758d1ee6017ec38c9724db63bb",
+    "report.json": "cc1ccbe3e146c69b1e1b8b5a522d4f8b39cbbae0d60cffa186ff098d6738b0a5",
+    "index-desktop-light.png": "5010a5c29bea0a44cd2042592553229a55ba150d6faad37c786e2ddcce8d9b13",
+    "lint.log": "28bfc532614adfd3bc38e0194207927c2c523bacbedab2ab031b937022e941a7",
+    "report.md": "cbd10c9de997691c56b281055d0a5e5a360e543dcc1d050fc9dec76a8546a3ad",
+    "index-phone-light.png": "c8a71d62c880445b3aaf72a1fef5c41b8acb3fe8a88c3a06e0bc31f713f1c558",
+    "sheet-index-dark.png": "ac6ddc5f4cfe9368723c5f3a94b3b4453d49aa26446c2f0bbb0a3f494e52cec9",
+    "checks.json": "bb3de1a1aeec90a8411e5e3d96391c2215f714ad517981b750ec5bd98f75306a",
+    "codes.json": "5045db5a524ab7805ed7c0e958f0db1c3551b20789294f53a98527b15879eb92",
+    "sheet-index-light.png": "65e64cbeb0d7c004e464c741618df1f64bd8dd0ec92ef3674bdd91cfd6d9072a",
+    "index-desktop-dark.png": "c5b1553fbeecd7e1ab4e58c3fe37b93055170a76d4a1877e322088b01120a888",
+    "audit.log": "e4ff3c0de80b50cab22aae089df6ff3d216d3b7e11d11f5f4f56f6a41c7e2293",
+    "run.json": "4f25515b1022085e34e84849f6cc631b9b83b1c6edb3dde2c0c7ba0a1fc27c6d"
+  }
+}

@@ -1,0 +1,197 @@
+{
+ "design": "DESIGN.md",
+ "errors": 10,
+ "warnings": 0,
+ "findings": [
+  {
+   "rule": "overlap",
+   "level": "error",
+   "msg": "与 tr > th.ds-code「OD-1001」 重叠 14×14px",
+   "el": "tr > th.amount「订单金额」",
+   "rect": {
+    "x": 58,
+    "y": 243,
+    "w": 14,
+    "h": 68
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "overlap",
+   "level": "error",
+   "msg": "与 tr > th.ds-code「OD-1001」 重叠 14×14px",
+   "el": "tr > th.state「发货状态」",
+   "rect": {
+    "x": 72,
+    "y": 243,
+    "w": 14,
+    "h": 68
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "overlap",
+   "level": "error",
+   "msg": "与 tr > th.ds-code「OD-1001」 重叠 12×14px",
+   "el": "tr > th「客户」",
+   "rect": {
+    "x": 30,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "overlap",
+   "level": "error",
+   "msg": "与 tr > th.ds-code「OD-1001」 重叠 14×14px",
+   "el": "tr > th「商品」",
+   "rect": {
+    "x": 44,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "overlap",
+   "level": "error",
+   "msg": "与 tr > th.ds-code「OD-1001」 重叠 5×14px",
+   "el": "tr > th.action「操作」",
+   "rect": {
+    "x": 86,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "spill",
+   "level": "error",
+   "msg": "文字超出所在容器 12px",
+   "el": "tr > th「客户」",
+   "rect": {
+    "x": 30,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "spill",
+   "level": "error",
+   "msg": "文字超出所在容器 26px",
+   "el": "tr > th「商品」",
+   "rect": {
+    "x": 44,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "spill",
+   "level": "error",
+   "msg": "文字超出所在容器 40px",
+   "el": "tr > th.amount「订单金额」",
+   "rect": {
+    "x": 58,
+    "y": 243,
+    "w": 14,
+    "h": 68
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "spill",
+   "level": "error",
+   "msg": "文字超出所在容器 54px",
+   "el": "tr > th.state「发货状态」",
+   "rect": {
+    "x": 72,
+    "y": 243,
+    "w": 14,
+    "h": 68
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "spill",
+   "level": "error",
+   "msg": "文字超出所在容器 68px",
+   "el": "tr > th.action「操作」",
+   "rect": {
+    "x": 86,
+    "y": 261,
+    "w": 14,
+    "h": 32
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  }
+ ]
+}

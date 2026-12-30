@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "audit": "node davinci-engine/scripts/audit.mjs",
+    "test:style": "node davinci-engine/style-test.mjs",
+    "test": "npm run test:svg && npm run test:style",
+    "test:svg": "node davinci-engine/svg-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

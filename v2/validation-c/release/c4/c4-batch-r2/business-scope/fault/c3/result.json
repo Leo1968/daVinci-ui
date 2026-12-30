@@ -1,0 +1,48 @@
+{
+  "run": "8e68a53b55e94fea9500b172c3a70bc5",
+  "status": "failed",
+  "kind": "orders",
+  "revision": "2",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "passed",
+      "log": "evidence/tokens/tokens.log"
+    },
+    "lint": {
+      "status": "passed",
+      "log": "evidence/lint/lint.log"
+    },
+    "access": {
+      "status": "failed",
+      "reason": "access exited 1",
+      "evidence": "evidence/access"
+    },
+    "behavior": {
+      "status": "not_run"
+    },
+    "audit": {
+      "status": "not_run"
+    },
+    "verify": {
+      "status": "not_run"
+    }
+  },
+  "assertions": 0,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc",
+  "toolDigest": "2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7",
+  "digest": "108b45ddeafa985245d5b31ba9f4123c8ea4e67577af644a17a9adb13ee4725e",
+  "candidate": "vault/candidate-ew_pkknz",
+  "sourceFiles": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84"
+  },
+  "reason": "access exited 1",
+  "elapsedMs": 4660
+}

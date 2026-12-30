@@ -1,0 +1,99 @@
+{
+  "run": "45327e5f781b4e5a82a69e5fa727e1ed",
+  "status": "passed",
+  "kind": "orders",
+  "revision": "3",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "passed",
+      "log": "evidence/tokens/tokens.log"
+    },
+    "lint": {
+      "status": "passed",
+      "log": "evidence/lint/lint.log"
+    },
+    "access": {
+      "status": "passed",
+      "log": "evidence/access/access.json",
+      "assertions": 84
+    },
+    "behavior": {
+      "status": "passed",
+      "log": "evidence/behavior/behavior.json",
+      "assertions": 218
+    },
+    "audit": {
+      "status": "passed",
+      "log": "evidence/audit/audit.log",
+      "report": "evidence/audit/report.json",
+      "style": "evidence/audit/style-review.json",
+      "styleScan": "complete"
+    },
+    "verify": {
+      "status": "passed"
+    }
+  },
+  "assertions": 302,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc",
+  "toolDigest": "2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7",
+  "digest": "37697e518966b58e28e21f052da3fd50e102ffc6131f3efb6693cf8256945aa7",
+  "candidate": "vault/candidate-92zqbhpf",
+  "sourceFiles": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "aa5a56e121626b5d90c037a900509641eceea4e15bf3f5764932205f399bcd7b"
+  },
+  "browserVersion": "161.0.8219.4",
+  "screenshots": [
+    "index-desktop-light.png",
+    "index-desktop-dark.png",
+    "index-tablet-light.png",
+    "index-tablet-dark.png",
+    "index-phone-light.png",
+    "index-phone-dark.png"
+  ],
+  "audit": {
+    "status": "passed",
+    "errors": 0,
+    "warnings": 0,
+    "dispositions": []
+  },
+  "files": {
+    "access/access.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "access/access.json": "bf2738a2c121beb938a92d4b1f5892b81b28b95ef12c5095ea6ef43492a9b4a0",
+    "access/contexts.log": "51a9c860359a7e9e29806252dce94ef897e475d0a12e3012107a06bfb2ae4228",
+    "audit/audit.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit/audit.log": "043bd3695f2238112b668eec4022bb59bd7374400aa24f4fe4b155c1bb0b45a2",
+    "audit/contexts.log": "c0aef43fc120e3ae4d6070225b0bcd0594c59b4278d27d59fa101ee85d39879c",
+    "audit/index-desktop-dark.png": "f15632f66c3fee44bd48c8a7dae66c7e9ac8b5a453029d41c567a65e80977e2a",
+    "audit/index-desktop-light.png": "b8678eb6009cc8cd029f04a2c6689c07f587e53dd43a81c3e5d66bbbb7bcd178",
+    "audit/index-phone-dark.png": "6baa688c4c4b79eb0ddd9e0427e9d6cc2cfd4e5bfbb7d776852be8ef03ad32a1",
+    "audit/index-phone-light.png": "dec2bb743a9113776efe5899a0194f4bc27fb7f5b6a8f80aa5db48b698336346",
+    "audit/index-tablet-dark.png": "96deaf4552048b01bbaa563a0e8660ef5681b4c8bfe253e6e41c4a6eed16bf16",
+    "audit/index-tablet-light.png": "eb304b7adf8709d5cbcdc56144e1eaf6d9ebb298366a587b85961516bb73b431",
+    "audit/report.json": "cc1ccbe3e146c69b1e1b8b5a522d4f8b39cbbae0d60cffa186ff098d6738b0a5",
+    "audit/report.md": "a0283b4cf213fe42c7069b3d338da2a484a732f87f50503276966a4b12d1c5ad",
+    "audit/sheet-index-dark.png": "35b9931b3a16ccd3010cd0e0b51567d0d4d976e671e80bf6c9b422fb437acb5d",
+    "audit/sheet-index-light.png": "2ee5f7e6b829f72a771610583004137561267a697debda105219e90a4a4d2721",
+    "audit/style-review.json": "dd3a92e28db3de62c63ce67a6f7aae7ea3b2544d06fbeb18b7aecc9ca3540ed6",
+    "behavior/behavior.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "behavior/behavior.json": "b85d9a6734de214ab7bde2d52fcd79cf18ecdba9d767e2a919069eeef5eea068",
+    "behavior/contexts.log": "51a9c860359a7e9e29806252dce94ef897e475d0a12e3012107a06bfb2ae4228",
+    "generated/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "lint/lint.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint/lint.log": "142c3aafabe29836036f00c38403da0f3b4e364644ae2a28988eefd1c786e2b8",
+    "tokens/tokens.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tokens/tokens.log": "69c4a69bc1caba213dab9494f4b7235be132c2aae36a8579cc9cb73fb6a1e170"
+  },
+  "tests": {
+    "status": "passed",
+    "assertions": 302
+  },
+  "elapsedMs": 19792
+}

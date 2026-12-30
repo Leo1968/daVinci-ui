@@ -1,0 +1,27 @@
+{
+  "number": 2,
+  "strategy": "primary",
+  "rootCause": "audit:mobile-table-header",
+  "inputSha256": "71a164c1ac6f7b50f6140271ace1eaac5f34b41c6e77968a8b32131326a4c3b5",
+  "reservedCostMicros": 0,
+  "inputCheck": {
+    "status": "failed",
+    "root_cause": "audit:mobile-table-header",
+    "report": "validation-c/release/c4/c4-batch-r1/live-orders-breakpoints/repair/round-01/c3/result.json"
+  },
+  "costMicros": 0,
+  "toolMs": 12440,
+  "inputTokens": null,
+  "cachedTokens": null,
+  "outputTokens": null,
+  "operator": "local-css",
+  "changed": true,
+  "candidateSha256": "c3d49cfc8aa4e744109031789788b4e0c962589805a741561fe70d307d25525d",
+  "check": {
+    "status": "passed",
+    "root_cause": "",
+    "report": "validation-c/release/c4/c4-batch-r1/live-orders-breakpoints/repair/round-02/c3/result.json"
+  },
+  "status": "passed",
+  "elapsedMs": 12440
+}

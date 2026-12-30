@@ -1,0 +1,10 @@
+{
+  "run": "abed8bc6-c865-473b-83d5-8bb961563ac1",
+  "start": "running",
+  "reconnect": "succeeded",
+  "end": "succeeded",
+  "cursor": 3,
+  "events": 30,
+  "contiguous": true,
+  "same": true
+}

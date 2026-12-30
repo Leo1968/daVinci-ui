@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "initialDownload": 200,
+  "changedCandidate": 409,
+  "sha256": "8cd12be1ac522c7262f8c3b98c861cfa8b05d10e8c3716aec7cf1d199e35fe17",
+  "reportDigest": "37697e518966b58e28e21f052da3fd50e102ffc6131f3efb6693cf8256945aa7",
+  "project": "demo-orders"
+}

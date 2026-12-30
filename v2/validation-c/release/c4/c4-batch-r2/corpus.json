@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "cases": 10,
+  "repaired": 9,
+  "originalHashes": 14,
+  "results": [
+    {
+      "id": "live-orders-breakpoints",
+      "kind": "recorded",
+      "status": "repaired",
+      "rounds": 2,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-02/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/summary.json"
+    },
+    {
+      "id": "toolbar-padding",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/toolbar-padding/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/toolbar-padding/repair/summary.json"
+    },
+    {
+      "id": "heading-separation",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/heading-separation/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/heading-separation/repair/summary.json"
+    },
+    {
+      "id": "brand-spacing",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/brand-spacing/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/brand-spacing/repair/summary.json"
+    },
+    {
+      "id": "nav-row-spacing",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/nav-row-spacing/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/nav-row-spacing/repair/summary.json"
+    },
+    {
+      "id": "header-color",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/header-color/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/header-color/repair/summary.json"
+    },
+    {
+      "id": "toolbar-radius",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/toolbar-radius/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/toolbar-radius/repair/summary.json"
+    },
+    {
+      "id": "table-control-font",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/table-control-font/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/table-control-font/repair/summary.json"
+    },
+    {
+      "id": "action-gap",
+      "kind": "synthetic",
+      "status": "repaired",
+      "rounds": 1,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/action-gap/repair/round-01/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/action-gap/repair/summary.json"
+    },
+    {
+      "id": "business-scope",
+      "kind": "synthetic",
+      "status": "round_limit",
+      "rounds": 5,
+      "c3Report": "validation-c/release/c4/c4-batch-r2/business-scope/fault/c3/result.json",
+      "repairReport": "validation-c/release/c4/c4-batch-r2/business-scope/repair/summary.json"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "initial": {
+    "status": "failed",
+    "root_cause": "lint:breakpoint",
+    "report": "validation-c/release/c3/live-orders/result.json"
+  },
+  "originalHtmlSha256": "1456e70d246d2aed0d8aedb92642f8537d1c8f206739fce195f9c99516cbba68",
+  "maxRounds": 5,
+  "maxCostMicros": 0,
+  "status": "repaired",
+  "spentMicros": 0,
+  "rounds": [
+    {
+      "number": 1,
+      "strategy": "primary",
+      "rootCause": "lint:breakpoint",
+      "inputSha256": "1456e70d246d2aed0d8aedb92642f8537d1c8f206739fce195f9c99516cbba68",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "lint:breakpoint",
+        "report": "validation-c/release/c3/live-orders/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 12270,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": true,
+      "candidateSha256": "71a164c1ac6f7b50f6140271ace1eaac5f34b41c6e77968a8b32131326a4c3b5",
+      "check": {
+        "status": "failed",
+        "root_cause": "audit:mobile-table-header",
+        "report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/result.json"
+      },
+      "status": "failed",
+      "elapsedMs": 12271
+    },
+    {
+      "number": 2,
+      "strategy": "primary",
+      "rootCause": "audit:mobile-table-header",
+      "inputSha256": "71a164c1ac6f7b50f6140271ace1eaac5f34b41c6e77968a8b32131326a4c3b5",
+      "reservedCostMicros": 0,
+      "inputCheck": {
+        "status": "failed",
+        "root_cause": "audit:mobile-table-header",
+        "report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/result.json"
+      },
+      "costMicros": 0,
+      "toolMs": 12044,
+      "inputTokens": null,
+      "cachedTokens": null,
+      "outputTokens": null,
+      "operator": "local-css",
+      "changed": true,
+      "candidateSha256": "c3d49cfc8aa4e744109031789788b4e0c962589805a741561fe70d307d25525d",
+      "check": {
+        "status": "passed",
+        "root_cause": "",
+        "report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-02/c3/result.json"
+      },
+      "status": "passed",
+      "elapsedMs": 12045
+    }
+  ],
+  "finalHtmlSha256": "c3d49cfc8aa4e744109031789788b4e0c962589805a741561fe70d307d25525d",
+  "lastCheck": {
+    "status": "passed",
+    "root_cause": "",
+    "report": "validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-02/c3/result.json"
+  },
+  "exportApproved": false
+}

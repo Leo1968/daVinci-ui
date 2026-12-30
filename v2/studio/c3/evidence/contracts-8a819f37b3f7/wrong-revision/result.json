@@ -1,0 +1,51 @@
+{
+  "run": "32e9b4c2175f4f66b67126a62e4adcb4",
+  "status": "failed",
+  "kind": "orders",
+  "revision": "3",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "passed",
+      "log": "evidence/tokens/tokens.log"
+    },
+    "lint": {
+      "status": "passed",
+      "log": "evidence/lint/lint.log"
+    },
+    "access": {
+      "status": "passed",
+      "log": "evidence/access/access.json",
+      "assertions": 84
+    },
+    "behavior": {
+      "status": "failed",
+      "reason": "behavior exited 1",
+      "evidence": "evidence/behavior"
+    },
+    "audit": {
+      "status": "not_run"
+    },
+    "verify": {
+      "status": "not_run"
+    }
+  },
+  "assertions": 84,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc",
+  "toolDigest": "2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7",
+  "digest": "d51fbe8dc3d52b28f2b81281e58d4de44a12614e7cf89bfe19e52d0056a2736e",
+  "candidate": "vault/candidate-sjh_hj6k",
+  "sourceFiles": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "9d7a7514fea18d6426a906a554186cbc825c9fae868d5e35f7f2e628e1e2e781"
+  },
+  "browserVersion": "161.0.8219.4",
+  "reason": "behavior exited 1",
+  "elapsedMs": 4872
+}

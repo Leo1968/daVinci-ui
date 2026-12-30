@@ -1,0 +1,13 @@
+[
+  {
+    "antipattern": "italic-serif-display",
+    "name": "Italic serif display headline",
+    "description": "Oversized italic serif (Fraunces, Recoleta, Playfair, Newsreader-italic) as the primary hero headline reads as taste in isolation but has become the universal AI-startup landing page hero. Set roman, or move to a non-serif display face. Editorial / magazine register may legitimately want this — judge by context.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "file:///Users/leoyoung/Desktop/davinci-test/validation-c/style-lab/pages/3af9b5f8/index.html",
+    "line": 0,
+    "snippet": "italic serif h1 (baskerville) at 56px \"Low water\"",
+    "selector": "h1"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "run": "7b709ae7b9df4d96a4dfff9d1b212ab1",
+  "status": "failed",
+  "kind": "orders",
+  "revision": "1",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "passed",
+      "log": "evidence/tokens/tokens.log"
+    },
+    "lint": {
+      "status": "passed",
+      "log": "evidence/lint/lint.log"
+    },
+    "access": {
+      "status": "passed",
+      "log": "evidence/access/access.json",
+      "assertions": 84
+    },
+    "behavior": {
+      "status": "passed",
+      "log": "evidence/behavior/behavior.json",
+      "assertions": 206
+    },
+    "audit": {
+      "status": "failed",
+      "reason": "audit exited 1",
+      "evidence": "evidence/audit"
+    },
+    "verify": {
+      "status": "not_run"
+    }
+  },
+  "assertions": 290,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc",
+  "toolDigest": "2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7",
+  "digest": "4af031982df87094144b11c7c291d38fe6d7e3ce85c62f974e22bc5eed6168c8",
+  "candidate": "vault/candidate-u0s8bkxd",
+  "sourceFiles": {
+    "DESIGN.md": "a3913547f5e42c7ef662fa2d6c965f9ee8a19b4b3d5203530befedfbc913a132",
+    "design/base.css": "36d1acfe565b7db9580103c772f0baef6891844693eda4d6b4129fad7cfb9230",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "71a164c1ac6f7b50f6140271ace1eaac5f34b41c6e77968a8b32131326a4c3b5"
+  },
+  "browserVersion": "161.0.8219.4",
+  "reason": "audit exited 1",
+  "elapsedMs": 13025
+}

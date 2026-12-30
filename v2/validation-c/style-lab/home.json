@@ -1,0 +1,110 @@
+{
+ "design": "DESIGN.md",
+ "errors": 0,
+ "warnings": 5,
+ "findings": [
+  {
+   "rule": "hidden-scroll",
+   "level": "warn",
+   "msg": "要横向滚动才能看到 432px，被藏住的列：订单金额、物流",
+   "el": "div#results > div#table-wrap「订单列表，可按下单时间和订单金额排序」",
+   "rect": {
+    "x": 33,
+    "y": 195,
+    "w": 768,
+    "h": 1364
+   },
+   "page": "index",
+   "viewport": "tablet",
+   "theme": "light",
+   "at": [
+    "tablet/light",
+    "tablet/dark"
+   ]
+  },
+  {
+   "rule": "hidden-scroll",
+   "level": "warn",
+   "msg": "要横向滚动才能看到 315px",
+   "el": "div.card > div.tabs-scroll「全部 209 待付款 32 待发货 」",
+   "rect": {
+    "x": 17,
+    "y": 198,
+    "w": 356,
+    "h": 49
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "hidden-scroll",
+   "level": "warn",
+   "msg": "要横向滚动才能看到 844px，被藏住的列：客户、商品、订单金额、物流、操作",
+   "el": "div#results > div#table-wrap「订单列表，可按下单时间和订单金额排序」",
+   "rect": {
+    "x": 17,
+    "y": 247,
+    "w": 356,
+    "h": 1364
+   },
+   "page": "index",
+   "viewport": "phone",
+   "theme": "light",
+   "at": [
+    "phone/light",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "table-align",
+   "level": "warn",
+   "msg": "首行文字比同行其他列低 11px",
+   "el": "td.col-action > button.ds-btn.row-btn「处理」",
+   "rect": {
+    "x": 1344,
+    "y": 260,
+    "w": 28,
+    "h": 14
+   },
+   "page": "index",
+   "viewport": "desktop",
+   "theme": "light",
+   "at": [
+    "desktop/light",
+    "tablet/light",
+    "phone/light",
+    "desktop/dark",
+    "tablet/dark",
+    "phone/dark"
+   ]
+  },
+  {
+   "rule": "table-align",
+   "level": "warn",
+   "msg": "这一列的金额或数值没有右对齐，不便比较大小",
+   "el": "td.col-amount.num > div.cell-main.ds-num「¥2,756.00」",
+   "rect": {
+    "x": 971,
+    "y": 249,
+    "w": 65.453125,
+    "h": 14
+   },
+   "page": "index",
+   "viewport": "desktop",
+   "theme": "light",
+   "at": [
+    "desktop/light",
+    "tablet/light",
+    "phone/light",
+    "desktop/dark",
+    "tablet/dark",
+    "phone/dark"
+   ]
+  }
+ ]
+}

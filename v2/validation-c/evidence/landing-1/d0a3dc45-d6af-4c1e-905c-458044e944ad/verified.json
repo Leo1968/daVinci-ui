@@ -1,0 +1,9 @@
+{
+  "run": "d0a3dc45-d6af-4c1e-905c-458044e944ad",
+  "digest": "b676e950cd0c0c04b826cd61071010fc607f1121d351a429fc8d695f16ff7dc9",
+  "archive": "5f178cb7d802205fd09339c07ee416bf3537ed9c259f928bc6c5e3effda1facd",
+  "restore": true,
+  "rerun": true,
+  "assertions": 128,
+  "warnings": 0
+}

@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checks": {
+    "profile": true,
+    "contractFiles": true,
+    "html": true,
+    "executor": true
+  },
+  "candidate": "87bace034acfdea40766e165106b17235bfdbe887875deb1a4eb58acd6837c91",
+  "run": "e8fa82e0b9fe4e8cbcb2d0e998a4eb15",
+  "assertions": 302,
+  "reason": null,
+  "scope": "C1 Carbon + C0 orders-3 HTML -> C3, no generation or C6 invocation"
+}

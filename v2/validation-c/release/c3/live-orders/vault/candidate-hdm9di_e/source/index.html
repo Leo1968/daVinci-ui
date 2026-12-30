@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="davinci-profile" content="dv-carbon-277">
+  <title>订单管理 · 客服工作台</title>
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/base.css">
+  <style>
+    [hidden] { display: none !important; }
+    header, .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ds-space-16);
+    }
+    header {
+      min-height: var(--ds-size-header);
+      background: var(--ds-color-background);
+      color: var(--ds-color-on-surface);
+      border-bottom: thin solid var(--ds-color-outline);
+    }
+    svg {
+      width: var(--ds-size-icon);
+      height: var(--ds-size-icon);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .brand { gap: var(--ds-space-12); }
+    .brand svg { width: var(--ds-space-24); height: var(--ds-space-24); }
+    #theme {
+      color: var(--ds-color-on-surface);
+      min-height: var(--ds-size-header);
+      margin-inline-end: calc(-1 * var(--ds-space-16));
+    }
+    #theme:focus-visible { outline-offset: calc(-1 * var(--ds-space-4)); }
+    main { padding-block: var(--ds-space-section); }
+    main > * { grid-column: 1 / -1; min-width: 0; }
+    main.ds-grid { row-gap: var(--ds-space-24); }
+    .toolbar { padding: var(--ds-space-inset); flex-wrap: wrap; }
+    .toolbar .ds-row { gap: var(--ds-space-12); }
+    .search {
+      position: relative;
+      width: min(100%, calc(var(--ds-size-nav-side) + var(--ds-space-96)));
+    }
+    .search svg {
+      position: absolute;
+      inset-inline-start: var(--ds-space-16);
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--ds-color-on-surface-muted);
+    }
+    #search {
+      padding-inline-start: var(--ds-space-48);
+      background: var(--ds-color-surface-alt);
+      border: none;
+      border-bottom: thin solid var(--ds-color-outline-strong);
+    }
+    #search:hover { border-color: var(--ds-color-on-surface); }
+    th, td {
+      height: var(--ds-size-row-lg);
+      padding: 0 var(--ds-space-16);
+      text-align: start;
+    }
+    thead { background: var(--ds-color-surface-selected); }
+    thead th { font: var(--ds-text-label); }
+    tbody tr { border-bottom: thin solid var(--ds-color-outline); }
+    tbody tr:hover { background: var(--ds-color-surface-hover); }
+    .amount { text-align: end; }
+    .state { padding-inline-start: var(--ds-space-48); }
+    .action { width: var(--ds-space-160); }
+    #process { gap: var(--ds-space-16); }
+    #process:active { background: var(--ds-color-on-primary); color: var(--ds-color-primary-hover); }
+    .ds-chip svg { width: var(--ds-space-12); height: var(--ds-space-12); }
+    .ds-chip--warning .done, .ds-chip--success .waiting { display: none; }
+    #empty { padding: var(--ds-space-64) var(--ds-space-inset); text-align: center; }
+    @media (max-width: 52em) {
+      .state { padding-inline-start: var(--ds-space-16); }
+      .action { width: auto; }
+      #process { gap: var(--ds-space-inline); }
+    }
+    @media (max-width: 44em) {
+      main { padding-block: var(--ds-space-24); }
+      main.ds-grid { row-gap: var(--ds-space-16); }
+      .search { width: 100%; }
+      table, tbody { display: block; }
+      thead { position: absolute; clip-path: inset(50%); width: var(--ds-size-icon); }
+      thead th { padding: 0; }
+      tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--ds-space-12) var(--ds-space-8);
+        padding: var(--ds-space-inset);
+        border-top: thin solid var(--ds-color-outline);
+        border-bottom: none;
+      }
+      tbody th, td, .state { height: auto; padding: 0; }
+      .state { grid-area: 1 / 2; justify-self: end; }
+      .amount { grid-area: 3 / 2; }
+      td[data-label] { grid-column: 1; }
+      td[data-label]::before {
+        content: attr(data-label);
+        color: var(--ds-color-on-surface-muted);
+        margin-inline-end: var(--ds-space-12);
+      }
+      .action { grid-column: 1 / -1; }
+      .action:has([hidden]), .action:has(.ds-muted) { display: none; }
+      #process { width: 100%; justify-content: space-between; min-height: var(--ds-size-control-lg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="dark ds-page" data-od-id="workspace">
+    <div class="ds-row ds-subtitle brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/>
+      </svg>
+      客服工作台
+    </div>
+    <button type="button" id="theme" class="ds-btn" data-od-id="theme-switch">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path id="mode-icon" d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/>
+      </svg>
+      <span id="mode-label">暗色模式</span>
+    </button>
+  </header>
+  <main class="ds-page ds-grid" data-od-id="orders">
+    <h1 class="ds-headline" data-od-id="page-title">订单管理</h1>
+    <section class="ds-surface" aria-labelledby="list-title" data-od-id="order-list">
+      <div class="toolbar" data-od-id="order-toolbar">
+        <div class="ds-row">
+          <h2 id="list-title" class="ds-subtitle" data-od-id="list-title">订单列表</h2>
+          <span class="ds-muted ds-caption" id="count" aria-live="polite">共 2 单</span>
+        </div>
+        <div class="search" role="search">
+          <label for="search" class="ds-sr">按订单号搜索</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+          <input type="search" id="search" class="ds-field" placeholder="搜索订单号" autocomplete="off" aria-controls="orders" data-od-id="order-search">
+        </div>
+      </div>
+      <table id="orders" aria-labelledby="list-title" data-od-id="order-table">
+        <thead>
+          <tr>
+            <th scope="col">订单号</th>
+            <th scope="col">客户</th>
+            <th scope="col">商品</th>
+            <th scope="col" class="amount">订单金额</th>
+            <th scope="col" class="state">发货状态</th>
+            <th scope="col" class="action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-od-id="order-1001">
+            <th scope="row" class="ds-code">OD-1001</th>
+            <td data-label="客户">山禾</td>
+            <td data-label="商品">收纳盒</td>
+            <td class="amount">¥69.00</td>
+            <td class="state">
+              <span class="ds-chip ds-chip--warning">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="7"/>
+                  <path class="waiting" d="M8 4v4l3 2"/>
+                  <path class="done" d="m4.5 8 2.5 2.5L11.5 6"/>
+                </svg>
+                <span id="status" role="status" data-od-id="first-status">待发货</span>
+              </span>
+            </td>
+            <td class="action">
+              <button type="button" id="process" class="ds-btn ds-btn--primary" data-primary data-od-id="confirm-shipment">
+                确认发货
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 17V5h13v12H8m7-9h4l3 5v4h-1m-6 0h2M2 17h2m12-4h6"/>
+                  <circle cx="6" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+          <tr data-od-id="order-1002">
+            <th scope="row" class="ds-code">OD-1002</th>
+            <td data-label="客户">松川</td>
+            <td data-label="商品">保温杯</td>
+            <td class="amount">¥129.00</td>
+            <td class="state">
+              <span class="ds-chip ds-chip--success">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="7"/><path d="m4.5 8 2.5 2.5L11.5 6"/>
+                </svg>
+                已发货
+              </span>
+            </td>
+            <td class="action"><span class="ds-muted">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p id="empty" class="ds-muted" role="status" hidden data-od-id="empty-orders">暂无订单</p>
+    </section>
+  </main>
+  <script>
+    const search = document.getElementById('search');
+    const orders = document.getElementById('orders');
+    const rows = Array.from(orders.tBodies[0].rows);
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    function filterOrders() {
+      const query = search.value.trim().toUpperCase();
+      let matches = 0;
+      for (const row of rows) {
+        row.hidden = !row.cells[0].textContent.includes(query);
+        if (!row.hidden) matches++;
+      }
+      orders.hidden = count.hidden = matches === 0;
+      empty.hidden = matches !== 0;
+      count.textContent = matches ? '共 ' + matches + ' 单' : '';
+    }
+    search.addEventListener('input', filterOrders);
+    filterOrders();
+
+    const processButton = document.getElementById('process');
+    const firstStatus = document.getElementById('status');
+    processButton.addEventListener('click', () => {
+      firstStatus.textContent = '已发货';
+      firstStatus.parentElement.classList.replace('ds-chip--warning', 'ds-chip--success');
+      processButton.disabled = true;
+      processButton.hidden = true;
+      search.focus();
+    });
+
+    const root = document.documentElement;
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const modeIcon = document.getElementById('mode-icon');
+    const moon = modeIcon.getAttribute('d');
+    const sun = 'M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2';
+    function darkMode() {
+      return root.dataset.theme ? root.dataset.theme === 'dark' : preference.matches;
+    }
+    function updateThemeLabel() {
+      document.getElementById('mode-label').textContent = darkMode() ? '浅色模式' : '暗色模式';
+      modeIcon.setAttribute('d', darkMode() ? sun : moon);
+    }
+    document.getElementById('theme').addEventListener('click', () => {
+      root.dataset.theme = darkMode() ? 'light' : 'dark';
+      updateThemeLabel();
+    });
+    preference.addEventListener('change', updateThemeLabel);
+    updateThemeLabel();
+  </script>
+</body>
+</html>

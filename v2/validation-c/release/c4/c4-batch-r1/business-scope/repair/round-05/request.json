@@ -1,0 +1,12 @@
+{
+  "number": 5,
+  "strategy": "fallback",
+  "rootCause": "access",
+  "inputSha256": "ff7372ed967784aab15fe27ba989cf48c754634841fe6464c9d3b71818562c84",
+  "reservedCostMicros": 0,
+  "inputCheck": {
+    "status": "failed",
+    "root_cause": "access",
+    "report": "validation-c/release/c4/c4-batch-r1/business-scope/fault/c3/result.json"
+  }
+}

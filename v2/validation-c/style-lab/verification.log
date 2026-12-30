@@ -1,0 +1,11 @@
+source [5, 0]
+1440 [9, 0]
+834 [9, 0]
+390 [9, 0]
+union [11, 0]
+any [12, 1]
+reviewer generic [18, 3]
+mean [2.55, 3.7] better same worse 17 2 1
+plain generic [20, 7]
+mean [2.25, 3.55] better same worse 15 5 0
+time ms 118675 957.0

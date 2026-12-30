@@ -1,0 +1,10 @@
+{
+  "run": "86ac5179-52a8-4aa8-9cc3-2f122a94a914",
+  "start": "queued",
+  "reconnect": "running",
+  "end": "succeeded",
+  "cursor": 3,
+  "events": 21,
+  "contiguous": true,
+  "same": true
+}

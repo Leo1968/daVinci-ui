@@ -1,0 +1,107 @@
+{
+  "matched": true,
+  "c0Before": "9d7a0256e4e37d158bfe3c131715dc80faf4a7a3661158cc3eb0dc2e2aab2466",
+  "c0After": "9d7a0256e4e37d158bfe3c131715dc80faf4a7a3661158cc3eb0dc2e2aab2466",
+  "humanReview": "pending",
+  "cases": {
+    "orders-2": {
+      "matched": true,
+      "status": "passed",
+      "assertions": 296,
+      "reason": null,
+      "result": "orders-2/result.json",
+      "cliExit": 0,
+      "c0Run": "86ac5179-52a8-4aa8-9cc3-2f122a94a914"
+    },
+    "orders-1": {
+      "matched": true,
+      "status": "passed",
+      "assertions": 290,
+      "reason": null,
+      "result": "orders-1/result.json",
+      "cliExit": 0,
+      "c0Run": "78dafa05-be88-4be0-a015-2cbbe010d0fb"
+    },
+    "orders-3": {
+      "matched": true,
+      "status": "passed",
+      "assertions": 302,
+      "reason": null,
+      "result": "orders-3/result.json",
+      "cliExit": 0,
+      "c0Run": "cd1866e8-37b2-47a1-bbc0-3da97b195a15"
+    },
+    "dashboard-1": {
+      "matched": true,
+      "status": "passed",
+      "assertions": 254,
+      "reason": null,
+      "result": "dashboard-1/result.json",
+      "cliExit": 0,
+      "c0Run": "18eaf191-98fc-4eb0-8fdc-31081636271d"
+    },
+    "landing-1": {
+      "matched": true,
+      "status": "passed",
+      "assertions": 188,
+      "reason": null,
+      "result": "landing-1/result.json",
+      "cliExit": 0,
+      "c0Run": "d0a3dc45-d6af-4c1e-905c-458044e944ad"
+    },
+    "wrong-revision": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 84,
+      "reason": "behavior exited 1",
+      "result": "wrong-revision/result.json",
+      "cliExit": 1,
+      "stage": "behavior"
+    },
+    "timeout": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 0,
+      "reason": "TimeoutExpired",
+      "result": "timeout/result.json",
+      "cliExit": 1,
+      "stage": "tokens"
+    },
+    "interrupt": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 0,
+      "reason": "KeyboardInterrupt",
+      "result": "interrupt/result.json",
+      "cliExit": 1,
+      "stage": "access"
+    },
+    "spawn-error": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 0,
+      "reason": "FileNotFoundError",
+      "result": "spawn-error/result.json",
+      "cliExit": null,
+      "stage": "tokens"
+    },
+    "missing-task": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 0,
+      "reason": "missing or invalid mandatory task",
+      "result": "missing-task/result.json",
+      "cliExit": null,
+      "stage": "verify"
+    },
+    "digest-mismatch": {
+      "matched": true,
+      "status": "failed",
+      "assertions": 0,
+      "reason": "missing or changed trusted tool: studio/c3/access.mjs",
+      "result": "digest-mismatch/result.json",
+      "cliExit": null,
+      "stage": "freeze"
+    }
+  }
+}

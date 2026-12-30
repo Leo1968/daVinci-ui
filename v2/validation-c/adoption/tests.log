@@ -1,0 +1,50 @@
+
+> test
+> npm run test:svg && npm run test:style
+
+
+> test:svg
+> node davinci-engine/svg-test.mjs
+
+PASS scaled adjacent lines
+PASS transformed path
+PASS low contrast over rect
+PASS overlap
+PASS tspan collision
+PASS gradient
+PASS nonrectangular shape misses text
+PASS HTML
+PASS 1440 light contrast/overlap=0
+PASS 1440 dark contrast/overlap=0
+PASS 834 light contrast/overlap=0
+PASS 834 dark contrast/overlap=0
+PASS 390 light contrast/overlap=0
+PASS 390 dark contrast/overlap=0
+
+> test:style
+> node davinci-engine/style-test.mjs
+
+1440 47 pages {
+  'gradient-text': { hit: 2, total: 2 },
+  'side-tab': { hit: 2, total: 2 },
+  'nested-cards': { hit: 2, total: 2 },
+  'hero-eyebrow-chip': { hit: 2, total: 2 },
+  'marketing-buzzword': { hit: 2, total: 2 },
+  'repeating-stripes-gradient': { hit: 1, total: 1 }
+} extras 0
+834 47 pages {
+  'gradient-text': { hit: 2, total: 2 },
+  'side-tab': { hit: 2, total: 2 },
+  'nested-cards': { hit: 2, total: 2 },
+  'hero-eyebrow-chip': { hit: 2, total: 2 },
+  'marketing-buzzword': { hit: 2, total: 2 },
+  'repeating-stripes-gradient': { hit: 1, total: 1 }
+} extras 0
+390 47 pages {
+  'gradient-text': { hit: 2, total: 2 },
+  'side-tab': { hit: 2, total: 2 },
+  'nested-cards': { hit: 2, total: 2 },
+  'hero-eyebrow-chip': { hit: 2, total: 2 },
+  'marketing-buzzword': { hit: 2, total: 2 },
+  'repeating-stripes-gradient': { hit: 1, total: 1 }
+} extras 0

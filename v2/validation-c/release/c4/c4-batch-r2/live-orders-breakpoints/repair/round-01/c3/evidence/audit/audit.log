@@ -1,0 +1,18 @@
+风格建议 0 项，已检查 6 个状态，未完成 0 个状态。独立审美评审待完成。
+错误 10，提醒 0；1 个页面 × 3 个视口 × 2 个主题
+本机没有安装 IBM Plex Sans，截图用的是后备字体，字宽可能与线上不同。
+错误 [overlap] 与 tr > th.ds-code「OD-1001」 重叠 14×14px — tr > th.amount「订单金额」（phone/light，phone/dark）
+错误 [overlap] 与 tr > th.ds-code「OD-1001」 重叠 14×14px — tr > th.state「发货状态」（phone/light，phone/dark）
+错误 [overlap] 与 tr > th.ds-code「OD-1001」 重叠 12×14px — tr > th「客户」（phone/light，phone/dark）
+错误 [overlap] 与 tr > th.ds-code「OD-1001」 重叠 14×14px — tr > th「商品」（phone/light，phone/dark）
+错误 [overlap] 与 tr > th.ds-code「OD-1001」 重叠 5×14px — tr > th.action「操作」（phone/light，phone/dark）
+错误 [spill] 文字超出所在容器 12px — tr > th「客户」（phone/light，phone/dark）
+错误 [spill] 文字超出所在容器 26px — tr > th「商品」（phone/light，phone/dark）
+错误 [spill] 文字超出所在容器 40px — tr > th.amount「订单金额」（phone/light，phone/dark）
+错误 [spill] 文字超出所在容器 54px — tr > th.state「发货状态」（phone/light，phone/dark）
+错误 [spill] 文字超出所在容器 68px — tr > th.action「操作」（phone/light，phone/dark）
+修法：
+  overlap: 改用 grid/flex 排版，去掉绝对定位或负边距；图表标签错开或减少。
+  spill: 容器改用 min-height 和 padding 撑开；长词加 overflow-wrap:anywhere。
+看图： ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-light.png  ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/sheet-index-dark.png
+标注图： ../../../../Users/leoyoung/Desktop/davinci-test/validation-c/release/c4/c4-batch-r2/live-orders-breakpoints/repair/round-01/c3/evidence/audit/*-marked.png

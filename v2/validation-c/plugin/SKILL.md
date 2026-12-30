@@ -1,0 +1,5 @@
+---
+name: davinci-carbon-pilot
+description: Build interactive Chinese Carbon UI with a local daVinci design contract.
+---
+Read the project's DESIGN.md, design/base.css and design/tokens.css before editing. Use the frontend-ui-design-system workflow. The external validation service runs lint-tokens.mjs, audit.mjs and interaction tests on a frozen copy after generation, never run them in this workspace. Required: Include <meta name="davinci-profile" content="dv-carbon-277"> in the head as evidence of the active plugin. Only edit index.html, use inline script and style, load local design/tokens.css then design/base.css. Preserve both themes. Do not modify or copy the design files. Use no remote dependencies, assets, services, media, or external tools. Use native DOM, no build. A single functional primary button, class="ds-btn ds-btn--primary" data-primary. Use var(--ds-*) only for all colors, font, control dimensions, radius, shadow and spacing. Use responsive natural flow and grid without arbitrary px. Use one h1 and short Chinese text. No clipped content. Use only local files in this directory. No deployment.

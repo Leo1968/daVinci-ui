@@ -1,0 +1,62 @@
+/* Base layer: reset, focus, grid, text roles and the most common controls. Uses only variables from tokens.css.
+   If the project already uses an official component library (Carbon React, Fluent UI, Material Web and so on), leave out the Controls part. */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--ds-color-background); color: var(--ds-color-on-surface); font: var(--ds-text-body); letter-spacing: var(--ds-tracking-body); -webkit-font-smoothing: antialiased; }
+:lang(zh), :lang(ja), :lang(ko) { letter-spacing: 0; }
+h1, h2, h3, h4, h5, h6 { font: var(--ds-text-title); text-wrap: balance; }
+p { overflow-wrap: anywhere; }
+ul, ol { padding: 0; list-style: none; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button, a, input, select, textarea, summary { touch-action: manipulation; }
+a { color: var(--ds-color-link); text-underline-offset: 0.2em; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; } }
+
+/* Text roles */
+.ds-display { font: var(--ds-text-display); }
+.ds-headline { font: var(--ds-text-headline); }
+.ds-title { font: var(--ds-text-title); }
+.ds-subtitle { font: var(--ds-text-subtitle); }
+.ds-body { font: var(--ds-text-body); }
+.ds-label { font: var(--ds-text-label); }
+.ds-reading { font: var(--ds-text-reading); max-width: 40em; }
+.ds-caption { font: var(--ds-text-caption); }
+.ds-code { font: var(--ds-text-code); }
+.ds-muted { color: var(--ds-color-on-surface-muted); }
+.ds-num { font-variant-numeric: tabular-nums; }
+.ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Layout: margins, gutters and columns change at the breakpoints in DESIGN.md */
+.ds-page { padding-inline: var(--ds-margin); }
+.ds-grid { display: grid; grid-template-columns: repeat(var(--ds-columns), minmax(0, 1fr)); gap: var(--ds-space-stack) var(--ds-gutter); }
+.ds-stack { display: grid; gap: var(--ds-space-stack); grid-template-columns: minmax(0, 1fr); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-inline); }
+
+/* Controls */
+.ds-surface { background: var(--ds-color-surface); border-radius: var(--ds-radius-card); box-shadow: var(--ds-shadow-1); }
+.ds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-inline); min-height: var(--ds-size-control-md); padding: 0 var(--ds-space-16); border: 1px solid transparent; border-radius: var(--ds-radius-control); background: transparent; color: var(--ds-color-link); font: var(--ds-text-label); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--ds-motion-state-change); }
+.ds-btn:hover { background: var(--ds-color-surface-hover); }
+.ds-btn:active { background: var(--ds-color-surface-selected); }
+.ds-btn--primary { background: var(--ds-color-primary); color: var(--ds-color-on-primary); }
+.ds-btn--primary:hover { background: var(--ds-color-primary-hover); }
+.ds-btn--primary:active { background: var(--ds-color-primary-hover); box-shadow: inset 0 0 0 2px var(--ds-color-on-primary); }
+.ds-btn--secondary { border-color: var(--ds-color-outline-strong); color: var(--ds-color-on-surface); }
+.ds-btn--icon { width: var(--ds-size-control-md); padding: 0; color: var(--ds-color-on-surface); }
+.ds-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ds-field { min-height: var(--ds-size-control-md); width: 100%; padding: 0 var(--ds-space-12); border: 1px solid var(--ds-color-outline-strong); border-radius: var(--ds-radius-field); background: var(--ds-color-surface); }
+.ds-field::placeholder { color: var(--ds-color-on-surface-muted); opacity: 1; }
+.ds-chip { display: inline-flex; align-items: center; gap: var(--ds-space-4); min-height: 24px; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-chip); font: var(--ds-text-caption); white-space: nowrap; background: var(--ds-color-surface-selected); color: var(--ds-color-on-surface); }
+.ds-chip--success { background: var(--ds-color-success-container); color: var(--ds-color-on-success-container); }
+.ds-chip--warning { background: var(--ds-color-warning-container); color: var(--ds-color-on-warning-container); }
+.ds-chip--error { background: var(--ds-color-error-container); color: var(--ds-color-on-error-container); }
+.ds-chip--info { background: var(--ds-color-info-container); color: var(--ds-color-on-info-container); }
+/* Touch: the visual height stays, a pseudo-element extends the hit area to touch-target */
+@media (pointer: coarse) {
+  .ds-row { row-gap: max(var(--ds-space-inline), calc(var(--ds-size-touch-target) - var(--ds-size-control-md))); }
+  .ds-btn::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--ds-size-touch-target)); height: max(100%, var(--ds-size-touch-target)); transform: translate(-50%, -50%); }
+  .ds-field { min-height: var(--ds-size-touch-target); font-size: max(1rem, 16px); }
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "test": "skipped",
+    "rejected": true,
+    "error": "tests not passed",
+    "zip": false
+  },
+  {
+    "test": "zero assertions",
+    "rejected": true,
+    "error": "tests not passed",
+    "zip": false
+  },
+  {
+    "test": "failed audit",
+    "rejected": true,
+    "error": "audit not passed",
+    "zip": false
+  },
+  {
+    "test": "late report",
+    "rejected": true,
+    "error": "stale evidence",
+    "zip": false
+  },
+  {
+    "test": "missing report",
+    "rejected": true,
+    "error": "missing report",
+    "zip": false
+  },
+  {
+    "test": "packaging failure",
+    "rejected": true,
+    "error": "injected packaging failure",
+    "zip": false
+  },
+  {
+    "test": "changed css",
+    "rejected": true,
+    "error": "stale candidate",
+    "zip": false
+  },
+  {
+    "test": "new public file",
+    "rejected": true,
+    "error": "unexpected workspace input",
+    "zip": false
+  },
+  {
+    "test": "real workspace changed",
+    "rejected": true,
+    "error": "upstream project changed",
+    "zip": false
+  },
+  {
+    "test": "newer run same files",
+    "rejected": true,
+    "error": "newer or incomplete run",
+    "zip": false
+  },
+  {
+    "test": "historical run used as current",
+    "rejected": true,
+    "error": "newer or incomplete run",
+    "zip": false
+  },
+  {
+    "test": "interrupted checker",
+    "rejected": true,
+    "error": "Command 'checker' timed out after 1 seconds",
+    "zip": false
+  },
+  {
+    "test": "post-ZIP rerun failed",
+    "rejected": true,
+    "error": "injected rerun failure",
+    "zip": false
+  }
+]

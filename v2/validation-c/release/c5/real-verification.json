@@ -1,0 +1,34 @@
+{
+  "verification": {
+    "status": "verified",
+    "project": "demo-orders",
+    "version": 1,
+    "digest": "37697e518966b58e28e21f052da3fd50e102ffc6131f3efb6693cf8256945aa7",
+    "sha256": "8cd12be1ac522c7262f8c3b98c861cfa8b05d10e8c3716aec7cf1d199e35fe17"
+  },
+  "initialC3Run": "45327e5f781b4e5a82a69e5fa727e1ed",
+  "rerunC3Run": "473a7dbfdc3140d69a0ce1c0273d41f4",
+  "rerunDigest": "8856fcf32368f64ff600ad578099cb9d92087f6227a44761d022b7244c079860",
+  "assertions": 302,
+  "mechanical": {
+    "status": "passed",
+    "errors": 0,
+    "warnings": 0,
+    "dispositions": []
+  },
+  "sixStates": [
+    "index-desktop-light.png",
+    "index-desktop-dark.png",
+    "index-tablet-light.png",
+    "index-tablet-dark.png",
+    "index-phone-light.png",
+    "index-phone-dark.png"
+  ],
+  "filesAuthenticated": 60,
+  "sourceRestored": {
+    "index.html": "aa5a56e121626b5d90c037a900509641eceea4e15bf3f5764932205f399bcd7b",
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd"
+  }
+}

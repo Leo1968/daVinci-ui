@@ -1,0 +1,46 @@
+{
+  "run": "07ea6c0fb39e49e6bd4a25ad8e76c993",
+  "status": "failed",
+  "kind": "orders",
+  "revision": "2",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "failed",
+      "reason": "TimeoutExpired",
+      "evidence": "evidence/tokens"
+    },
+    "lint": {
+      "status": "not_run"
+    },
+    "access": {
+      "status": "not_run"
+    },
+    "behavior": {
+      "status": "not_run"
+    },
+    "audit": {
+      "status": "not_run"
+    },
+    "verify": {
+      "status": "not_run"
+    }
+  },
+  "assertions": 0,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc",
+  "toolDigest": "2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7",
+  "digest": "e773e9bccc4db2e20bd20db43042bd99f9af5abc4ee7ce77a9aaff6426ebb994",
+  "candidate": "vault/candidate-bgr5ld2o",
+  "sourceFiles": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "9d7a7514fea18d6426a906a554186cbc825c9fae868d5e35f7f2e628e1e2e781"
+  },
+  "reason": "TimeoutExpired",
+  "elapsedMs": 80
+}

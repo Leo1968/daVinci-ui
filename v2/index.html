@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订单列表</title>
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="design/base.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner ds-page">
+    <h1 class="ds-headline">订单列表</h1>
+  </div>
+</header>
+
+<section class="toolbar ds-page" aria-label="筛选订单">
+  <form class="search-form" role="search" autocomplete="off">
+    <div class="search-group">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14"/></svg>
+        <input id="q" class="ds-field" type="text" inputmode="search" enterkeyhint="search" placeholder="搜索订单号、客户姓名、手机号、运单号或商品" aria-label="搜索订单" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <button id="q-clear" type="button" class="ds-btn ds-btn--icon" aria-label="清空搜索" title="清空搜索（Esc）" hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4 12 12M12 4 4 12"/></svg>
+      </button>
+    </div>
+  </form>
+
+  <div class="range-group">
+    <label class="ds-label" for="range">下单时间</label>
+    <div class="select-wrap">
+      <select id="range" class="ds-field ds-field--select">
+        <option value="today">今天</option>
+        <option value="yesterday">昨天</option>
+        <option value="7d" selected>近 7 天</option>
+        <option value="30d">近 30 天</option>
+        <option value="custom">自定义区间</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="custom-range" class="custom-range" hidden>
+    <label class="date-field"><span class="ds-label">从</span><input id="from" class="ds-field ds-field--date" type="date"></label>
+    <label class="date-field"><span class="ds-label">至</span><input id="to" class="ds-field ds-field--date" type="date"></label>
+  </div>
+
+  <p class="ds-caption ds-muted hint"><span><kbd>/</kbd> 聚焦搜索</span><span><kbd>Esc</kbd> 清空</span></p>
+</section>
+
+<main class="ds-page main">
+  <div class="card">
+    <div class="tabs-scroll">
+      <div id="tablist" class="tabs" role="tablist" aria-label="按订单状态筛选">
+        <button type="button" role="tab" id="tab-0" class="tab" aria-selected="true" aria-controls="results" tabindex="0">全部<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-1" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">待付款<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-2" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">待发货<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-3" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">已发货<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-4" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">已完成<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-5" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">已取消<span class="tab-count ds-caption ds-num">0</span></button>
+        <button type="button" role="tab" id="tab-6" class="tab" aria-selected="false" aria-controls="results" tabindex="-1">售后中<span class="tab-count ds-caption ds-num">0</span></button>
+      </div>
+    </div>
+
+    <div id="results" role="tabpanel" aria-labelledby="tab-0" aria-busy="false">
+      <div id="table-wrap" class="table-wrap" role="region" aria-label="订单表格" tabindex="0">
+        <table class="orders">
+          <caption class="ds-sr">订单列表，可按下单时间和订单金额排序</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-order">订单号</th>
+              <th scope="col" class="col-time" id="th-time" aria-sort="descending">
+                <button type="button" class="ds-btn th-sort" id="sort-time" aria-label="按下单时间排序">下单时间
+                  <svg class="sort-icon icon-default" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 6 8 3l3 3M5 10l3 3 3-3"/></svg>
+                  <svg class="sort-icon icon-asc" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+                  <svg class="sort-icon icon-desc" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+                </button>
+              </th>
+              <th scope="col" class="col-customer">客户</th>
+              <th scope="col" class="col-items">商品</th>
+              <th scope="col" class="col-amount num" id="th-amount">
+                <button type="button" class="ds-btn th-sort" id="sort-amount" aria-label="按订单金额排序">订单金额
+                  <svg class="sort-icon icon-default" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 6 8 3l3 3M5 10l3 3 3-3"/></svg>
+                  <svg class="sort-icon icon-asc" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+                  <svg class="sort-icon icon-desc" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+                </button>
+              </th>
+              <th scope="col" class="col-status">状态</th>
+              <th scope="col" class="col-ship">物流</th>
+              <th scope="col" class="col-action">操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div id="state" class="state" hidden></div>
+
+      <nav class="pagination" aria-label="分页">
+        <div class="page-size">
+          <label class="ds-label" for="size">每页</label>
+          <div class="select-wrap select-wrap--sm">
+            <select id="size" class="ds-field ds-field--sm ds-field--select">
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+          <span class="ds-body">条</span>
+        </div>
+        <p id="page-info" class="ds-body ds-muted page-info">共 0 单</p>
+        <div class="page-controls">
+          <button type="button" id="prev" class="ds-btn">上一页</button>
+          <button type="button" id="next" class="ds-btn">下一页</button>
+          <span class="page-current ds-body">第<input id="jump" class="ds-field ds-field--sm jump" type="text" inputmode="numeric" maxlength="4" aria-label="跳转到第几页">页</span>
+          <button type="button" id="go" class="ds-btn">跳转</button>
+        </div>
+      </nav>
+    </div>
+  </div>
+  <p id="live" class="ds-sr" aria-live="polite"></p>
+</main>
+
+<script src="data/orders.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

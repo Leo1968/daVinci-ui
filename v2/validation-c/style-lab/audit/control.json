@@ -1,0 +1,708 @@
+{
+  "design": "DESIGN.md",
+  "errors": 22,
+  "warnings": 10,
+  "findings": [
+    {
+      "rule": "a11y",
+      "level": "error",
+      "msg": "图片缺少 alt",
+      "el": "main.page > img",
+      "rect": {
+        "x": 32,
+        "y": 976,
+        "w": 80,
+        "h": 40
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "a11y",
+      "level": "error",
+      "msg": "输入控件没有标签",
+      "el": "main.page > input.ds-field",
+      "rect": {
+        "x": 32,
+        "y": 1016,
+        "w": 200,
+        "h": 40
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "align",
+      "level": "error",
+      "msg": "左缘与上一项相差 5.0px",
+      "el": "div.list > div「第二行错开」",
+      "rect": {
+        "x": 37,
+        "y": 356,
+        "w": 1371,
+        "h": 34
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "align",
+      "level": "error",
+      "msg": "左缘与上一项相差 5.0px",
+      "el": "div.list > div「第三行」",
+      "rect": {
+        "x": 32,
+        "y": 390,
+        "w": 1376,
+        "h": 34
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "broken",
+      "level": "error",
+      "msg": "图片加载失败",
+      "el": "main.page > img",
+      "rect": {
+        "x": 32,
+        "y": 976,
+        "w": 80,
+        "h": 40
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "clip",
+      "level": "error",
+      "msg": "文字被横向裁掉 118px",
+      "el": "main.page > p.clip「这行文字被固定宽高直接裁掉了一大半」",
+      "rect": {
+        "x": 32,
+        "y": 112,
+        "w": 120,
+        "h": 18
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "contrast",
+      "level": "error",
+      "msg": "对比度 1.86:1，需要 4.5:1",
+      "el": "main.page > p.pale「浅灰文字看不清」",
+      "rect": {
+        "x": 32,
+        "y": 208,
+        "w": 98,
+        "h": 14
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light"
+      ]
+    },
+    {
+      "rule": "focus",
+      "level": "error",
+      "msg": "键盘聚焦时看不到焦点样式",
+      "el": "a \"第一个链接\"",
+      "rect": {
+        "x": 32,
+        "y": 17,
+        "w": 70,
+        "h": 20
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light"
+      ]
+    },
+    {
+      "rule": "hierarchy",
+      "level": "error",
+      "msg": "h3（40px）比 h1（20px）还大",
+      "el": "main.page > h3「三级标题反而最大」",
+      "rect": {
+        "x": 32,
+        "y": 64,
+        "w": 1376,
+        "h": 28
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "nav-lost",
+      "level": "error",
+      "msg": "桌面有 2 个导航入口，这里一个都没有，也没有菜单按钮",
+      "el": "nav",
+      "page": "broken",
+      "viewport": "tablet",
+      "theme": "light",
+      "at": [
+        "tablet/light",
+        "phone/light",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "overflow",
+      "level": "error",
+      "msg": "超出视口右侧 192px（视口 1440px）",
+      "el": "main.page > div.wide",
+      "rect": {
+        "x": 32,
+        "y": 92,
+        "w": 1600,
+        "h": 20
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark",
+        "320px/light",
+        "671px/light",
+        "672px/light",
+        "1055px/light",
+        "1056px/light",
+        "1311px/light",
+        "1312px/light",
+        "1583px/light",
+        "1584px/light"
+      ]
+    },
+    {
+      "rule": "overflow",
+      "level": "error",
+      "msg": "超出视口右侧 26px（视口 390px）",
+      "el": "main.page > div.void「只有一行内容」",
+      "rect": {
+        "x": 16,
+        "y": 450,
+        "w": 400,
+        "h": 420
+      },
+      "page": "broken",
+      "viewport": "phone",
+      "theme": "light",
+      "at": [
+        "phone/light",
+        "phone/dark",
+        "320px/light"
+      ]
+    },
+    {
+      "rule": "overflow",
+      "level": "error",
+      "msg": "超出视口右侧 16px（视口 320px）",
+      "el": "main.page > div.tight「贴着容器左边」",
+      "rect": {
+        "x": 16,
+        "y": 174,
+        "w": 320,
+        "h": 42
+      },
+      "page": "broken",
+      "viewport": "320px",
+      "theme": "light",
+      "at": [
+        "320px/light"
+      ]
+    },
+    {
+      "rule": "overlap",
+      "level": "error",
+      "msg": "与 main.page > a.noring「第一个链接」 重叠 44×10px",
+      "el": "nav.menu > a「首页」",
+      "rect": {
+        "x": 32,
+        "y": -9,
+        "w": 44,
+        "h": 36
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "desktop/dark"
+      ]
+    },
+    {
+      "rule": "overlap",
+      "level": "error",
+      "msg": "与 main.page > a.noring「第一个链接」 重叠 26×10px",
+      "el": "nav.menu > a「订单」",
+      "rect": {
+        "x": 76,
+        "y": -9,
+        "w": 44,
+        "h": 36
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "desktop/dark"
+      ]
+    },
+    {
+      "rule": "overlap",
+      "level": "error",
+      "msg": "与 div.over > span「第二段文字上面」 重叠 78×8px",
+      "el": "div.over > span「第一段文字压在」",
+      "rect": {
+        "x": 32,
+        "y": 244,
+        "w": 98,
+        "h": 14
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "page-margin",
+      "level": "error",
+      "msg": "文字距屏幕左边 3px，页边距应为 32px",
+      "el": "main.page > p.edge「贴着屏幕边」",
+      "rect": {
+        "x": 3,
+        "y": 960,
+        "w": 70,
+        "h": 14
+      },
+      "page": "broken",
+      "viewport": "tablet",
+      "theme": "light",
+      "at": [
+        "tablet/light",
+        "phone/light",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "runtime",
+      "level": "error",
+      "msg": "控制台报错：Failed to load resource: net::ERR_FAILED",
+      "el": "",
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "spill",
+      "level": "error",
+      "msg": "文字超出所在容器 92px",
+      "el": "main.page > div.spill「这行不换行的文字跑到容器外面去了」",
+      "rect": {
+        "x": 40,
+        "y": 140,
+        "w": 224,
+        "h": 14
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "target",
+      "level": "error",
+      "msg": "点按区域 70×20px，需要 24×24px",
+      "el": "main.page > a.noring「第一个链接」",
+      "rect": {
+        "x": 32,
+        "y": 17,
+        "w": 70,
+        "h": 20
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "target",
+      "level": "error",
+      "msg": "点按区域 18×18px，需要 24×24px",
+      "el": "main.page > button.tiny「×」",
+      "rect": {
+        "x": 32,
+        "y": 293,
+        "w": 18,
+        "h": 18
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "tight",
+      "level": "error",
+      "msg": "文字距容器左边只有 0px",
+      "el": "div.tight > span「贴着容器左边」",
+      "rect": {
+        "x": 32,
+        "y": 178,
+        "w": 84,
+        "h": 14
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "hidden-scroll",
+      "level": "warn",
+      "msg": "要横向滚动才能看到 78px，被藏住的列：状态",
+      "el": "main.page > div.scroll「名称 数量 负责人 状态」",
+      "rect": {
+        "x": 32,
+        "y": 924,
+        "w": 240,
+        "h": 34
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "hierarchy",
+      "level": "warn",
+      "msg": "标题从 h1 跳到 h3",
+      "el": "main.page > h3「三级标题反而最大」",
+      "rect": {
+        "x": 32,
+        "y": 64,
+        "w": 1376,
+        "h": 28
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "hierarchy",
+      "level": "warn",
+      "msg": "同一页有 2 个主按钮，最多 1 个",
+      "el": "main.page > button.ds-btn.ds-btn--primary「提交」",
+      "rect": {
+        "x": 116.671875,
+        "y": 282,
+        "w": 62,
+        "h": 40
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "measure",
+      "level": "warn",
+      "msg": "每行约 98 字，中文宜在 45 字内",
+      "el": "main.page > p「这一段是很长的中文说明，用来测试桌面」",
+      "rect": {
+        "x": 32,
+        "y": 890,
+        "w": 1372,
+        "h": 32
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "desktop/dark",
+        "tablet/dark"
+      ]
+    },
+    {
+      "rule": "measure",
+      "level": "warn",
+      "msg": "三行以上的中文行高只有 1.29，用 reading 角色",
+      "el": "main.page > p「这一段是很长的中文说明，用来测试桌面」",
+      "rect": {
+        "x": 32,
+        "y": 872,
+        "w": 770,
+        "h": 50
+      },
+      "page": "broken",
+      "viewport": "tablet",
+      "theme": "light",
+      "at": [
+        "tablet/light",
+        "phone/light",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "radius",
+      "level": "warn",
+      "msg": "圆角 11px 不在圆角阶内",
+      "el": "main.page > div.gap「间距和圆角都不在阶内」",
+      "rect": {
+        "x": 32,
+        "y": 424,
+        "w": 1376,
+        "h": 44
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "space-scale",
+      "level": "warn",
+      "msg": "paddingTop 13px，paddingRight 13px，paddingBottom 13px 不在间距阶内",
+      "el": "main.page > div.gap「间距和圆角都不在阶内」",
+      "rect": {
+        "x": 32,
+        "y": 424,
+        "w": 1376,
+        "h": 44
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "type-scale",
+      "level": "warn",
+      "msg": "字号 40px 不在字阶内",
+      "el": "main.page > h3「三级标题反而最大」",
+      "rect": {
+        "x": 32,
+        "y": 58,
+        "w": 320,
+        "h": 40
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "type-scale",
+      "level": "warn",
+      "msg": "字号 19px 不在字阶内",
+      "el": "main.page > p.odd「字号不在字阶内」",
+      "rect": {
+        "x": 32,
+        "y": 223.5,
+        "w": 133,
+        "h": 19
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "phone/light",
+        "desktop/dark",
+        "tablet/dark",
+        "phone/dark"
+      ]
+    },
+    {
+      "rule": "whitespace",
+      "level": "warn",
+      "msg": "容器底部空着 372px（占高度 89%）",
+      "el": "main.page > div.void「只有一行内容」",
+      "rect": {
+        "x": 32,
+        "y": 468,
+        "w": 400,
+        "h": 420
+      },
+      "page": "broken",
+      "viewport": "desktop",
+      "theme": "light",
+      "at": [
+        "desktop/light",
+        "tablet/light",
+        "desktop/dark",
+        "tablet/dark"
+      ]
+    }
+  ],
+  "seconds": 7.26,
+  "exit": 1
+}

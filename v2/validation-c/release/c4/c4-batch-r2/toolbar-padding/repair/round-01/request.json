@@ -1,0 +1,12 @@
+{
+  "number": 1,
+  "strategy": "primary",
+  "rootCause": "lint:scale",
+  "inputSha256": "91ab4f5eb2c926534e52c0d4927e0c468f4ac951774c7c565bdaf183abba282d",
+  "reservedCostMicros": 0,
+  "inputCheck": {
+    "status": "failed",
+    "root_cause": "lint:scale",
+    "report": "validation-c/release/c4/c4-batch-r2/toolbar-padding/fault/c3/result.json"
+  }
+}
