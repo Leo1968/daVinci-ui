@@ -27,8 +27,8 @@ from resources import INPUTS, dependencies
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 C3 = ROOT / 'studio/c3/execute.py'
-EXECUTOR_PIN = '32097d42ccec5cd5062f318c381bc71f8303fca3bfa5ef6bfd26b0934def0cfc'
-TOOLS_PIN = '2bdfb112e3dd5b8bc784473ff733b9ccbca660308b9ab297c87468ffbd9c16e7'
+EXECUTOR_PIN = 'af2285fa0975144bde8cc89b23ea6e2edd4ebe0c1b318f2584817d7fb115202e'
+TOOLS_PIN = 'd884821eca32847305ba1140e31bd84a210a29226cdb5b0611437e7471e7ce9e'
 REQUIRED = {'freeze', 'tokens', 'lint', 'access', 'behavior', 'audit', 'verify'}
 VIEWS = {'desktop': 1440, 'tablet': 834, 'phone': 390}
 SHOTS = {f'index-{v}-{t}.png': width for v, width in VIEWS.items() for t in ('light', 'dark')}

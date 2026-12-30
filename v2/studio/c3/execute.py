@@ -23,7 +23,7 @@ NODE = next((p for p in (Path('/opt/homebrew/bin/node'), Path('/usr/local/bin/no
 PINS = {'DS/scripts/build-tokens.mjs': 'd1a5212bcde0a90a2af102d624cd668a08fff5aca590166d2d5d36ead97e716b',
  'DS/scripts/lib/design.mjs': '5950c7c4bdf61d6fdf830340520aba885f95945f8da3f2a681fba6169c1bc3d5',
  'DS/scripts/lib/lang.mjs': 'd184a06283a92465a4736872c1252bac3ceda344325f670ceba45c3c2bd2f832',
- 'DS/scripts/lint-tokens.mjs': '6621fcf27035615d79041593d8b1724eff27db141a978f899405e1317fcd0cf2',
+ 'DS/scripts/lint-tokens.mjs': '1eac6eec6a652169c0ba0b777e22311fa0331ecb0c26d0a3c0b37cf9661334f0',
  'davinci-engine/scripts/audit.mjs': '8c0500b96e7c95256d2e624b2213ea5469f9a38cf70a824dd9bd9fcf35d11986',
  'davinci-engine/scripts/lib/design.mjs': '5950c7c4bdf61d6fdf830340520aba885f95945f8da3f2a681fba6169c1bc3d5',
  'davinci-engine/scripts/lib/inspect.js': '77c1a5568b3c08936203da4b1289f10e51183566fc8cf37cb0725a6f44d378c9',
