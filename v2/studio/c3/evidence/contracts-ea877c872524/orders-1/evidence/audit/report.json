@@ -1,0 +1,28 @@
+{
+ "design": "DESIGN.md",
+ "errors": 0,
+ "warnings": 1,
+ "findings": [
+  {
+   "rule": "space-scale",
+   "level": "warn",
+   "msg": "paddingTop 57.6px，paddingBottom 57.6px 不在间距阶内",
+   "el": "main.ds-page「订单工作台 示例数据 订单列表 2 」",
+   "rect": {
+    "x": 0,
+    "y": 48,
+    "w": 1440,
+    "h": 423.1875
+   },
+   "page": "index",
+   "viewport": "desktop",
+   "theme": "light",
+   "at": [
+    "desktop/light",
+    "tablet/light",
+    "desktop/dark",
+    "tablet/dark"
+   ]
+  }
+ ]
+}

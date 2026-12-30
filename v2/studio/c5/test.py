@@ -16,7 +16,7 @@ import publish as p
 from resources import dependencies
 
 ROOT = p.ROOT
-REC = ROOT/'studio/c3/evidence/contracts-8a819f37b3f7/orders-3'
+REC = ROOT/'studio/c3/evidence/contracts-ea877c872524/orders-3'
 BAD = ROOT/'validation-c/release/c3/live-orders'
 
 
