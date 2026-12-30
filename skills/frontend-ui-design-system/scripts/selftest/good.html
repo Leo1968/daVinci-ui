@@ -7,6 +7,8 @@ main{padding-block:var(--ds-space-32)}
 .links{width:240px}.links a{overflow-wrap:anywhere}
 .logo{display:block;width:120px;height:48px;overflow:hidden;white-space:nowrap;background:linear-gradient(var(--ds-color-primary),var(--ds-color-primary)) no-repeat center/96px 32px}
 .logo-left{text-indent:-9999px}.logo-right{text-indent:100%}
+.cell{width:240px;gap:0}.cell .cut{flex:0 0 96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clamp{width:240px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .vh-clip{position:absolute;clip:rect(1px,1px,1px,1px)}
 </style></head><body><main class="ds-page">
@@ -16,7 +18,9 @@ main{padding-block:var(--ds-space-32)}
 <section class="ds-surface card"><h2 class="ds-subtitle">数据导出</h2><p class="ds-reading">导出文件保留七天，过期后需要重新生成。</p><div class="ds-row"><button class="ds-btn ds-btn--secondary">导出</button><span class="ds-chip ds-chip--warning">即将过期</span></div></section>
 <section class="ds-surface card"><h2 class="ds-subtitle">联系方式</h2><label for="m">邮箱</label><input class="ds-field" id="m" placeholder="name@example.com"><p class="ds-muted">用于接收提醒。</p></section>
 </div><style>.tb td { vertical-align: top; padding: var(--ds-space-8) var(--ds-space-16); } .amt { text-align: right; }</style><table class="tb"><tbody><tr><td>A1</td><td class="amt">$9.00</td><td>OK</td></tr><tr><td>A2</td><td class="amt">$1,299.00</td><td>OK</td></tr><tr><td>A3</td><td class="amt">$120.00</td><td>OK</td></tr></tbody></table>
-<!-- Must not be reported: links that wrap over several lines, logos whose text is replaced by an image, visually hidden text -->
+<!-- Must not be reported: links that wrap over several lines, logos whose text is replaced by an image, visually hidden text, truncated text next to other content -->
 <p class="ds-reading links">请先阅读<a href="#a">账户安全与登录设备管理的完整说明</a>，再查看<a href="#b">数据导出与文件保留期限的常见问题</a>，最后确认。</p>
 <div class="ds-row"><a class="logo logo-left" href="#c">Negative indent</a><a class="logo logo-right" href="#d">Full indent</a><span>右侧文字</span></div>
-<p><span class="vh">仅供读屏软件朗读的说明</span><span class="vh-clip">仅供读屏软件朗读的补充说明</span><span>这句话正常显示</span></p></main></body></html>
+<p><span class="vh">仅供读屏软件朗读的说明</span><span class="vh-clip">仅供读屏软件朗读的补充说明</span><span>这句话正常显示</span></p>
+<div class="ds-row cell"><span class="cut" title="季度销售数据汇总与分析报告">季度销售数据汇总与分析报告</span><span>昨天更新</span></div>
+<div><p class="ds-reading clamp">这段说明只显示前两行，其余内容会被省略。后面的文字虽然看不见，但浏览器仍然会给它们排版，所以不能拿来和下面的内容比较位置。</p><p>下面的内容</p></div></main></body></html>

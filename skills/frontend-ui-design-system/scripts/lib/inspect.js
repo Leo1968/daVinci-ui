@@ -232,14 +232,17 @@
   }
 
   // 7 Overlap
-  const clipTo = (e, lines) => {
-    let c = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+  // own: also cut the text by the element's own box, which hides truncated text. Inline elements and SVG text ignore overflow
+  const clipTo = (e, lines, own) => {
+    const s = S(e), b = e.getBoundingClientRect(), box = own && s.display !== 'inline' && !(e instanceof SVGElement);
+    const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
+    let c = { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
     const cut = (b) => ({ left: Math.max(c.left, b.left), top: Math.max(c.top, b.top), right: Math.min(c.right, b.right), bottom: Math.min(c.bottom, b.bottom) });
     for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) c = cut(p.getBoundingClientRect()); }
     return lines.map(cut).filter((r) => r.right - r.left > 1 && r.bottom - r.top > 1);
   };
-  const item = (e, lines) => { const l = clipTo(e, lines); return { e, lines: l, r: union(l) }; };
-  const items = [...texts.map((t) => item(t.e, t.lines)), ...controls.map((e) => item(e, boxLines(e)))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
+  const item = (e, lines, own) => { const l = clipTo(e, lines, own); return { e, lines: l, r: union(l) }; };
+  const items = [...texts.map((t) => item(t.e, t.lines, true)), ...controls.map((e) => item(e, boxLines(e)))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
   const common = (a, b) => ({ w: Math.min(a.right, b.right) - Math.max(a.left, b.left), h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
   const meets = (o) => o.w > 2 && o.h > 4;
   const parts = (x) => glyphs.get(x.e) || x.lines;
