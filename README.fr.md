@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | **Français** | [Español](README.es.md)
 
-**Votre agent de code crée des listes de commandes, des tableaux de bord et des formulaires selon un système de design officiel, puis les vérifie dans un vrai navigateur jusqu’à ce qu’il n’y ait plus d’erreurs.**
+**Votre agent de code crée des interfaces conformes aux règles de design : il s’appuie sur les guides publiés par Apple, Google, Microsoft et IBM, vérifie le résultat dans un vrai navigateur et corrige jusqu’à ce que la vérification ne signale plus aucune erreur.**
 
 ![La même page de commandes sur un téléphone. Avant : 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran. Après : 0 erreur, chaque commande est lisible](docs/before-after.png)
 
