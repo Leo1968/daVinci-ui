@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-30",
+  "host": "macOS arm64 (darwin 27.3.0), Python 3.13.7",
+  "scope": "Offline re-run of the v2 acceptance gates and a fresh C5 issuance of the orders-3 package. No browser C3, no daemon, no model calls, no credentials.",
+  "gates": {
+    "validationcVerify": {
+      "command": "python3 validation-c/tools/verify.py",
+      "result": "5 versions verified: orders-1 206 assertions/1 warning, orders-2 212/0, orders-3 218/0, landing-1 128/0, dashboard-1 170/0; 13 recorded fault rejections confirmed",
+      "passed": true
+    },
+    "validationcUnitTests": {
+      "command": "python3 -m unittest -v test_delivery (from validation-c/tools)",
+      "result": "10/10 OK",
+      "passed": true
+    },
+    "briefsHumanReview": {
+      "command": "python3 -B studio/acceptance/briefs.py studio/acceptance/c1-review-r2 studio/acceptance/c1-review-r2/review.csv",
+      "result": "Human review 19/20 (>= 16/20 gate met)",
+      "passed": true
+    },
+    "c4Repair": {
+      "command": "python3 -B studio/c4/test.py",
+      "result": "10/10 OK",
+      "passed": true
+    },
+    "c5Publish": {
+      "command": "python3 -B -W error::ResourceWarning studio/c5/test.py",
+      "result": "14/14 OK",
+      "passed": true
+    },
+    "integration": {
+      "command": "python3 -B studio/integration/test.py",
+      "result": "2/2 OK (loopback preview and gate)",
+      "passed": true
+    }
+  },
+  "issuance": {
+    "project": "demo-orders",
+    "version": 1,
+    "c3Digest": "37697e518966b58e28e21f052da3fd50e102ffc6131f3efb6693cf8256945aa7",
+    "originalC3Digest": "37697e518966b58e28e21f052da3fd50e102ffc6131f3efb6693cf8256945aa7",
+    "c3DigestMatchesOriginal": true,
+    "packageSha256": "14005b41a1dcc2cbfbd68a8a56c187324604e0ceaecfb8a4224025eef167fe96",
+    "originalPackageSha256": "8cd12be1ac522c7262f8c3b98c861cfa8b05d10e8c3716aec7cf1d199e35fe17",
+    "verifyStatus": "verified",
+    "packageContents": {
+      "assertions": 302,
+      "status": "passed",
+      "audit": {"errors": 0, "warnings": 0}
+    },
+    "restoredSourceDigests": {
+      "index.html": "aa5a56e121626b5d90c037a900509641eceea4e15bf3f5764932205f399bcd7b",
+      "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+      "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+      "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd"
+    },
+    "restoredMatchesOriginal": true,
+    "issuerStore": "fresh ephemeral store under /private/tmp (HMAC keys not archived, same convention as the original run)"
+  },
+  "boundaries": [
+    "The full browser C3 flow (Chromium, six-state screenshots at 1440/834/390) was NOT re-executed; publish.py re-ran the trusted offline C3 executor against the frozen run studio/c3/evidence/contracts-8a819f37b3f7/orders-3, by design.",
+    "Original c5/ evidence untouched; this directory records only the 2026-12-30 re-issuance.",
+    "npm engine tests and the audit screenshot pass were not part of this batch."
+  ]
+}
