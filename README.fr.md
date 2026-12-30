@@ -19,7 +19,7 @@
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
-npx davinci-ui
+npx davinci-ui-agent
 ```
 
 Demandez ensuite une page :
@@ -92,13 +92,13 @@ Demande à davinci de définir un système de design pour ce projet, couleur de 
 
 ## Désinstallation
 
-Exécutez `npx davinci-ui --uninstall`. Dans Claude Code, utilisez `/plugin uninstall davinci-ui@leo1968`. Les fichiers `DESIGN.md` et `design/` de vos projets sont conservés.
+Exécutez `npx davinci-ui-agent --uninstall`. Dans Claude Code, utilisez `/plugin uninstall davinci-ui@leo1968`. Les fichiers `DESIGN.md` et `design/` de vos projets sont conservés.
 
 ## Maintenance
 
 - Pour changer le comportement de l’agent, modifiez `templates/davinci.md` et exécutez `node build.mjs`.
 - Pour changer les valeurs de design, modifiez `skills/frontend-ui-design-system/assets/presets/`, puis exécutez `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
-- Pour publier une nouvelle version, augmentez `version` dans `plugin.json` et dans `package.json`. Sinon, les utilisateurs existants ne recevront pas la mise à jour. Exécutez ensuite `npm publish`, car `npx davinci-ui` installe la version publiée sur npm.
+- Pour publier une nouvelle version, augmentez `version` dans `plugin.json` et dans `package.json`. Sinon, les utilisateurs existants ne recevront pas la mise à jour. Exécutez ensuite `npm publish`, car `npx davinci-ui-agent` installe la version publiée sur npm.
 
 ## Licence
 

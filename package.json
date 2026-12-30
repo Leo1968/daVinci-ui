@@ -1,9 +1,9 @@
 {
-  "name": "davinci-ui",
+  "name": "davinci-ui-agent",
   "version": "2.0.3",
   "description": "daVinci, a UI designer agent for Claude Code, Codex, Muse Code, Antigravity, Kimi Code and Qwen Code",
   "type": "module",
-  "bin": { "davinci-ui": "install.mjs" },
+  "bin": { "davinci-ui-agent": "install.mjs" },
   "files": ["install.mjs", "templates", "skills", "licenses", "LICENSE", "NOTICE.md", "README.md"],
   "engines": { "node": ">=18" },
   "repository": { "type": "git", "url": "git+https://github.com/Leo1968/daVinci-ui.git" },

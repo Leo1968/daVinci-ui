@@ -19,7 +19,7 @@
 **Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
-npx davinci-ui
+npx davinci-ui-agent
 ```
 
 然后让它做一个页面：
@@ -92,13 +92,13 @@ npx skills add Leo1968/daVinci-ui
 
 ## 卸载
 
-`npx davinci-ui --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`。项目里的 `DESIGN.md` 和 `design/` 会保留。
+`npx davinci-ui-agent --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`。项目里的 `DESIGN.md` 和 `design/` 会保留。
 
 ## 维护
 
 - 改 agent 的行为：编辑 `templates/davinci.md`，运行 `node build.mjs`。
 - 改规范数值：编辑 `skills/frontend-ui-design-system/assets/presets/`，再运行 `node skills/frontend-ui-design-system/scripts/selftest.mjs`。
-- 发新版：`plugin.json` 和 `package.json` 的 `version` 都要加，否则已安装的用户收不到更新。然后运行 `npm publish`，因为 `npx davinci-ui` 装的是 npm 上的版本。
+- 发新版：`plugin.json` 和 `package.json` 的 `version` 都要加，否则已安装的用户收不到更新。然后运行 `npm publish`，因为 `npx davinci-ui-agent` 装的是 npm 上的版本。
 
 ## 许可
 
