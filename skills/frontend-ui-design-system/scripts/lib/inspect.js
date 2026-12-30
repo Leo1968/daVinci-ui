@@ -36,7 +36,11 @@
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const s = S(p);
       if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
-      if (P(s.width) <= 1 && s.overflow === 'hidden') return false;
+      // A width of auto means an inline element, which ignores overflow. Nested SVG also has it, but does clip
+      if (P(s.width) <= 1 && s.overflow === 'hidden' && (s.width !== 'auto' || p instanceof SVGElement)) return false;
+      // Older visually hidden styles only set an empty clip rectangle, such as rect(1px, 1px, 1px, 1px)
+      const c = /absolute|fixed/.test(s.position) && s.clip.match(/^rect\(([\d.]+)px, ([\d.]+)px, ([\d.]+)px, ([\d.]+)px\)$/);
+      if (c && (+c[2] <= +c[4] || +c[3] <= +c[1])) return false;
     }
     return true;
   };
@@ -45,17 +49,47 @@
   const scrollerX = (e) => ancestors(e).find((p) => p !== document.body && p !== document.documentElement && /auto|scroll|hidden|clip/.test(S(p).overflowX));
   const layered = (e) => [e, ...ancestors(e)].some((p) => /fixed|sticky/.test(S(p).position));
   const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  const union = (l) => {
+    if (!l.length) return null;
+    const u = { left: Math.min(...l.map((r) => r.left)), top: Math.min(...l.map((r) => r.top)), right: Math.max(...l.map((r) => r.right)), bottom: Math.max(...l.map((r) => r.bottom)) };
+    return { ...u, width: u.right - u.left, height: u.bottom - u.top };
+  };
   // Inline boxes include space above and below the glyphs. Shrink them to 1em so that normal leading is not taken for overlap
-  const textRect = (e) => {
-    let u = null; const z = P(S(e).fontSize);
+  const toEm = (r, z) => { const k = Math.max(0, (r.height - z) / 2); return { left: r.left, top: r.top + k, right: r.right, bottom: r.bottom - k }; };
+  // One box per rendered line. The box around a wrapped inline element also covers its neighbors
+  const textLines = (e) => {
+    const z = P(S(e).fontSize), l = [];
     for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) {
       const g = document.createRange(); g.selectNodeContents(n);
-      for (const r of g.getClientRects()) if (r.width > 0) {
-        const k = Math.max(0, (r.height - z) / 2), t = r.top + k, b = r.bottom - k;
-        u = u ? { left: Math.min(u.left, r.left), top: Math.min(u.top, t), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, b) } : { left: r.left, top: t, right: r.right, bottom: b };
-      }
+      for (const r of g.getClientRects()) if (r.width > 0) l.push(toEm(r, z));
     }
-    return u && { ...u, width: u.right - u.left, height: u.bottom - u.top };
+    return l;
+  };
+  const textRect = (e) => union(textLines(e));
+  const boxLines = (e) => {
+    const s = S(e), z = P(s.fontSize);
+    // A taller box holds padding or a block, so it is not a plain line of text
+    return [...e.getClientRects()].filter((r) => r.width > 0).map((r) => (s.display === 'inline' && r.height <= z * 1.6 ? toEm(r, z) : r));
+  };
+  // Image replacement: a negative indent or a clipping box with a background image puts every line of the text out of sight
+  const replaced = (e, lines) => {
+    const out = (test) => lines.every(test);
+    let block = e; while (S(block).display === 'inline' && block.parentElement) block = block.parentElement;
+    const left = block.getBoundingClientRect().left;
+    const indented = P(S(e).textIndent) < 0 && out((r) => r.right <= left + 1);
+    if (indented && out((r) => r.right + sx <= 0)) return true;
+    for (let p = e; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const s = S(p), b = p.getBoundingClientRect(), x = /hidden|clip/.test(s.overflowX), y = /hidden|clip/.test(s.overflowY);
+      if ((x || y) && (indented || s.backgroundImage !== 'none') && out((r) => (x && (r.right <= b.left + 1 || r.left >= b.right - 1)) || (y && (r.bottom <= b.top + 1 || r.top >= b.bottom - 1)))) return true;
+    }
+    return false;
+  };
+  const intersect = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+  // The area in which an element's own overflow lets its text show. Inline elements and SVG text ignore overflow
+  const ownClip = (e) => {
+    const s = S(e), b = e.getBoundingClientRect(), box = s.display !== 'inline' && !(e instanceof SVGElement);
+    const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
+    return { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
   };
   // SVG layout boxes include the font's full ascent/descent and descendant tspans.
   // Measure only direct glyphs at their browser-provided baselines in SVG units.
@@ -87,9 +121,7 @@
     }
     if (!boxes.length) return e.getBoundingClientRect();
     glyphs.set(e, boxes);
-    const union = boxes.reduce((a, b) => ({left: Math.min(a.left, b.left), right: Math.max(a.right, b.right),
-      top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom)}));
-    return {...union, width: union.right - union.left, height: union.bottom - union.top};
+    return union(boxes);
   };
   // Walk previous paint in reverse. null means transparent down to CSS, undefined
   // means that contrast cannot be established reliably from a single solid fill.
@@ -126,7 +158,10 @@
     }
     return colors.values().next().value;
   };
-  const texts = all.filter((e) => ownText(e) && !(e instanceof SVGElement && !['text', 'tspan'].includes(e.tagName))).map((e) => ({ e, r: e instanceof SVGElement ? svgRect(e) : textRect(e) })).filter((t) => t.r && t.r.width > 0);
+  const texts = all.filter((e) => ownText(e) && !(e instanceof SVGElement && !['text', 'tspan'].includes(e.tagName))).map((e) => {
+    if (e instanceof SVGElement) { const r = svgRect(e); return { e, r, lines: [r] }; }
+    const lines = textLines(e); return { e, r: union(lines), lines };
+  }).filter((t) => t.r && t.r.width > 0 && (t.e instanceof SVGElement || !replaced(t.e, t.lines)));
   const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
   const controls = all.filter((e) => e.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=menuitem], [role=link], [role=option]'));
 
@@ -154,14 +189,16 @@
     if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 Text outside its container or too close to its edge
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
-    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
+    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
       const b = box.getBoundingClientRect();
       const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
-      if (!hid) {
-        const spill = Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom);
-        if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, r);
-        else if (b.width >= 120 && b.width < vw - 1 && r.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(r.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(r.left - b.left)}px`), e, r);
-        else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(r.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(r.top - b.top)}px`), e, r);
+      // Lines hidden by the element's own clipping, such as a line clamp, are not outside the container
+      const v = intersect(r, ownClip(e));
+      if (!hid && v.right > v.left && v.bottom > v.top) {
+        const spill = Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
+        if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, v);
+        else if (b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
+        else if (b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
       }
     }
     // 4 Contrast
@@ -205,18 +242,28 @@
   }
 
   // 7 Overlap
-  const clipTo = (e, r) => { let c = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) { const b = p.getBoundingClientRect(); c = { left: Math.max(c.left, b.left), top: Math.max(c.top, b.top), right: Math.min(c.right, b.right), bottom: Math.min(c.bottom, b.bottom) }; } } return c.right - c.left > 1 && c.bottom - c.top > 1 ? c : null; };
-  const items = [...texts.map(({ e, r }) => ({ e, r: clipTo(e, r) })), ...controls.map((e) => ({ e, r: clipTo(e, e.getBoundingClientRect()), c: 1 }))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
+  // own: also cut the text by the element's own box, which hides truncated text
+  const clipTo = (e, lines, own) => {
+    let c = own ? ownClip(e) : { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+    const cut = (b) => intersect(c, b);
+    for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) c = cut(p.getBoundingClientRect()); }
+    return lines.map(cut).filter((r) => r.right - r.left > 1 && r.bottom - r.top > 1);
+  };
+  const item = (e, lines, own) => { const l = clipTo(e, lines, own); return { e, lines: l, r: union(l) }; };
+  const items = [...texts.map((t) => item(t.e, t.lines, true)), ...controls.map((e) => item(e, boxLines(e)))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
+  const common = (a, b) => ({ w: Math.min(a.right, b.right) - Math.max(a.left, b.left), h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
+  const meets = (o) => o.w > 2 && o.h > 4;
+  const parts = (x) => glyphs.get(x.e) || x.lines;
   let hits = 0;
   for (let i = 0; i < items.length && hits < 12; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
     if (b.r.top >= a.r.bottom) break;
     if (a.e === b.e || ((a.e.contains(b.e) || b.e.contains(a.e)) && !(glyphs.has(a.e) && glyphs.has(b.e)))) continue;
-    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-    if (w > 2 && h > 4) {
-      if ((glyphs.has(a.e) || glyphs.has(b.e)) && !(glyphs.get(a.e) || [a.r]).some(x =>
-        (glyphs.get(b.e) || [b.r]).some(y => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 &&
-          Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 4))) continue;
+    const whole = common(a.r, b.r);
+    if (meets(whole)) {
+      const shared = parts(a).flatMap((x) => parts(b).map((y) => common(x, y))).filter(meets).sort((p, q) => q.w * q.h - p.w * p.h)[0];
+      if (!shared) continue;
+      const { w, h } = glyphs.has(a.e) || glyphs.has(b.e) ? whole : shared;
       const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue;
       add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break;
     }
