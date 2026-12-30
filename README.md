@@ -19,7 +19,7 @@ A sample page with common faults built in, and the same page rebuilt on IBM Carb
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
-npx github:Leo1968/daVinci-ui
+npx davinci-ui
 ```
 
 Then ask for a page:
@@ -92,13 +92,13 @@ Have davinci set up a design system for this project, brand color #0b6e4f
 
 ## Uninstall
 
-Run `npx github:Leo1968/daVinci-ui --uninstall`. In Claude Code, use `/plugin uninstall davinci-ui@leo1968`. The `DESIGN.md` and `design/` in your projects stay.
+Run `npx davinci-ui --uninstall`. In Claude Code, use `/plugin uninstall davinci-ui@leo1968`. The `DESIGN.md` and `design/` in your projects stay.
 
 ## Maintain
 
 - To change how the agent behaves, edit `templates/davinci.md` and run `node build.mjs`.
 - To change design values, edit `skills/frontend-ui-design-system/assets/presets/`, then run `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
-- To release a new version, raise `version` in both `plugin.json` and `package.json`. Otherwise existing users won't get the update.
+- To release a new version, raise `version` in both `plugin.json` and `package.json`. Otherwise existing users won't get the update. Then run `npm publish`, because `npx davinci-ui` installs the version on npm.
 
 ## License
 
