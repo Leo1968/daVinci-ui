@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="davinci-profile" content="dv-carbon-277">
+  <title>风栖便携气象站｜产品演示</title>
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/base.css">
+  <style>
+    .wrap { padding-inline:var(--ds-margin); }
+    header { border-bottom: 1px solid var(--ds-color-outline); }
+    header .wrap { display:flex; align-items:center; justify-content:space-between; min-height:var(--ds-space-64); }
+    .brand { font:var(--ds-text-title); font-weight:var(--ds-weight-strong); }
+    .brand svg,.feature svg { width:var(--ds-space-32); }
+    #theme { width:var(--ds-size-control-lg); min-height:var(--ds-size-control-lg); }
+    #theme svg { width:var(--ds-space-24); }
+    .demo { padding-right:var(--ds-space-16); border-right:1px solid var(--ds-color-outline); }
+    .hero { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; }
+    .art,.intro { grid-area:1/1; }
+    .art { width:100%; align-self:end; }
+    .intro { width:100%; position:relative; padding-block:var(--ds-space-64) var(--ds-space-96); }
+    .copy { width:46%; }
+    .copy p { margin-top:var(--ds-space-16); text-wrap:balance; }
+    .action { margin-top:var(--ds-space-32); gap:var(--ds-space-16); }
+    #reserve { min-height:var(--ds-size-control-lg); width:var(--ds-space-160); justify-content:space-between; }
+    #reserve svg { width:var(--ds-size-icon); }
+    .features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:var(--ds-space-48); }
+    .feature { padding-inline:var(--ds-space-40); }
+    .feature:first-child { padding-left:0; }
+    .feature:last-child { padding-right:0; }
+    .feature + .feature { border-left:1px solid var(--ds-color-outline); }
+    .feature h2 { margin-block:var(--ds-space-24) var(--ds-space-8); }
+    .feature p { text-wrap:pretty; }
+    .lines { stroke:var(--ds-color-on-surface); fill:none; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+    .ink { fill:var(--ds-color-on-surface); }
+    .paper { fill:var(--ds-color-surface); }
+    .mid { fill:var(--ds-color-on-surface-muted); }
+    .silver { fill:var(--ds-color-outline); }
+    .gray { fill:var(--ds-color-outline-strong); }
+    .rim { stroke:var(--ds-color-on-surface); stroke-width:2; stroke-linejoin:round; }
+    .fine { stroke:var(--ds-color-on-surface); stroke-width:1; fill:none; }
+    .screen { display:flex; align-items:center; flex-wrap:wrap; gap:var(--ds-space-12) var(--ds-space-32); padding-block:var(--ds-space-16); color:var(--ds-color-on-surface); background:var(--ds-color-surface); border-bottom:1px solid var(--ds-color-outline); }
+    .reading { display:flex; align-items:baseline; gap:var(--ds-space-8); }
+    .reading b { font:var(--ds-text-title); font-variant-numeric:tabular-nums; }
+    .unit { font:var(--ds-text-code); }
+    @media (max-width: 1055px) {
+      .feature { padding-inline:var(--ds-space-24); }
+      .intro { padding-block:var(--ds-space-48) var(--ds-space-80); }
+      .copy { width:49%; }
+      .features { padding-block:var(--ds-space-32); }
+    }
+    @media (max-width: 671px) {
+      .screen { justify-content:space-between; column-gap:var(--ds-space-12); }
+      .reading { display:block; }
+      .reading b { display:block; }
+      .art,.intro { grid-area:auto; }
+      .intro { padding-block:var(--ds-space-40) var(--ds-space-8); }
+      .copy { width:100%; }
+      .action { margin-top:var(--ds-space-24); }
+      .features { grid-template-columns:minmax(0,1fr); padding-block:0; }
+      .feature { display:grid; grid-template-columns:var(--ds-space-32) minmax(0,1fr); gap:var(--ds-space-16); padding:var(--ds-space-24) 0; }
+      .feature + .feature { border-left:0; border-top:1px solid var(--ds-color-outline); }
+      .feature h2 { margin-top:0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-surface" data-od-id="masthead">
+    <div class="wrap">
+      <div class="brand ds-row">
+        <svg viewBox="0 0 36 32" aria-hidden="true" class="ink">
+          <path d="M0 14 11 3h23L29 8H13l-6 6zm0 8 11-11h17l-5 5H13l-6 6zm0 8 11-11h11l-5 5h-4l-6 6z"/>
+        </svg>风栖
+      </div>
+      <div class="ds-row">
+        <span class="demo ds-muted">产品演示</span>
+        <button class="ds-btn ds-btn--icon" id="theme" data-od-id="theme" aria-label="切换深浅色">
+          <svg viewBox="0 0 24 24" class="lines" aria-hidden="true"><path id="mode-icon" d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main data-od-id="product">
+    <section class="hero" data-od-id="overview">
+      <div class="intro wrap">
+        <div class="copy">
+          <h1 class="ds-headline" data-od-id="product-name">风栖便携气象站</h1>
+          <p class="ds-reading ds-muted">从山脊到营地，随手架起风栖。<br>同步记录风速与气温，低功耗模式让观测持续整夜。</p>
+          <div class="action ds-row">
+            <button id="reserve" class="ds-btn ds-btn--primary" data-primary data-od-id="reserve">
+              立即预约
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13m-6-6 6 6-6 6" stroke="var(--ds-color-on-primary)" stroke-width="1.5" fill="none"/></svg>
+            </button>
+            <span id="feedback" class="ds-caption ds-muted" role="status" data-od-id="feedback">仅作演示</span>
+          </div>
+        </div>
+      </div>
+      <svg class="art" id="landscape" viewBox="0 0 1440 620" role="img" aria-labelledby="scene-title" data-od-id="station-art">
+        <title id="scene-title">山野风中，三脚架上的风栖气象站以三杯风轮采集风速</title>
+        <defs>
+          <linearGradient id="metal">
+            <stop stop-color="var(--ds-color-outline-strong)"/>
+            <stop offset=".16" stop-color="var(--ds-color-surface)"/>
+            <stop offset=".53" stop-color="var(--ds-color-surface-alt)"/>
+            <stop offset=".82" stop-color="var(--ds-color-outline)"/>
+            <stop offset="1" stop-color="var(--ds-color-on-surface-muted)"/>
+          </linearGradient>
+          <linearGradient id="carbon">
+            <stop stop-color="var(--ds-color-on-surface)"/>
+            <stop offset=".36" stop-color="var(--ds-color-on-surface-muted)"/>
+            <stop offset="1" stop-color="var(--ds-color-on-surface)"/>
+          </linearGradient>
+          <linearGradient id="breeze">
+            <stop stop-color="var(--ds-color-outline-strong)" stop-opacity="0"/>
+            <stop offset=".55" stop-color="var(--ds-color-outline-strong)"/>
+            <stop offset="1" stop-color="var(--ds-color-outline-strong)" stop-opacity="0"/>
+          </linearGradient>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <path d="M0 0v5" class="fine" opacity=".45"/>
+          </pattern>
+          <path id="fir" d="M0 0-3 21-1 20-8 36-4 34-12 51-6 48-16 66-8 62-19 82-3 77-2 100H2L3 77 18 83 10 65 15 68 6 47 12 52 4 33 8 37 2 19 4 22Z"/>
+          <g id="cup">
+            <path d="M0-29C-60-29-65 29 0 29Z" fill="url(#carbon)" class="rim"/>
+            <path d="M-39-6Q-31-23-5-24" class="fine" style="stroke:var(--ds-color-outline-strong)" stroke-width="2"/>
+            <ellipse rx="13" ry="29" class="mid rim"/>
+            <ellipse rx="10" ry="25" class="ink"/>
+            <path d="M-5 19Q5 9 2-20Q14 4-5 19" class="mid"/>
+          </g>
+          <g id="vent">
+            <path d="M-46 0H46L56 8Q56 12 50 12H-50Q-56 12-56 8Z" class="rim" fill="url(#metal)"/>
+            <path d="M-53 9H53" class="fine" opacity=".45"/>
+          </g>
+          <g id="leg">
+            <path d="M-10 0H10L7 171H-7Z" fill="url(#carbon)" class="rim"/>
+            <path d="M-5 15-4 140" stroke="var(--ds-color-outline-strong)" stroke-width="2"/>
+            <path d="M-11 80H11V100H-11Z" class="rim" fill="url(#metal)"/>
+            <path d="M-10 86H10M-10 94H10" class="fine"/>
+            <path d="M-8 152H8L11 175H-11Z" class="ink"/>
+          </g>
+        </defs>
+        <circle cx="1200" cy="214" r="127" class="paper"/>
+        <g stroke="url(#breeze)" fill="none" opacity=".72">
+          <path d="M620 206C820 212 830 82 1080 134S1370 140 1490 55"/>
+          <path d="M570 224C810 249 857 100 1060 147S1350 171 1510 65"/>
+          <path d="M670 239C830 227 879 123 1060 162S1350 182 1470 107"/>
+          <path d="M790 118Q920 53 1045 103T1380 91M1130 213Q1300 258 1490 146"/>
+        </g>
+        <g class="fine" stroke-width="2">
+          <path d="M765 256q10-3 16 4 3-10 15-12m-78 30q6-2 11 3 3-7 10-8m62 15q6-2 10 2 3-6 9-8"/>
+        </g>
+        <g id="ranges"></g>
+        <g class="paper" opacity=".68">
+          <path d="m1160 365 78-86 28 12 55-64 45 38 13 22 61 44-74-30-25-29 13 36-34-57-6 24-31 29 8-21-30 37-23-24-18 38 2-20Z"/>
+          <path d="m548 447 133-104 22 12 41-37 30 25 15-5 71 57-82-39 8 20-41-42-18 32 3-15-30 23-17-17-47 54 14-26Z"/>
+        </g>
+        <g id="forest"></g>
+        <path class="mid" d="M553 620 699 594 767 573 829 573 897 550 974 552 1011 535 1097 547 1155 532 1258 560 1296 585 1440 602V620Z"/>
+        <path class="gray" d="m699 594 130-21 68-23 77 2 37-17 86 12 58-15 103 28-69-6-80 11-28-6-124 21-63-9-87 22Z"/>
+        <path class="ink" d="m750 620 120-29 25 3 28-11 61 2 82-20 64 8 56-18 55 12 65 29 134 10v14Z"/>
+        <path fill="url(#hatch)" d="m745 620 152-70 77 2-77 47-40 21zm298-50 112-38 103 28 41 35-124-27-58 29Z"/>
+        <g transform="translate(1050 0)">
+          <ellipse cx="8" cy="558" rx="151" ry="8" class="ink" opacity=".35"/>
+          <use href="#leg" transform="translate(2 414) scale(.8 .76)"/>
+          <use href="#leg" transform="translate(-13 415) rotate(35)"/>
+          <use href="#leg" transform="translate(13 415) rotate(-35)"/>
+          <rect x="-13" y="354" width="26" height="65" class="rim" fill="url(#metal)"/>
+          <rect x="-29" y="392" width="58" height="23" rx="4" class="rim" fill="url(#carbon)"/>
+          <path d="M-24 406H24L31 429H-31Z" class="rim" fill="url(#metal)"/>
+          <circle cy="418" r="9" class="ink"/><circle cy="418" r="5" class="gray"/>
+          <path d="M-3 418H3" class="fine"/>
+          <rect x="-20" y="125" width="40" height="75" rx="8" class="rim" fill="url(#metal)"/>
+          <rect x="-41" y="182" width="82" height="86" class="ink"/>
+          <use href="#vent" y="173"/><use href="#vent" y="189"/><use href="#vent" y="205"/>
+          <use href="#vent" y="221"/><use href="#vent" y="237"/>
+          <path d="M-57 252H57L65 264V359L52 374H-52L-65 359V264Z" fill="url(#metal)" class="rim"/>
+          <rect x="-57" y="260" width="114" height="105" rx="9" class="silver rim"/>
+          <rect x="-49" y="268" width="98" height="74" rx="4" class="ink"/>
+          <path d="M-28 306l12-12h44l-6 6h-35l-6 6zm0 10 12-12h34l-6 6h-25l-6 6zm0 10 12-12H8l-6 6h-15l-6 6z" class="paper"/>
+          <g class="ink"><circle cx="-42" cy="353" r="4"/><circle cx="42" cy="353" r="4"/>
+            <path d="M-11 352l5-5h18l-3 3H-5l-2 2zm0 5 5-5H8l-3 3H-5l-2 2z"/>
+          </g>
+          <path d="M-123 100 0 123 98 81M0 123 49 160" fill="none" stroke="var(--ds-color-on-surface)" stroke-width="10"/>
+          <path d="M-123 98 0 121 98 79M0 121 49 158" fill="none" stroke="var(--ds-color-outline-strong)" stroke-width="2"/>
+          <rect x="-24" y="103" width="48" height="38" rx="10" class="rim" fill="url(#carbon)"/>
+          <ellipse cy="106" rx="22" ry="7" class="mid rim"/>
+          <use href="#cup" transform="translate(-115 100) rotate(9)"/>
+          <use href="#cup" transform="translate(89 84) rotate(-12) scale(-.94 .94)"/>
+          <use href="#cup" transform="translate(72 159) rotate(-16) scale(1.08)"/>
+        </g>
+      </svg>
+    </section>
+    <section class="screen wrap" aria-label="示例读数" data-od-id="sample-readings">
+      <span class="ds-label">示例读数</span>
+      <span class="reading">风速<b>4.8 <span class="unit">m/s</span></b></span>
+      <span class="reading">气温<b>18.6 <span class="unit">°C</span></b></span>
+    </section>
+    <section class="ds-surface" aria-label="产品特性" data-od-id="features">
+      <div class="features wrap">
+        <article class="feature" data-od-id="wind">
+          <svg viewBox="0 0 32 32" class="lines" aria-hidden="true"><path d="M3 11h14a4 4 0 1 0-4-4M2 16h24a4 4 0 1 0-4-4M5 21h14a4 4 0 1 1-4 4"/></svg>
+          <div><h2 data-od-id="wind-title">风速采集</h2><p class="ds-reading ds-muted">三杯风轮随风转动，在山脊上就能读出此刻的风速。</p></div>
+        </article>
+        <article class="feature" data-od-id="temperature">
+          <svg viewBox="0 0 32 32" class="lines" aria-hidden="true"><path d="M9 18V6a4 4 0 0 1 8 0v12a7 7 0 1 1-8 0ZM13 11v12M21 6h6m-6 5h4m-4 5h6"/><circle cx="13" cy="24" r="2" class="ink"/></svg>
+          <div><h2 data-od-id="temperature-title">气温记录</h2><p class="ds-reading ds-muted">通风式防辐射罩减少日晒干扰，记录营地从午后到入夜的温差。</p></div>
+        </article>
+        <article class="feature" data-od-id="battery">
+          <svg viewBox="0 0 32 32" class="lines" aria-hidden="true"><path d="M2 8h24v16H2zM30 13v6M7 13v6m5-6v6m5-6v6"/></svg>
+          <div><h2 data-od-id="battery-title">低功耗续航</h2><p class="ds-reading ds-muted">夜间延长采样间隔，减少电量消耗，清晨醒来就能回看整夜记录。</p></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    get('reserve').addEventListener('click', () => {
+      get('feedback').textContent = '预约成功';
+      get('feedback').className = 'ds-chip ds-chip--success';
+      get('reserve').disabled = true;
+    });
+    const preference = matchMedia('(prefers-color-scheme: dark)');
+    const dark = () => document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === 'dark' : preference.matches;
+    function updateTheme() {
+      const label = dark() ? '切换到浅色模式' : '切换到深色模式';
+      get('theme').setAttribute('aria-label', label);
+      get('theme').title = label;
+      get('mode-icon').setAttribute('d', dark()
+        ? 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'
+        : 'M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z');
+    }
+    get('theme').onclick = () => {
+      document.documentElement.dataset.theme = dark() ? 'light' : 'dark';
+      updateTheme();
+    };
+    preference.addEventListener('change', updateTheme);
+    updateTheme();
+    const compact = matchMedia('(max-width: 671px)');
+    function frame() {
+      get('landscape').setAttribute('viewBox', compact.matches ? '660 0 780 620' : '0 0 1440 620');
+    }
+    compact.addEventListener('change', frame);
+    frame();
+
+    // 固定山脊轮廓，逐层补足岩面起伏与林线。
+    let seed = 277;
+    function random() {
+      seed = seed * 16807 % 2147483647;
+      return seed / 2147483647;
+    }
+    function shape(parent, tag, attrs) {
+      const el = document.createElementNS(get('landscape').namespaceURI, tag);
+      for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+      parent.append(el);
+      return el;
+    }
+    function ridge(points, tone, opacity, trees = 0) {
+      const group = shape(get(trees ? 'forest' : 'ranges'),'g',{class:tone,opacity});
+      let d = 'M0 620';
+      function segment(x,y,u,v) {
+        if (u-x > 4) {
+          const a = (x+u)/2, b = (y+v)/2 + (random()-.5)*Math.min(18,(u-x)*.54);
+          segment(x,y,a,b);
+          segment(a,b,u,v);
+        } else {
+          d += 'L'+x.toFixed(1)+' '+y.toFixed(1);
+          if (trees && random()>.32) {
+            const h = trees*(.15+random()**3);
+            shape(group,'use',{href:'#fir',transform:'translate('+x+' '+(y-h*.8)+') scale('+h/100+')'});
+          }
+        }
+      }
+      for(let i=1;i<points.length;i++) segment(...points[i-1],...points[i]);
+      shape(group,'path',{d:d+'L1440 '+points.at(-1)[1]+'V620Z'});
+    }
+    ridge([[0,398],[131,463],[277,430],[400,467],[590,381],[681,343],[703,355],[744,318],[789,338],[930,423],[1090,399],[1238,279],[1266,291],[1321,227],[1379,287],[1440,331]],'gray',.28);
+    ridge([[0,434],[110,478],[255,452],[390,495],[645,418],[771,386],[946,446],[1100,409],[1320,341],[1440,366]],'gray',.44);
+    ridge([[0,460],[137,495],[278,521],[493,475],[651,492],[881,400],[1050,452],[1170,443],[1440,322]],'mid',.26,12);
+    ridge([[0,473],[140,522],[334,561],[574,515],[680,532],[860,475],[1080,501],[1270,431],[1440,397]],'mid',.46,25);
+    ridge([[0,528],[184,560],[365,596],[590,553],[745,561],[855,528],[1120,569],[1321,494],[1440,452]],'mid',.72,48);
+    ridge([[0,552],[170,599],[319,640],[620,610],[808,600],[1120,624],[1328,568],[1440,520]],'ink',.86,84);
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "run": "9e8748327a5e4594a191d9fd2f1da552",
+  "status": "failed",
+  "kind": "orders",
+  "revision": "2",
+  "checks": {
+    "freeze": {
+      "status": "passed"
+    },
+    "tokens": {
+      "status": "not_run"
+    },
+    "lint": {
+      "status": "not_run"
+    },
+    "access": {
+      "status": "not_run"
+    },
+    "behavior": {
+      "status": "not_run"
+    },
+    "audit": {
+      "status": "not_run"
+    },
+    "verify": {
+      "status": "failed",
+      "reason": "missing or invalid mandatory task"
+    }
+  },
+  "assertions": 0,
+  "humanReview": "pending",
+  "scope": "controlled-c0",
+  "executorSha256": "af2285fa0975144bde8cc89b23ea6e2edd4ebe0c1b318f2584817d7fb115202e",
+  "toolDigest": "d884821eca32847305ba1140e31bd84a210a29226cdb5b0611437e7471e7ce9e",
+  "digest": "86986604c6d29aaadf60492bddc317541815c11caf45c0b5706920f6c06e8ce0",
+  "candidate": "vault/candidate-iibvnylu",
+  "sourceFiles": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "9d7a7514fea18d6426a906a554186cbc825c9fae868d5e35f7f2e628e1e2e781"
+  },
+  "reason": "missing or invalid mandatory task",
+  "elapsedMs": 4
+}

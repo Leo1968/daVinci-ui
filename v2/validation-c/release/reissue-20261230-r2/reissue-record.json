@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-30",
+  "baseCommit": "bcf09436b4133fa5b982b99605c3400105b1e521",
+  "environment": {
+    "macOS": "27.3",
+    "arch": "arm64",
+    "node": "v26.11.1",
+    "python": "3.13.7",
+    "playwright": "1.66.1"
+  },
+  "skill": {
+    "version": "2.0.2",
+    "lintTokensSha256": "1eac6eec6a652169c0ba0b777e22311fa0331ecb0c26d0a3c0b37cf9661334f0"
+  },
+  "c3Batch": "studio/c3/evidence/contracts-ea877c872524",
+  "executorSha256": "af2285fa0975144bde8cc89b23ea6e2edd4ebe0c1b318f2584817d7fb115202e",
+  "c3Digest": "22c7529142286ff6bb8e0f0852d5e7648441df54bcd3885c342410a1d6b58940",
+  "c5Tests": "14/14",
+  "advance": {
+    "status": "registered",
+    "project": "demo-orders",
+    "version": 1,
+    "digest": "22c7529142286ff6bb8e0f0852d5e7648441df54bcd3885c342410a1d6b58940"
+  },
+  "publish": {
+    "status": "published",
+    "project": "demo-orders",
+    "version": 1,
+    "digest": "22c7529142286ff6bb8e0f0852d5e7648441df54bcd3885c342410a1d6b58940",
+    "sha256": "48a6d8c02732730d81bab91b364c9c23aff63382da58e2e1eb83d856d5c94beb"
+  },
+  "verify": {
+    "status": "verified",
+    "project": "demo-orders",
+    "version": 1,
+    "digest": "22c7529142286ff6bb8e0f0852d5e7648441df54bcd3885c342410a1d6b58940",
+    "sha256": "48a6d8c02732730d81bab91b364c9c23aff63382da58e2e1eb83d856d5c94beb"
+  },
+  "restore": {
+    "status": "restored",
+    "files": {
+      "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+      "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+      "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+      "index.html": "aa5a56e121626b5d90c037a900509641eceea4e15bf3f5764932205f399bcd7b"
+    }
+  },
+  "packageSha256": "48a6d8c02732730d81bab91b364c9c23aff63382da58e2e1eb83d856d5c94beb",
+  "restoredFilesSha256": {
+    "DESIGN.md": "8fbf1469db48e7b5715fbb5f63cda58dd677cedf52297f1fad1440bf33f95a1f",
+    "design/base.css": "c4955d8605384551745b4c71fd861f7df47690a16f8d85b4685edc18cee23cdd",
+    "design/tokens.css": "78b98ad0e9e1675404e365fd8cfebe2e1313e5f3620a4740ace2147a701f7c63",
+    "index.html": "aa5a56e121626b5d90c037a900509641eceea4e15bf3f5764932205f399bcd7b"
+  },
+  "restoredMatchesPreviousIssuance": true,
+  "issuerStore": "ephemeral store under /private/tmp; key not archived"
+}

@@ -20,10 +20,10 @@
 
 ## 重签结果
 
-对冻结 C3 运行 [orders-3](../../c3/evidence/contracts-8a819f37b3f7/orders-3) 依次执行 `publish.py init → advance → publish → verify → restore`：
+对冻结 C3 运行 [orders-3](../../../studio/c3/evidence/contracts-8a819f37b3f7/orders-3) 依次执行 `publish.py init → advance → publish → verify → restore`：
 
 - **C3 摘要与原签发逐字一致**（`37697e51…`），冻结证据无漂移。
-- 新签包 [orders-3-verified-20261230.zip](orders-3-verified-20261230.zip) `sha256 = 14005b41…fe96`，与原包不同属预期：本次使用全新 HMAC 密钥与全新复跑运行。`verify` 返回 `verified`，包内 302 项断言、0 错误、0 提醒。
+- 新签包 orders-3-verified-20261230.zip（已移除，由 [r2](../reissue-20261230-r2/README.md) 取代） `sha256 = 14005b41…fe96`，与原包不同属预期：本次使用全新 HMAC 密钥与全新复跑运行。`verify` 返回 `verified`，包内 302 项断言、0 错误、0 提醒。
 - 恢复的四份源文件（index.html、DESIGN.md、design/tokens.css、design/base.css）摘要与原签发记录逐字节一致。
 
 完整数据见 [reissue-record.json](reissue-record.json)。
