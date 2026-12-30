@@ -1,9 +1,0 @@
-{
-  "run": "18eaf191-98fc-4eb0-8fdc-31081636271d",
-  "digest": "e933e6b48b50d7dc11e2b5ce3d62845993ea211a7b9f3b10197381eea2ecc65a",
-  "archive": "f583dea69ad570b785826e6996b24937656d6c832bf61b9870eb53806af49844",
-  "restore": true,
-  "rerun": true,
-  "assertions": 170,
-  "warnings": 0
-}

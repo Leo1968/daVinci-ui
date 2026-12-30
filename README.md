@@ -2,9 +2,11 @@
 
 **English** | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-daVinci is an agent that builds user interfaces and checks them. It picks one of four public design systems for your product (Apple HIG, Material 3, Fluent 2 or IBM Carbon), writes it down as `DESIGN.md` in your project, and builds with it. It then renders the page in a real browser at desktop, tablet and phone widths, finds overflow, overlaps, misalignment, weak contrast and similar problems, and fixes them.
+**Your coding agent builds order lists, dashboards and forms to an official design system, then checks them in a real browser until the errors are gone.**
 
-![A sample truck monitoring page at desktop, tablet and phone widths](docs/three-widths.png)
+![The same order page on a phone. Before: 40 errors, with the navigation, cards and table running off the screen. After: 0 errors, with every order readable](docs/before-after.png)
+
+A sample page with common faults built in, and the same page rebuilt on IBM Carbon. The counts come from daVinci's own check, across three widths in light and dark. The red boxes are the errors it found on the phone. [Run it yourself](docs/example/README.md).
 
 ## Install
 
@@ -14,13 +16,35 @@ daVinci is an agent that builds user interfaces and checks them. It picks one of
 /plugin install davinci-ui --marketplace Leo1968/daVinci-ui
 ```
 
-On older versions, use two steps: `/plugin marketplace add Leo1968/daVinci-ui`, then `/plugin install davinci-ui@leo1968`.
-
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
+
+Then ask for a page:
+
+```
+Have davinci build an order list page. Support staff look up hundreds of orders on it every day
+```
+
+For older versions, single projects, claude.ai or the skill alone, see [More ways to install](#more-ways-to-install).
+
+## What it does
+
+- **Picks a design system and writes it down.** Apple HIG, Material 3, Fluent 2 or IBM Carbon, whichever suits your product. The rules go into `DESIGN.md` in your project, so later pages follow them too.
+- **Checks the rendered page.** It opens the page at desktop, tablet and phone widths and looks for overflow, overlaps, misalignment, weak contrast, small touch targets and similar faults.
+- **Fixes and checks again.** It works until no errors remain. If it gets stuck, it stops and tells you what is left.
+
+![A sample truck monitoring page at desktop, tablet and phone widths](docs/three-widths.png)
+
+## More ways to install
+
+**Claude Code**
+
+On older versions, use two steps: `/plugin marketplace add Leo1968/daVinci-ui`, then `/plugin install davinci-ui@leo1968`.
+
+**Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 You can also download it first: `git clone https://github.com/Leo1968/daVinci-ui`, then `node daVinci-ui/install.mjs`. The installer finds which of these tools you have and sets up each one. Use `--dry-run` to see which files it would write, `--project .` to install into one project only, and `--tool codex,muse` to choose tools.
 

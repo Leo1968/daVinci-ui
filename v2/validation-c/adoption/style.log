@@ -1,7 +1,0 @@
-
-> audit
-> node davinci-engine/scripts/audit.mjs validation-c/style-lab/pages/a8d65447/index.html --design validation-c/style-lab/pages/a8d65447/DESIGN.md --out validation-c/adoption/style
-
-风格建议 1 项，已检查 6 个状态，未完成 0 个状态。独立审美评审待完成。
-错误 0，提醒 0；1 个页面 × 3 个视口 × 2 个主题
-看图： validation-c/adoption/style/sheet-index-light.png  validation-c/adoption/style/sheet-index-dark.png

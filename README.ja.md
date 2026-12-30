@@ -2,9 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh.md) | **日本語** | [Français](README.fr.md) | [Español](README.es.md)
 
-daVinci は、画面の制作と検査の両方を行うエージェントです。Apple HIG、Material 3、Fluent 2、IBM Carbon という 4 つの公開デザインシステムから製品に合うものを 1 つ選び、プロジェクト内の `DESIGN.md` にまとめ、それに沿って実装します。その後、実際のブラウザーでデスクトップ、タブレット、スマートフォンの 3 つの幅に表示し、はみ出し、重なり、ずれ、コントラスト不足などを見つけて修正します。
+**コーディングエージェントが、注文一覧、ダッシュボード、フォームを公式デザインシステムに沿って作り、実際のブラウザーで検査しながらエラーがなくなるまで直します。**
 
-![トラック監視のサンプルページを、デスクトップ、タブレット、スマートフォンの幅で表示した画面](docs/three-widths.png)
+![スマートフォンで表示した同じ注文ページ。修正前はエラー 40 件で、ナビゲーション、カード、表が画面からはみ出している。修正後はエラー 0 件で、すべての注文が読める](docs/before-after.png)
+
+左は、よくある不具合をわざと入れたサンプルページ、右は同じページを IBM Carbon で作り直したものです。件数は daVinci 自身の検査結果で、3 つの幅とライト、ダークの両テーマが対象です。赤い枠は、スマートフォン幅で見つかったエラーです。[自分で試す](docs/example/README.md)。
 
 ## インストール
 
@@ -14,13 +16,35 @@ daVinci は、画面の制作と検査の両方を行うエージェントです
 /plugin install davinci-ui --marketplace Leo1968/daVinci-ui
 ```
 
-古いバージョンでは 2 段階で行います。まず `/plugin marketplace add Leo1968/daVinci-ui`、次に `/plugin install davinci-ui@leo1968` を実行します。
-
 **Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
+
+あとはページを頼むだけです。
+
+```
+davinci に注文一覧ページを作らせて。サポート担当が毎日数百件を検索します
+```
+
+古いバージョン、特定のプロジェクトだけへの導入、claude.ai、スキルだけの導入については、[その他のインストール方法](#その他のインストール方法)をご覧ください。
+
+## できること
+
+- **デザインシステムを選んで書き残します。** Apple HIG、Material 3、Fluent 2、IBM Carbon から製品に合うものを選び、プロジェクトの `DESIGN.md` にまとめます。以後のページも同じルールに従います。
+- **表示されたページを検査します。** デスクトップ、タブレット、スマートフォンの幅でページを開き、はみ出し、重なり、ずれ、コントラスト不足、小さすぎるタップ領域などを探します。
+- **直して、もう一度検査します。** エラーがなくなるまで続けます。直しきれないときは作業を止め、残った問題を伝えます。
+
+![トラック監視のサンプルページを、デスクトップ、タブレット、スマートフォンの幅で表示した画面](docs/three-widths.png)
+
+## その他のインストール方法
+
+**Claude Code**
+
+古いバージョンでは 2 段階で行います。まず `/plugin marketplace add Leo1968/daVinci-ui`、次に `/plugin install davinci-ui@leo1968` を実行します。
+
+**Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 先にダウンロードする場合は、`git clone https://github.com/Leo1968/daVinci-ui` のあとに `node daVinci-ui/install.mjs` を実行します。インストーラーは、お使いの環境にあるツールを探して順に設定します。書き込まれるファイルを事前に確認するには `--dry-run`、特定のプロジェクトだけに入れるには `--project .`、ツールを指定するには `--tool codex,muse` を付けます。
 

@@ -2,9 +2,11 @@
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 四套公开规范里选一套，写成项目里的 `DESIGN.md`，照着实现，再用真实浏览器渲染桌面、平板、手机三个宽度，找出溢出、重叠、错位、对比度不足等问题并修好。
+**让你的编程助手按官方设计规范做订单列表、看板和表单，再用真实浏览器检查，把错误修到零。**
 
-![一个货车监测示例页在桌面、平板和手机宽度下的样子](docs/three-widths.png)
+![同一个订单页在手机上的样子。修改前有 40 个错误，导航、卡片和表格都超出屏幕；修改后 0 个错误，每个订单都能看清](docs/before-after.png)
+
+左边是特意放入常见毛病的示例页，右边是按 IBM Carbon 重做的同一页。数字来自 daVinci 自己的检查，覆盖三个宽度和明暗两种主题；红框是它在手机宽度下找到的错误。[自己跑一遍](docs/example/README.md)。
 
 ## 安装
 
@@ -14,13 +16,35 @@ daVinci 是一个会做界面、也会检查界面的 agent。它按产品从 Ap
 /plugin install davinci-ui --marketplace Leo1968/daVinci-ui
 ```
 
-较旧的版本分两步：`/plugin marketplace add Leo1968/daVinci-ui`，然后 `/plugin install davinci-ui@leo1968`。
-
 **Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
+
+然后让它做一个页面：
+
+```
+让 davinci 做一个订单列表页，客服每天要在上面查几百单
+```
+
+旧版本、只装进某个项目、claude.ai 或只装 Skill，见[其他安装方式](#其他安装方式)。
+
+## 它会做什么
+
+- **选一套规范并写下来。** 按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 里选一套，写进项目的 `DESIGN.md`，以后的页面也照着做。
+- **检查渲染出来的页面。** 在桌面、平板、手机三个宽度下打开页面，找出溢出、重叠、错位、对比度不足、点按区域太小等问题。
+- **修完再查。** 一直修到没有错误。实在修不好就停下来，告诉你还剩什么。
+
+![一个货车监测示例页在桌面、平板和手机宽度下的样子](docs/three-widths.png)
+
+## 其他安装方式
+
+**Claude Code**
+
+较旧的版本分两步：`/plugin marketplace add Leo1968/daVinci-ui`，然后 `/plugin install davinci-ui@leo1968`。
+
+**Codex、Muse Code、Antigravity、Kimi Code、Qwen Code**
 
 也可以先下载再运行：`git clone https://github.com/Leo1968/daVinci-ui`，然后 `node daVinci-ui/install.mjs`。它会找出本机装了哪些工具并逐个安装。先看会写哪些文件用 `--dry-run`；只装进某个项目用 `--project .`；指定工具用 `--tool codex,muse`。
 

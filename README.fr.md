@@ -2,9 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | **Français** | [Español](README.es.md)
 
-daVinci est un agent qui conçoit des interfaces et les vérifie. Il choisit pour votre produit l’un des quatre systèmes de design publics (Apple HIG, Material 3, Fluent 2 ou IBM Carbon), le consigne dans le fichier `DESIGN.md` de votre projet et s’en sert pour développer. Il affiche ensuite la page dans un vrai navigateur, aux largeurs ordinateur, tablette et téléphone, repère les débordements, les chevauchements, les défauts d’alignement ou les contrastes trop faibles, puis les corrige.
+**Votre agent de code crée des listes de commandes, des tableaux de bord et des formulaires selon un système de design officiel, puis les vérifie dans un vrai navigateur jusqu’à ce qu’il n’y ait plus d’erreurs.**
 
-![Une page d’exemple de suivi de camions aux largeurs ordinateur, tablette et téléphone](docs/three-widths.png)
+![La même page de commandes sur un téléphone. Avant : 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran. Après : 0 erreur, chaque commande est lisible](docs/before-after.png)
+
+À gauche, une page d’exemple contenant volontairement des défauts courants ; à droite, la même page refaite avec IBM Carbon. Les chiffres viennent de la vérification de daVinci, sur trois largeurs, en thème clair et sombre. Les cadres rouges sont les erreurs trouvées sur téléphone. [Essayez vous-même](docs/example/README.md).
 
 ## Installation
 
@@ -14,13 +16,35 @@ daVinci est un agent qui conçoit des interfaces et les vérifie. Il choisit pou
 /plugin install davinci-ui --marketplace Leo1968/daVinci-ui
 ```
 
-Avec une version plus ancienne, procédez en deux étapes : `/plugin marketplace add Leo1968/daVinci-ui`, puis `/plugin install davinci-ui@leo1968`.
-
 **Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 ```bash
 npx github:Leo1968/daVinci-ui
 ```
+
+Demandez ensuite une page :
+
+```
+Demande à davinci de créer une page de liste des commandes. Le support y cherche des centaines de commandes par jour
+```
+
+Pour une version plus ancienne, un seul projet, claude.ai ou le skill seul, voir [Autres modes d’installation](#autres-modes-dinstallation).
+
+## Ce qu’il fait
+
+- **Il choisit un système de design et le consigne.** Apple HIG, Material 3, Fluent 2 ou IBM Carbon, selon votre produit. Les règles vont dans le fichier `DESIGN.md` de votre projet, et les pages suivantes les respectent aussi.
+- **Il vérifie la page affichée.** Il l’ouvre aux largeurs ordinateur, tablette et téléphone et cherche les débordements, les chevauchements, les défauts d’alignement, les contrastes trop faibles, les zones tactiles trop petites et d’autres défauts du même genre.
+- **Il corrige, puis vérifie de nouveau.** Il continue jusqu’à ce qu’il n’y ait plus d’erreurs. S’il est bloqué, il s’arrête et vous dit ce qui reste.
+
+![Une page d’exemple de suivi de camions aux largeurs ordinateur, tablette et téléphone](docs/three-widths.png)
+
+## Autres modes d’installation
+
+**Claude Code**
+
+Avec une version plus ancienne, procédez en deux étapes : `/plugin marketplace add Leo1968/daVinci-ui`, puis `/plugin install davinci-ui@leo1968`.
+
+**Codex, Muse Code, Antigravity, Kimi Code, Qwen Code**
 
 Vous pouvez aussi le télécharger d’abord : `git clone https://github.com/Leo1968/daVinci-ui`, puis `node daVinci-ui/install.mjs`. Le programme détecte les outils présents sur votre machine et configure chacun d’eux. Utilisez `--dry-run` pour voir quels fichiers seraient écrits, `--project .` pour l’installer dans un seul projet et `--tool codex,muse` pour choisir les outils.
 
