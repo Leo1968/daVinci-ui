@@ -189,10 +189,10 @@
     if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 Text outside its container or too close to its edge
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
-    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
+    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX)) {
       const b = box.getBoundingClientRect();
       const chain = [e, ...ancestors(e).filter((p) => box.contains(p))];
-      const hid = chain.some((p) => p !== e && /auto|scroll|hidden|clip/.test(S(p).overflowX));
+      const hid = chain.some((p) => p !== e && /auto|scroll|hidden|clip/.test(S(p).overflowX)) || (s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis');
       // Text hidden by clipping, such as a line clamp, is not outside the container, but clipping can leave one axis visible.
       // Text in a scroller can be reached, so it never counts
       const v = chain.reduce((a, p) => intersect(a, ownClip(p)), r);

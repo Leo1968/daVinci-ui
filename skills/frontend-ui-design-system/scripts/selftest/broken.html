@@ -14,6 +14,7 @@
 .inl{position:relative;height:40px}.inl b{overflow:hidden}.inl span{position:absolute;left:40px;top:6px}
 .runs{width:140px;height:24px;overflow-x:clip;background:var(--ds-color-surface)}
 .clipx{width:140px;height:24px;margin-bottom:96px;overflow-x:clip;background:var(--ds-color-surface)}
+.out{width:140px;background:var(--ds-color-surface)}.out p{width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cut{width:120px;height:24px;overflow:hidden;white-space:nowrap;background-image:linear-gradient(#eee,#eee)}
 .tiny{width:18px;height:18px;padding:0;border:0;background:var(--ds-color-surface-selected)}
 .list>div{padding:8px}.list>div:nth-child(2){margin-left:5px}
@@ -39,6 +40,7 @@ h3{font-size:40px}
 <div class="inl"><b>行内元素不会裁切自己的文字</b><span>压住</span></div>
 <div class="runs">只裁掉了横向，换行后的文字还是从底色下面露出来，仍然要报</div>
 <div class="clipx"><p>卡片只裁掉了横向，子元素的文字还是从卡片下面露出来</p></div>
+<div class="out"><p>有省略号的这一行比卡片还宽，整个伸到了卡片的外面去</p></div>
 <p class="cut">有背景图但文字只被裁掉一半，仍然要报</p>
 <button class="tiny" aria-label="关闭">×</button>
 <button class="ds-btn ds-btn--primary">保存</button><button class="ds-btn ds-btn--primary">提交</button>
