@@ -16,8 +16,10 @@ const argv = process.argv.slice(2);
 const at = argv.indexOf('--lang');
 const locale = at >= 0 ? argv.splice(at, 2)[1] ?? '' : process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
 const T = (en, zh) => (/^zh/i.test(locale) ? zh : en);
+const need = (k, v) => { if (!v || v.startsWith('--')) { console.error(T(`--${k} needs a value`, `--${k} 后面缺少取值`)); process.exit(2); } return v; };
+if (at >= 0) need('lang', locale);
 const o = {};
-for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (['tool', 'project'].includes(k)) o[k] = argv[++i]; else if (['dry-run', 'uninstall', 'force', 'help'].includes(k)) o[k] = true; else { console.error(T(`Unknown option: ${argv[i]}`, `不认识的参数：${argv[i]}`)); process.exit(2); } }
+for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (['tool', 'project'].includes(k)) o[k] = need(k, argv[++i]); else if (['dry-run', 'uninstall', 'force', 'help'].includes(k)) o[k] = true; else { console.error(T(`Unknown option: ${argv[i]}`, `不认识的参数：${argv[i]}`)); process.exit(2); } }
 if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 5).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 const home = os.homedir(); const project = o.project && path.resolve(o.project);

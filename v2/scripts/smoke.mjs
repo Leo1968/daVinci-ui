@@ -226,6 +226,26 @@ const errShown = await page.$eval('#state', (s) => !s.hidden && s.textContent.in
 await page.click('#state .ds-btn--primary'); await page.waitForSelector('#rows tr');
 check('6 状态 · 错误态可达且「重试」恢复（#state=error）', errShown && (await rowIds()).length === 20 && !page.url().includes('#state='));
 
+/* ---------- 7 回归 ---------- */
+await page.goto(url, { waitUntil: 'load' });
+check('7 回归 · 金额列和表头右对齐', await page.$$eval('.orders .col-amount', (cs) => cs.length > 1 && cs.every((c) => getComputedStyle(c).textAlign === 'right')));
+const toBottom = () => page.$eval('#table-wrap', (w) => { w.scrollTop = w.scrollHeight; return w.scrollTop; });
+const scrollTop = () => page.$eval('#table-wrap', (w) => w.scrollTop);
+let moved = await toBottom(); await page.click('#sort-amount');
+check('7 回归 · 排序后表格回到顶部', moved > 0 && (await scrollTop()) === 0);
+moved = await toBottom(); await page.click('#tab-4');
+check('7 回归 · 切换页签后表格回到顶部', moved > 0 && (await scrollTop()) === 0);
+await page.click('#tab-0'); await page.focus('#q');
+const ime = await ctx.newCDPSession(page);
+await ime.send('Input.imeSetComposition', { text: 'cui', selectionStart: 3, selectionEnd: 3 }); await waitSearch();
+check('7 回归 · 输入法组字期间不搜索', (await rowIds()).length === 20 && await page.$eval('#state', (e) => e.hidden));
+await page.$eval('#q', (i) => i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true })));
+check('7 回归 · 组字时按 Esc 不清空搜索框', (await page.$eval('#q', (i) => i.value)) === 'cui');
+await ime.send('Input.insertText', { text: sample.name }); await waitSearch();
+check('7 回归 · 选字完成后自动搜索', (await page.$eval('#q', (i) => i.value)) === sample.name && (await rowIds()).includes(sample.id));
+await page.press('#q', 'Escape');
+check('7 回归 · 平时按 Esc 仍清空', (await page.$eval('#q', (i) => i.value)) === '');
+
 // 默认视图不受影响：加载完成后立刻就是数据行
 const fresh = await ctx.newPage();
 await fresh.goto(url, { waitUntil: 'load' });

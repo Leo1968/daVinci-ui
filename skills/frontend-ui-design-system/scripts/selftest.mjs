@@ -41,6 +41,15 @@ for (const [f, want] of [['src/builder/a.css', 1], ['src/distance.css', 1], ['di
   const file = path.join(ldir, f); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, '.a { color: #ff0000; }\n');
   say(lint(ldir, f) === want, want ? T(`linter checks ${f}`, `lint 会检查 ${f}`) : T(`linter skips ${f}`, `lint 会跳过 ${f}`));
 }
+for (const [f, code, want, en, zh] of [
+  ['bp.css', '@media (min-width: 672px) and (max-width: 999px) { .a { margin: 0; } }', 1, 'every breakpoint in a media query', '媒体查询里的每个断点'],
+  ['bp-ok.css', '@media (min-width: 672px) and (max-width: 1055px) { .a { margin: 0; } }', 0, 'nothing when all breakpoints are allowed', '断点都合规时不报错'],
+  ['id.html', '<div id="x" style="color:#ff0000">a</div>', 1, 'a color on a line that has an id', '带 id 的行里写死的颜色'],
+  ['id-ok.html', '<a id="add" href="#fade">&#8226;</a><rect id="b" fill="url(#abc)"/>', 0, 'nothing for ids and links that look like colors', '形似颜色的 id 和锚点不误报'],
+]) {
+  fs.writeFileSync(path.join(cdir, f), code + '\n');
+  say(lint(cdir, f) === want, T(`linter reports ${en}`, `lint：${zh}`));
+}
 say(lint(cdir, path.join(ldir, 'src')) === 1, T('linter ignores folder names above an outside target', 'lint 不受目标上级目录名影响'));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);

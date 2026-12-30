@@ -48,7 +48,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .orders th, .orders td { padding: var(--ds-space-8) var(--ds-space-16); border-bottom: 1px solid var(--ds-color-outline); text-align: left; vertical-align: top; }
 .orders th { height: var(--ds-size-row-lg); padding-block: 0; background: var(--ds-color-surface-selected); font: var(--ds-text-label); white-space: nowrap; vertical-align: middle; }
 .orders tbody tr:hover { background: var(--ds-color-surface-hover); }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+.orders .num { text-align: right; font-variant-numeric: tabular-nums; }
 .col-order { width: 168px; }
 .col-time { width: 112px; }
 .col-customer { width: 116px; }
