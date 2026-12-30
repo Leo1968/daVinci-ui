@@ -83,6 +83,13 @@
     }
     return false;
   };
+  const intersect = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+  // The area in which an element's own overflow lets its text show. Inline elements and SVG text ignore overflow
+  const ownClip = (e) => {
+    const s = S(e), b = e.getBoundingClientRect(), box = s.display !== 'inline' && !(e instanceof SVGElement);
+    const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
+    return { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
+  };
   // SVG layout boxes include the font's full ascent/descent and descendant tspans.
   // Measure only direct glyphs at their browser-provided baselines in SVG units.
   const glyphs = new WeakMap();
@@ -184,11 +191,13 @@
     if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(/hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
       const b = box.getBoundingClientRect();
       const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
-      if (!hid) {
-        const spill = Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom);
-        if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, r);
-        else if (b.width >= 120 && b.width < vw - 1 && r.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(r.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(r.left - b.left)}px`), e, r);
-        else if (b.width >= 120 && b.height >= 48 && r.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(r.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(r.top - b.top)}px`), e, r);
+      // Lines hidden by the element's own clipping, such as a line clamp, are not outside the container
+      const v = intersect(r, ownClip(e));
+      if (!hid && v.right > v.left && v.bottom > v.top) {
+        const spill = Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
+        if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, v);
+        else if (b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
+        else if (b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
       }
     }
     // 4 Contrast
@@ -232,12 +241,10 @@
   }
 
   // 7 Overlap
-  // own: also cut the text by the element's own box, which hides truncated text. Inline elements and SVG text ignore overflow
+  // own: also cut the text by the element's own box, which hides truncated text
   const clipTo = (e, lines, own) => {
-    const s = S(e), b = e.getBoundingClientRect(), box = own && s.display !== 'inline' && !(e instanceof SVGElement);
-    const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
-    let c = { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
-    const cut = (b) => ({ left: Math.max(c.left, b.left), top: Math.max(c.top, b.top), right: Math.min(c.right, b.right), bottom: Math.min(c.bottom, b.bottom) });
+    let c = own ? ownClip(e) : { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+    const cut = (b) => intersect(c, b);
     for (const p of ancestors(e)) { if (p === document.body || p === document.documentElement) break; const s = S(p); if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) c = cut(p.getBoundingClientRect()); }
     return lines.map(cut).filter((r) => r.right - r.left > 1 && r.bottom - r.top > 1);
   };

@@ -9,6 +9,7 @@ main{padding-block:var(--ds-space-32)}
 .logo-left{text-indent:-9999px}.logo-right{text-indent:100%}
 .cell{width:240px;gap:0}.cell .cut{flex:0 0 96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clamp{width:240px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.clamp-bg{padding:0 var(--ds-space-16);background:var(--ds-color-surface-alt)}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .vh-clip{position:absolute;clip:rect(1px,1px,1px,1px)}
 </style></head><body><main class="ds-page">
@@ -23,4 +24,5 @@ main{padding-block:var(--ds-space-32)}
 <div class="ds-row"><a class="logo logo-left" href="#c">Negative indent</a><a class="logo logo-right" href="#d">Full indent</a><span>右侧文字</span></div>
 <p><span class="vh">仅供读屏软件朗读的说明</span><span class="vh-clip">仅供读屏软件朗读的补充说明</span><span>这句话正常显示</span></p>
 <div class="ds-row cell"><span class="cut" title="季度销售数据汇总与分析报告">季度销售数据汇总与分析报告</span><span>昨天更新</span></div>
-<div><p class="ds-reading clamp">这段说明只显示前两行，其余内容会被省略。后面的文字虽然看不见，但浏览器仍然会给它们排版，所以不能拿来和下面的内容比较位置。</p><p>下面的内容</p></div></main></body></html>
+<div><p class="ds-reading clamp">这段说明只显示前两行，其余内容会被省略。后面的文字虽然看不见，但浏览器仍然会给它们排版，所以不能拿来和下面的内容比较位置。</p><p>下面的内容</p></div>
+<p class="ds-reading clamp clamp-bg">这段带底色的说明也只显示前两行，其余内容会被省略。看不见的那几行没有显示在底色外面，所以不能算超出容器，也不应该报告。</p></main></body></html>

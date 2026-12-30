@@ -28,8 +28,8 @@ const broken = audit(path.join(tmp, 'carbon'), 'broken.html').findings;
 const got = new Set(broken.map((f) => f.rule));
 const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
 for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷样例抓到 ${r}`));
-// Real problems next to the cases that good.html must not report: absolute text over text, the second line of a wrapped link, the visible part of truncated text, half-cut text on a background image
-for (const [r, el] of [['overlap', 'div.over > span'], ['overlap', 'div.cover > span'], ['overlap', 'div.trunc > p'], ['clip', 'p.cut']]) say(broken.some((f) => f.rule === r && `${f.el} ${f.msg}`.includes(el)), T(`broken sample triggers ${r} on ${el}`, `缺陷样例在 ${el} 上抓到 ${r}`));
+// Real problems next to the cases that good.html must not report: absolute text over text, the second line of a wrapped link, the visible part of truncated text, text that runs out of a box clipped on the other axis, half-cut text on a background image
+for (const [r, el] of [['overlap', 'div.over > span'], ['overlap', 'div.cover > span'], ['overlap', 'div.trunc > p'], ['spill', 'div.runs'], ['clip', 'p.cut']]) say(broken.some((f) => f.rule === r && `${f.el} ${f.msg}`.includes(el)), T(`broken sample triggers ${r} on ${el}`, `缺陷样例在 ${el} 上抓到 ${r}`));
 // SVG text is judged against the shapes painted behind it, not against the page background
 const cdir = path.join(tmp, 'carbon');
 const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
