@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-**Your coding agent builds order lists, dashboards and forms to an official design system, then checks them in a real browser until the errors are gone.**
+**Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.**
 
 ![The same order page on a phone. Before: 40 errors, with the navigation, cards and table running off the screen. After: 0 errors, with every order readable](docs/before-after.png)
 

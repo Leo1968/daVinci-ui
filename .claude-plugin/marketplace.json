@@ -6,7 +6,7 @@
     {
       "name": "davinci-ui",
       "source": "./",
-      "description": "Builds and reviews web UI with Apple HIG, Material 3, Fluent 2 or Carbon, renders it at three widths, and fixes what breaks"
+      "description": "Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors."
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | **Español**
 
-**Tu agente de programación crea listas de pedidos, paneles y formularios según un sistema de diseño oficial, y luego los revisa en un navegador real hasta que no quedan errores.**
+**Tu agente de programación crea interfaces que cumplen las normas de diseño: se basa en las guías publicadas por Apple, Google, Microsoft e IBM, revisa el resultado en un navegador real y corrige hasta que la revisión no detecta ningún error.**
 
 ![La misma página de pedidos en un teléfono. Antes: 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla. Después: 0 errores, con todos los pedidos legibles](docs/before-after.png)
 
