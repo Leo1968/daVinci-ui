@@ -192,6 +192,7 @@
     var fragment = document.createDocumentFragment();
     rows.forEach(function (o) { fragment.append(buildRow(o)); });
     tbody.replaceChildren(fragment);
+    tableWrap.scrollTop = 0; // 换了一批结果就从第一行看起
   }
 
   function showLoading() {
@@ -261,12 +262,19 @@
     state.page = 1;
     render();
   }
-  q.addEventListener('input', function () {
-    qClear.hidden = !q.value;
+  function queueSearch() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () { state.q = q.value; state.page = 1; render(); }, SEARCH_DEBOUNCE);
+  }
+  // 输入法组字期间不搜索，选字完成（或取消）后再搜
+  q.addEventListener('input', function (e) {
+    qClear.hidden = !q.value;
+    if (e.isComposing) clearTimeout(searchTimer);
+    else queueSearch();
   });
+  q.addEventListener('compositionend', function () { qClear.hidden = !q.value; queueSearch(); });
   q.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return; // 这时的 Esc 和 Enter 属于输入法；Safari 只给 229
     if (e.key === 'Escape') { e.preventDefault(); if (q.value) setQuery(''); else q.blur(); }
     else if (e.key === 'Enter') { e.preventDefault(); setQuery(q.value); }
   });

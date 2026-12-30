@@ -33,15 +33,17 @@ for (const f of files) {
     if (/ds-ignore/.test(raw)) return;
     let l = raw.replace(/\/\*.*?\*\//g, ''); if (block) { const e = l.indexOf('*/'); if (e < 0) return; l = l.slice(e + 2); block = false; } if (l.includes('/*')) { block = true; l = l.slice(0, l.indexOf('/*')); }
     const at = `${path.relative(process.cwd(), f)}:${n + 1}`; const push = (m) => hits.push(`${at}  ${m}`);
-    const styled = /[:=]|\[#/.test(l) && !/^\s*(import|\/\/)/.test(l) && !/href=["']#|url\(#|id=["']/.test(l);
-    if (styled) for (const m of l.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\([^)v]*\)/gi)) push(T(`Hard-coded color ${m[0]}. Use var(--ds-color-*)`, `颜色 ${m[0]} 写死，改用 var(--ds-color-*)`));
+    const styled = /[:=]|\[#/.test(l) && !/^\s*(import|\/\/)/.test(l);
+    // Remove ids, links to ids and character references, which can look like hex colors, and check the rest of the line
+    const c = l.replace(/\bid=(["']).*?\1|href=(["'])#.*?\2|url\(\s*["']?#[^)]*\)|&#\w+;/g, '');
+    if (styled) for (const m of c.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\([^)v]*\)/gi)) push(T(`Hard-coded color ${m[0]}. Use var(--ds-color-*)`, `颜色 ${m[0]} 写死，改用 var(--ds-color-*)`));
     // An undefined variable voids the whole declaration. The page shows no error, but the spacing or color silently disappears
     for (const m of l.matchAll(/var\((--ds-[\w-]+)/g)) if (!defined.has(m[1]) && !m[1].endsWith('-')) { const num = m[1].match(/^--ds-space-(\d+)$/); push(T(`${m[1]} is not defined${num ? `. Nearest is --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`, `${m[1]} 没有定义${num ? `，最近是 --ds-space-${near(+num[1], new Set(Object.keys(D.spacing).map(Number)))}` : ''}`)); }
     for (const m of l.matchAll(PROP)) {
       const set = /radius/i.test(m[1]) ? okRad : /font/i.test(m[1]) ? okFont : okPx;
       for (const v of m[2].replace(/var\([^)]*\)|calc\([^)]*\)/g, '').matchAll(/(-?[\d.]+)(px|rem)\b/g)) { const z = Math.abs(px(v[0])); if (!set.has(z)) push(T(`${m[1]}: ${v[0]} is off the scale. Nearest is ${near(z, set)}px`, `${m[1]}: ${v[0]} 不在阶内，最近是 ${near(z, set)}px`)); }
     }
-    for (const m of l.matchAll(/@media[^{]*?(?:min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!okBp.has(px(m[1] + m[2]))) push(T(`Breakpoint ${m[1]}${m[2]} is not in DESIGN.md. Available: ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`, `断点 ${m[1]}${m[2]} 不在 DESIGN.md，可用 ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`));
+    for (const q of l.matchAll(/@media[^{]*/g)) for (const m of q[0].matchAll(/(?:min|max)-width:\s*([\d.]+)(px|rem|em)/g)) if (!okBp.has(px(m[1] + m[2]))) push(T(`Breakpoint ${m[1]}${m[2]} is not in DESIGN.md. Available: ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`, `断点 ${m[1]}${m[2]} 不在 DESIGN.md，可用 ${[...D.breakpoints].slice(1).map((b) => b.from).join(' / ')}`));
     for (const m of l.matchAll(/\b(?:p|m|gap|space|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|text|bg|border|rounded)(?:-[xytrbl])?-\[([^\]]+)\]/g)) if (!/var\(/.test(m[1])) push(T(`Tailwind arbitrary value ${m[0]}. Use a token from the theme`, `Tailwind 任意值 ${m[0]}，改用主题里的 token`));
   });
 }
