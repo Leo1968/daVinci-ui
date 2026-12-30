@@ -29,6 +29,9 @@
   const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+  // An <svg> inside another one. Its computed width is auto, so its size comes from the attributes
+  const nested = (p) => p.localName === 'svg' && p.parentElement instanceof SVGElement && p.parentElement.localName !== 'foreignObject';
+  const empty = (p) => p.width.animVal.value <= 0 || p.height.animVal.value <= 0;
   const visible = (e) => {
     if (e.matches(skipSel) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const r = e.getBoundingClientRect();
@@ -36,7 +39,9 @@
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const s = S(p);
       if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
-      // A width of auto means an inline element, which ignores overflow. Nested SVG also has it, but does clip
+      // Text in a nested SVG is checked, and cut to the area that the SVG shows further down
+      if (nested(p) && e.matches('text, tspan')) { if (empty(p)) return false; continue; }
+      // A width of auto means an inline element, which ignores overflow. Other SVG elements also have it, but do clip
       if (P(s.width) <= 1 && s.overflow === 'hidden' && (s.width !== 'auto' || p instanceof SVGElement)) return false;
       // Older visually hidden styles only set an empty clip rectangle, such as rect(1px, 1px, 1px, 1px)
       const c = /absolute|fixed/.test(s.position) && s.clip.match(/^rect\(([\d.]+)px, ([\d.]+)px, ([\d.]+)px, ([\d.]+)px\)$/);
@@ -91,6 +96,11 @@
     const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
     return { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
   };
+  // The area that the nested SVGs around an element let show
+  const svgClip = (e) => ancestors(e).filter((p) => nested(p) && (S(p).overflowX !== 'visible' || empty(p))).map((p) => {
+    const m = p.parentElement.getScreenCTM(), [x, y, w, h] = [p.x, p.y, p.width, p.height].map((v) => v.animVal.value);
+    return union([[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => { const q = new DOMPoint(a, b).matrixTransform(m); return { left: q.x, right: q.x, top: q.y, bottom: q.y }; }));
+  }).reduce(intersect, { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity });
   // SVG layout boxes include the font's full ascent/descent and descendant tspans.
   // Measure only direct glyphs at their browser-provided baselines in SVG units.
   const glyphs = new WeakMap();
@@ -131,7 +141,8 @@
       s.maskImage !== 'none' || s.mixBlendMode !== 'normal';
   };
   const svgBackground = (e, r) => {
-    const root = e.ownerSVGElement;
+    let root = e.ownerSVGElement;
+    while (root && nested(root)) root = root.parentElement.closest('svg');
     if (!root || [e, ...ancestors(e)].some(p => p instanceof SVGElement && complex(p))) return;
     const layers = [...root.querySelectorAll('rect,path,circle,ellipse,line,polygon,polyline,image,use,foreignObject')]
       .reverse().filter(p => (e.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_PRECEDING) &&
@@ -141,6 +152,8 @@
       for (const {p, bounds, inverse} of layers) {
         const s = S(p), pad = s.stroke === 'none' ? 0 : P(s.strokeWidth);
         if (x < bounds.left-pad || x > bounds.right+pad || y < bounds.top-pad || y > bounds.bottom+pad) continue;
+        const c = svgClip(p);
+        if (x < c.left || x > c.right || y < c.top || y > c.bottom) continue;
         if (!inverse || !(p instanceof SVGGeometryElement)) return;
         const point = new DOMPoint(x, y).matrixTransform(inverse);
         if (s.stroke !== 'none' && p.isPointInStroke(point)) return;
@@ -159,7 +172,13 @@
     return colors.values().next().value;
   };
   const texts = all.filter((e) => ownText(e) && !(e instanceof SVGElement && !['text', 'tspan'].includes(e.tagName))).map((e) => {
-    if (e instanceof SVGElement) { const r = svgRect(e); return { e, r, lines: [r] }; }
+    if (e instanceof SVGElement) {
+      const r = svgRect(e);
+      if (!ancestors(e).some(nested)) return { e, r, lines: [r] };
+      const c = svgClip(e), shown = (glyphs.get(e) || [r]).map((g) => intersect(g, c)).filter((g) => g.right > g.left && g.bottom > g.top);
+      if (glyphs.has(e)) glyphs.set(e, shown);
+      const u = union(shown); return { e, r: u, lines: [u] };
+    }
     const lines = textLines(e); return { e, r: union(lines), lines };
   }).filter((t) => t.r && t.r.width > 0 && (t.e instanceof SVGElement || !replaced(t.e, t.lines)));
   const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
@@ -211,7 +230,7 @@
       const paint = svg ? svgBackground(e, r) : null;
       if (paint) chain.push(rgba(paint));
       else if (paint === null) for (let p = e; p; p = p.parentElement) {
-        if (p instanceof SVGElement && p.tagName !== 'svg') continue;
+        if (p instanceof SVGElement && (p.tagName !== 'svg' || nested(p))) continue;
         const ps = S(p);
         if (ps.backgroundImage !== 'none') { img = true; break; }
         const c = rgba(ps.backgroundColor);
