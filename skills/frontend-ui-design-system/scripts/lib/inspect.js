@@ -29,6 +29,9 @@
   const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+  // An <svg> inside another one. Its computed width is auto, so its size comes from the attributes
+  const nested = (p) => p.localName === 'svg' && p.parentElement instanceof SVGElement && p.parentElement.localName !== 'foreignObject';
+  const empty = (p) => p.width.animVal.value <= 0 || p.height.animVal.value <= 0;
   const visible = (e) => {
     if (e.matches(skipSel) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const r = e.getBoundingClientRect();
@@ -36,7 +39,9 @@
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const s = S(p);
       if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
-      // A width of auto means an inline element, which ignores overflow. Nested SVG also has it, but does clip
+      // Text in a nested SVG is checked, and cut to the area that the SVG shows further down
+      if (nested(p) && e.matches('text, tspan')) { if (empty(p)) return false; continue; }
+      // A width of auto means an inline element, which ignores overflow. Other SVG elements also have it, but do clip
       if (P(s.width) <= 1 && s.overflow === 'hidden' && (s.width !== 'auto' || p instanceof SVGElement)) return false;
       // Older visually hidden styles only set an empty clip rectangle, such as rect(1px, 1px, 1px, 1px)
       const c = /absolute|fixed/.test(s.position) && s.clip.match(/^rect\(([\d.]+)px, ([\d.]+)px, ([\d.]+)px, ([\d.]+)px\)$/);
@@ -91,6 +96,11 @@
     const x = box && s.overflowX !== 'visible', y = box && s.overflowY !== 'visible';
     return { left: x ? b.left : -Infinity, top: y ? b.top : -Infinity, right: x ? b.right : Infinity, bottom: y ? b.bottom : Infinity };
   };
+  // The area that the nested SVGs around an element let show
+  const svgClip = (e) => ancestors(e).filter((p) => nested(p) && (S(p).overflowX !== 'visible' || empty(p))).map((p) => {
+    const m = p.parentElement.getScreenCTM(), [x, y, w, h] = [p.x, p.y, p.width, p.height].map((v) => v.animVal.value);
+    return union([[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => { const q = new DOMPoint(a, b).matrixTransform(m); return { left: q.x, right: q.x, top: q.y, bottom: q.y }; }));
+  }).reduce(intersect, { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity });
   // SVG layout boxes include the font's full ascent/descent and descendant tspans.
   // Measure only direct glyphs at their browser-provided baselines in SVG units.
   const glyphs = new WeakMap();
@@ -131,7 +141,8 @@
       s.maskImage !== 'none' || s.mixBlendMode !== 'normal';
   };
   const svgBackground = (e, r) => {
-    const root = e.ownerSVGElement;
+    let root = e.ownerSVGElement;
+    while (root && nested(root)) root = root.parentElement.closest('svg');
     if (!root || [e, ...ancestors(e)].some(p => p instanceof SVGElement && complex(p))) return;
     const layers = [...root.querySelectorAll('rect,path,circle,ellipse,line,polygon,polyline,image,use,foreignObject')]
       .reverse().filter(p => (e.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_PRECEDING) &&
@@ -141,6 +152,8 @@
       for (const {p, bounds, inverse} of layers) {
         const s = S(p), pad = s.stroke === 'none' ? 0 : P(s.strokeWidth);
         if (x < bounds.left-pad || x > bounds.right+pad || y < bounds.top-pad || y > bounds.bottom+pad) continue;
+        const c = svgClip(p);
+        if (x < c.left || x > c.right || y < c.top || y > c.bottom) continue;
         if (!inverse || !(p instanceof SVGGeometryElement)) return;
         const point = new DOMPoint(x, y).matrixTransform(inverse);
         if (s.stroke !== 'none' && p.isPointInStroke(point)) return;
@@ -159,7 +172,13 @@
     return colors.values().next().value;
   };
   const texts = all.filter((e) => ownText(e) && !(e instanceof SVGElement && !['text', 'tspan'].includes(e.tagName))).map((e) => {
-    if (e instanceof SVGElement) { const r = svgRect(e); return { e, r, lines: [r] }; }
+    if (e instanceof SVGElement) {
+      const r = svgRect(e);
+      if (!ancestors(e).some(nested)) return { e, r, lines: [r] };
+      const c = svgClip(e), shown = (glyphs.get(e) || [r]).map((g) => intersect(g, c)).filter((g) => g.right > g.left && g.bottom > g.top);
+      if (glyphs.has(e)) glyphs.set(e, shown);
+      const u = union(shown); return { e, r: u, lines: [u] };
+    }
     const lines = textLines(e); return { e, r: union(lines), lines };
   }).filter((t) => t.r && t.r.width > 0 && (t.e instanceof SVGElement || !replaced(t.e, t.lines)));
   const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
@@ -189,16 +208,18 @@
     if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 Text outside its container or too close to its edge
     let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
-    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX) && !(s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis')) {
+    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX)) {
       const b = box.getBoundingClientRect();
-      const hid = ancestors(e).find((p) => box.contains(p) && /auto|scroll|hidden|clip/.test(S(p).overflowX));
-      // Lines hidden by the element's own clipping, such as a line clamp, are not outside the container
-      const v = intersect(r, ownClip(e));
-      if (!hid && v.right > v.left && v.bottom > v.top) {
-        const spill = Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
+      const chain = [e, ...ancestors(e).filter((p) => box.contains(p))];
+      const hid = chain.some((p) => p !== e && /auto|scroll|hidden|clip/.test(S(p).overflowX)) || (s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis');
+      // Text hidden by clipping, such as a line clamp, is not outside the container, but clipping can leave one axis visible.
+      // Text in a scroller can be reached, so it never counts, unless the text element is the scroller and sticks out itself
+      const v = chain.reduce((a, p) => intersect(a, ownClip(p)), r);
+      if (v.right > v.left && v.bottom > v.top) {
+        const spill = chain.some((p) => p !== e && /auto|scroll/.test(S(p).overflowX + S(p).overflowY)) ? 0 : Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
         if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, v);
-        else if (b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
-        else if (b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
+        else if (!hid && b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
+        else if (!hid && b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
       }
     }
     // 4 Contrast
@@ -209,7 +230,7 @@
       const paint = svg ? svgBackground(e, r) : null;
       if (paint) chain.push(rgba(paint));
       else if (paint === null) for (let p = e; p; p = p.parentElement) {
-        if (p instanceof SVGElement && p.tagName !== 'svg') continue;
+        if (p instanceof SVGElement && (p.tagName !== 'svg' || nested(p))) continue;
         const ps = S(p);
         if (ps.backgroundImage !== 'none') { img = true; break; }
         const c = rgba(ps.backgroundColor);

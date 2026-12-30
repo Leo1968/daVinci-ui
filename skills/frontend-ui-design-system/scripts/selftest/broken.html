@@ -13,6 +13,9 @@
 .trunc{position:relative;width:300px}.trunc p{margin:0;width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trunc span{position:absolute;left:40px;top:6px}
 .inl{position:relative;height:40px}.inl b{overflow:hidden}.inl span{position:absolute;left:40px;top:6px}
 .runs{width:140px;height:24px;overflow-x:clip;background:var(--ds-color-surface)}
+.clipx{width:140px;height:24px;margin-bottom:96px;overflow-x:clip;background:var(--ds-color-surface)}
+.out{width:140px;background:var(--ds-color-surface)}.out p{width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own{width:140px;background:var(--ds-color-surface)}.own p{width:260px;height:48px;overflow-x:hidden;overflow-y:auto}
 .cut{width:120px;height:24px;overflow:hidden;white-space:nowrap;background-image:linear-gradient(#eee,#eee)}
 .tiny{width:18px;height:18px;padding:0;border:0;background:var(--ds-color-surface-selected)}
 .list>div{padding:8px}.list>div:nth-child(2){margin-left:5px}
@@ -37,6 +40,10 @@ h3{font-size:40px}
 <div class="trunc"><p>省略号前面看得见的文字被别的内容压住</p><span>压住</span></div>
 <div class="inl"><b>行内元素不会裁切自己的文字</b><span>压住</span></div>
 <div class="runs">只裁掉了横向，换行后的文字还是从底色下面露出来，仍然要报</div>
+<div class="clipx"><p>卡片只裁掉了横向，子元素的文字还是从卡片下面露出来</p></div>
+<div class="out"><p>有省略号的这一行比卡片还宽，整个伸到了卡片的外面去</p></div>
+<svg viewBox="0 0 240 96" width="240" height="96"><rect width="240" height="96" fill="#000"/><svg x="16" y="8" width="200" height="80"><text class="dim" x="0" y="24" font-size="14" fill="#222">深色底上的深色字</text><text class="under" x="0" y="60" font-size="14" fill="#fff">内层图里的文字</text><text x="20" y="64" font-size="14" fill="#fff">互相压住</text></svg></svg>
+<div class="own"><p>这一段文字自己可以上下滚动，可是它的框比卡片还宽，所以看得见的文字伸到了卡片外面，仍然要报，不能因为能滚动就跳过</p></div>
 <p class="cut">有背景图但文字只被裁掉一半，仍然要报</p>
 <button class="tiny" aria-label="关闭">×</button>
 <button class="ds-btn ds-btn--primary">保存</button><button class="ds-btn ds-btn--primary">提交</button>
