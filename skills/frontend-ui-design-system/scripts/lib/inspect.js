@@ -213,10 +213,10 @@
       const chain = [e, ...ancestors(e).filter((p) => box.contains(p))];
       const hid = chain.some((p) => p !== e && /auto|scroll|hidden|clip/.test(S(p).overflowX)) || (s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis');
       // Text hidden by clipping, such as a line clamp, is not outside the container, but clipping can leave one axis visible.
-      // Text in a scroller can be reached, so it never counts
+      // Text in a scroller can be reached, so it never counts, unless the text element is the scroller and sticks out itself
       const v = chain.reduce((a, p) => intersect(a, ownClip(p)), r);
       if (v.right > v.left && v.bottom > v.top) {
-        const spill = chain.some((p) => /auto|scroll/.test(S(p).overflowX + S(p).overflowY)) ? 0 : Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
+        const spill = chain.some((p) => p !== e && /auto|scroll/.test(S(p).overflowX + S(p).overflowY)) ? 0 : Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
         if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, v);
         else if (!hid && b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
         else if (!hid && b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);

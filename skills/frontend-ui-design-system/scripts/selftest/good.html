@@ -11,6 +11,7 @@ main{padding-block:var(--ds-space-32)}
 .clamp{width:240px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .clamp-bg{padding:0 var(--ds-space-16);background:var(--ds-color-surface-alt)}
 .clipx{width:240px;padding:var(--ds-space-16);overflow-x:clip}.list{height:96px;overflow-y:auto}
+.own p{height:72px;overflow-x:hidden;overflow-y:auto}
 .fits p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .vh-clip{position:absolute;clip:rect(1px,1px,1px,1px)}
@@ -28,9 +29,10 @@ main{padding-block:var(--ds-space-32)}
 <div class="ds-row cell"><span class="cut" title="季度销售数据汇总与分析报告">季度销售数据汇总与分析报告</span><span>昨天更新</span></div>
 <div><p class="ds-reading clamp">这段说明只显示前两行，其余内容会被省略。后面的文字虽然看不见，但浏览器仍然会给它们排版，所以不能拿来和下面的内容比较位置。</p><p>下面的内容</p></div>
 <p class="ds-reading clamp clamp-bg">这段带底色的说明也只显示前两行，其余内容会被省略。看不见的那几行没有显示在底色外面，所以不能算超出容器，也不应该报告。</p>
-<!-- Must not be reported: a card that clips sideways but grows with its text, and a list that scrolls inside a card, and truncated text that stays inside its card -->
+<!-- Must not be reported: a card that clips sideways but grows with its text, and a list that scrolls inside a card, text that scrolls itself inside a card, and truncated text that stays inside its card -->
 <div class="ds-surface clipx"><p class="ds-reading">卡片只裁掉横向，高度随内容增长，文字没有跑出去。</p></div>
 <div class="ds-surface clipx"><div class="list"><p class="ds-reading">列表在卡片里上下滚动，下面的内容滚动后就能看到。</p><p class="ds-reading">这一行要滚动一下才能看到，它没有显示在卡片外面，不能算超出容器。</p><p class="ds-reading">最后一行。</p></div></div>
+<div class="ds-surface clipx own"><p class="ds-reading">这一段文字自己可以上下滚动，它的框没有超出卡片，看不见的几行滚动后就能看到，所以不应该报告。</p></div>
 <div class="ds-surface clipx fits"><p title="季度销售数据汇总与分析报告第二版修订稿">季度销售数据汇总与分析报告第二版修订稿</p></div>
 <!-- Must not be reported: light text in a nested SVG on a dark shape of the outer one, with a dark shape and a text that the nested SVG cuts away -->
 <svg viewBox="0 0 240 96" width="240" height="96"><rect width="240" height="96" fill="#000"/><text x="16" y="88" fill="#fff">外层文字</text><svg x="16" y="8" width="200" height="56"><rect y="60" width="200" height="36" fill="#fff"/><text x="0" y="24" fill="#fff">内层文字</text><text x="0" y="80" fill="#fff">被裁掉的文字</text></svg></svg></main></body></html>
