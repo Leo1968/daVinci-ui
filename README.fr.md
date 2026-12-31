@@ -4,9 +4,12 @@
 
 **Votre agent de code crée des interfaces conformes aux règles de design : il s’appuie sur les guides publiés par Apple, Google, Microsoft et IBM, vérifie le résultat dans un vrai navigateur et corrige jusqu’à ce que la vérification ne signale plus aucune erreur.**
 
-![La même page de commandes sur un téléphone. Avant : 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran. Après : 0 erreur, chaque commande est lisible](docs/before-after.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
+  <img src="docs/check.gif" width="800" alt="daVinci vérifie deux fois la même page de commandes. Avant : 26 sur 100 et 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran du téléphone. Après : 100 sur 100 et 0 erreur, chaque commande est lisible">
+</picture>
 
-À gauche, une page d’exemple contenant volontairement des défauts courants ; à droite, la même page refaite avec IBM Carbon. Les chiffres viennent de la vérification de daVinci, sur trois largeurs, en thème clair et sombre. Les cadres rouges sont les erreurs trouvées sur téléphone. [Essayez vous-même](docs/example/README.md).
+D’abord une page d’exemple contenant volontairement des défauts courants, puis la même page refaite avec IBM Carbon. C’est la vraie sortie de daVinci, abrégée. Les chiffres couvrent trois largeurs, en thème clair et sombre, et les cadres rouges sont des erreurs trouvées sur téléphone. [Essayez vous-même](docs/example/README.md).
 
 ## Vérifier n'importe quelle page
 

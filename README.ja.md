@@ -4,9 +4,12 @@
 
 **コーディングエージェントが、デザインガイドラインに沿った UI を作ります。Apple、Google、Microsoft、IBM の公開ガイドラインをもとに実装し、実際のブラウザーで検査して、検査のエラーがゼロになるまで直します。**
 
-![スマートフォンで表示した同じ注文ページ。修正前はエラー 40 件で、ナビゲーション、カード、表が画面からはみ出している。修正後はエラー 0 件で、すべての注文が読める](docs/before-after.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
+  <img src="docs/check.gif" width="800" alt="同じ注文ページを daVinci で 2 回検査した様子。修正前は 26 点、エラー 40 件で、ナビゲーション、カード、表がスマートフォンの画面からはみ出している。修正後は 100 点、エラー 0 件で、すべての注文が読める">
+</picture>
 
-左は、よくある不具合をわざと入れたサンプルページ、右は同じページを IBM Carbon で作り直したものです。件数は daVinci 自身の検査結果で、3 つの幅とライト、ダークの両テーマが対象です。赤い枠は、スマートフォン幅で見つかったエラーです。[自分で試す](docs/example/README.md)。
+最初に検査しているのは、よくある不具合をわざと入れたサンプルページ、次は同じページを IBM Carbon で作り直したものです。表示は daVinci の実際の出力を一部省略したものです。件数は 3 つの幅とライト、ダークの両テーマが対象で、赤い枠はスマートフォン幅で見つかったエラーです。[自分で試す](docs/example/README.md)。
 
 ## どのページでもチェック
 
