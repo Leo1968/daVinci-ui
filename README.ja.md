@@ -1,16 +1,32 @@
-# daVinci UI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/banner-dark.png">
+  <img src="docs/banner-light.png" width="100%" alt="daVinci：Apple、Google、Microsoft、IBM のデザインガイドラインに沿った Web ページを、エラーがゼロになるまで検査">
+</picture>
 
-[English](README.md) | [简体中文](README.zh.md) | **日本語** | [Français](README.fr.md) | [Español](README.es.md)
+<h1 align="center">daVinci UI</h1>
 
-**コーディングエージェントが、デザインガイドラインに沿った UI を作ります。Apple、Google、Microsoft、IBM の公開ガイドラインをもとに実装し、実際のブラウザーで検査して、検査のエラーがゼロになるまで直します。**
+<p align="center">
+  <a href="https://www.npmjs.com/package/davinci-ui-agent"><img src="https://img.shields.io/npm/v/davinci-ui-agent" alt="npm バージョン"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/davinci-ui-agent" alt="MIT ライセンス"></a>
+</p>
 
-<img src="docs/four-systems.png" width="800" alt="同じ航空券予約ページの 4 つのバージョン。Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2、IBM Carbon に沿って作成。便と価格は同じで、ナビゲーション、密度、角丸、選択状態の見せ方が異なる">
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <b>日本語</b> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center"><b>コーディングエージェントが、デザインガイドラインに沿った UI を作ります。Apple、Google、Microsoft、IBM の公開ガイドラインをもとに実装し、実際のブラウザーで検査して、検査のエラーがゼロになるまで直します。</b></p>
+
+<img src="docs/four-systems.png" width="100%" alt="同じ航空券予約ページの 4 つのバージョン。Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2、IBM Carbon に沿って作成。便と価格は同じで、ナビゲーション、密度、角丸、選択状態の見せ方が異なる">
 
 架空の航空券予約ページを、daVinci に収録した 4 つのガイドラインでそれぞれ作りました。どのバージョンも、3 つの幅とライト、ダークの両テーマで、daVinci の検査のエラーはゼロです。スクリーンショットは Mac で撮影したため、Fluent 版は Segoe UI ではなくシステムフォントで表示されています。[ページを見る、自分で検査する](docs/four-systems/README.md)。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
-  <img src="docs/check.gif" width="800" alt="同じ注文ページを daVinci で 2 回検査した様子。修正前は 26 点、エラー 40 件で、ナビゲーション、カード、表がスマートフォンの画面からはみ出している。修正後は 100 点、エラー 0 件で、すべての注文が読める">
+  <img src="docs/check.gif" width="100%" alt="同じ注文ページを daVinci で 2 回検査した様子。修正前は 26 点、エラー 40 件で、ナビゲーション、カード、表がスマートフォンの画面からはみ出している。修正後は 100 点、エラー 0 件で、すべての注文が読める">
 </picture>
 
 最初に検査しているのは、よくある不具合をわざと入れたサンプルページ、次は同じページを IBM Carbon で作り直したものです。表示は daVinci の実際の出力を一部省略したものです。件数は 3 つの幅とライト、ダークの両テーマが対象で、赤い枠はスマートフォン幅で見つかったエラーです。[自分で試す](docs/example/README.md)。

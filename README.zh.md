@@ -1,16 +1,32 @@
-# daVinci UI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/banner-dark.png">
+  <img src="docs/banner-light.png" width="100%" alt="daVinci：按 Apple、Google、微软和 IBM 的设计规范做网页，检查到零错误">
+</picture>
 
-[English](README.md) | **简体中文** | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
+<h1 align="center">daVinci UI</h1>
 
-**让编程助手做出合规范的界面：依据 Apple、Google、微软和 IBM 的公开设计规范来写，在真实浏览器里检查，一直改到检查零报错。**
+<p align="center">
+  <a href="https://www.npmjs.com/package/davinci-ui-agent"><img src="https://img.shields.io/npm/v/davinci-ui-agent" alt="npm 版本"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/davinci-ui-agent" alt="MIT 许可证"></a>
+</p>
 
-<img src="docs/four-systems.png" width="800" alt="同一个订机票页面的四个版本，分别按 Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2 和 IBM Carbon 制作。航班和价格相同，导航、排版密度、圆角和选中样式各不相同">
+<p align="center">
+  <a href="README.md">English</a> |
+  <b>简体中文</b> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center"><b>让编程助手做出合规范的界面：依据 Apple、Google、微软和 IBM 的公开设计规范来写，在真实浏览器里检查，一直改到检查零报错。</b></p>
+
+<img src="docs/four-systems.png" width="100%" alt="同一个订机票页面的四个版本，分别按 Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2 和 IBM Carbon 制作。航班和价格相同，导航、排版密度、圆角和选中样式各不相同">
 
 同一个虚构的订机票页面，按 daVinci 里的四套规范各做一版。每一版在三个宽度和明暗两种主题下，daVinci 都没有查出错误。截图在 Mac 上拍摄，所以微软版显示的是系统字体，不是 Segoe UI。[查看页面，或自己检查一遍](docs/four-systems/README.md)。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
-  <img src="docs/check.gif" width="800" alt="daVinci 把同一个订单页检查了两次。修改前 26 分、40 个错误，导航、卡片和表格都超出手机屏幕；修改后 100 分、0 个错误，每个订单都能看清">
+  <img src="docs/check.gif" width="100%" alt="daVinci 把同一个订单页检查了两次。修改前 26 分、40 个错误，导航、卡片和表格都超出手机屏幕；修改后 100 分、0 个错误，每个订单都能看清">
 </picture>
 
 先检查特意放入常见毛病的示例页，再检查按 IBM Carbon 重做的同一页。画面里是 daVinci 的真实输出，有删减。错误数覆盖三个宽度和明暗两种主题；红框是它在手机宽度下找到的错误。[自己跑一遍](docs/example/README.md)。

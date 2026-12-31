@@ -1,16 +1,32 @@
-# daVinci UI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/banner-dark.png">
+  <img src="docs/banner-light.png" width="100%" alt="daVinci : des pages web conformes aux guides de design d’Apple, Google, Microsoft et IBM, vérifiées jusqu’à zéro erreur">
+</picture>
 
-[English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | **Français** | [Español](README.es.md)
+<h1 align="center">daVinci UI</h1>
 
-**Votre agent de code crée des interfaces conformes aux règles de design : il s’appuie sur les guides publiés par Apple, Google, Microsoft et IBM, vérifie le résultat dans un vrai navigateur et corrige jusqu’à ce que la vérification ne signale plus aucune erreur.**
+<p align="center">
+  <a href="https://www.npmjs.com/package/davinci-ui-agent"><img src="https://img.shields.io/npm/v/davinci-ui-agent" alt="version npm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/davinci-ui-agent" alt="licence MIT"></a>
+</p>
 
-<img src="docs/four-systems.png" width="800" alt="La même page de réservation de vols en quatre versions, selon Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 et IBM Carbon. Les vols et les prix sont identiques ; la navigation, la densité, les angles et les états sélectionnés changent">
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <b>Français</b> |
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center"><b>Votre agent de code crée des interfaces conformes aux règles de design : il s’appuie sur les guides publiés par Apple, Google, Microsoft et IBM, vérifie le résultat dans un vrai navigateur et corrige jusqu’à ce que la vérification ne signale plus aucune erreur.</b></p>
+
+<img src="docs/four-systems.png" width="100%" alt="La même page de réservation de vols en quatre versions, selon Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 et IBM Carbon. Les vols et les prix sont identiques ; la navigation, la densité, les angles et les états sélectionnés changent">
 
 Une même page de réservation fictive, réalisée quatre fois avec les guides inclus dans daVinci. Aucune version ne présente d’erreur à la vérification de daVinci, sur trois largeurs, en thème clair et sombre. Les captures ont été faites sur un Mac : la page Fluent s’affiche donc avec une police système au lieu de Segoe UI. [Voir les pages ou les vérifier vous-même](docs/four-systems/README.md).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
-  <img src="docs/check.gif" width="800" alt="daVinci vérifie deux fois la même page de commandes. Avant : 26 sur 100 et 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran du téléphone. Après : 100 sur 100 et 0 erreur, chaque commande est lisible">
+  <img src="docs/check.gif" width="100%" alt="daVinci vérifie deux fois la même page de commandes. Avant : 26 sur 100 et 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran du téléphone. Après : 100 sur 100 et 0 erreur, chaque commande est lisible">
 </picture>
 
 D’abord une page d’exemple contenant volontairement des défauts courants, puis la même page refaite avec IBM Carbon. C’est la vraie sortie de daVinci, abrégée. Les chiffres couvrent trois largeurs, en thème clair et sombre, et les cadres rouges sont des erreurs trouvées sur téléphone. [Essayez vous-même](docs/example/README.md).
