@@ -63,6 +63,18 @@ Have davinci build an order list page. Support staff look up hundreds of orders 
 
 For older versions, single projects, claude.ai or the skill alone, see [More ways to install](#more-ways-to-install).
 
+## Check automatically in Claude Code
+
+Off by default. To turn it on, run this in your project folder:
+
+```bash
+npx davinci-ui-agent auto on
+```
+
+When Claude Code changes a page, daVinci opens it before Claude finishes and sends any errors back to be fixed, up to three times per request. Errors that were left once aren't raised again. It checks HTML files that were edited, or that link an edited style or script. If a dev server builds your pages, name the address: `npx davinci-ui-agent auto on --url localhost:3000`.
+
+Each check takes a few seconds, and fixing errors uses extra tokens. Turn it off with `npx davinci-ui-agent auto off`. After updating daVinci, run `auto on` again to use the new version.
+
 ## What it does
 
 - **Picks a design system and writes it down.** Apple HIG, Material 3, Fluent 2 or IBM Carbon, whichever suits your product. The rules go into `DESIGN.md` in your project, so later pages follow them too. Motion follows the same rules: each system sets three durations, and daVinci carries guidance for entrances, scroll effects and reduced motion. For brand needs beyond the four systems, documented options cover brand fonts, the Flexoki ink palette and Fluent Emoji.
@@ -120,12 +132,13 @@ Have davinci set up a design system for this project, brand color #0b6e4f
 
 - **On install:** copies the skill and agent files into the config folders of the tools you choose. It also removes its own agent files from version 1.3.0 and earlier, which were named `daVinci`. It changes no other files, and skips a tool that already has a different agent with the same name.
 - **In use:** writes `DESIGN.md` and `design/` in your project, adds a marked block of rules to `AGENTS.md` and `CLAUDE.md`, and adds one line to `.gitignore`. It doesn't overwrite an existing `DESIGN.md`.
+- **With the automatic check on:** adds two hooks to `.claude/settings.local.json` in that project and keeps a copy of the check (about 14 MB) in `~/.claude/davinci-ui/`. `auto off` removes the hooks, and the copy too when no other project uses it.
 - **Runs:** opens the pages you name in a browser on your machine and takes screenshots, which the scripts save only on your machine.
 - **Network:** the scripts collect no data and report to no server. They open only the pages you ask for.
 
 ## Uninstall
 
-Run `npx davinci-ui-agent --uninstall`. In Claude Code, use `/plugin uninstall davinci-ui@leo1968`. The `DESIGN.md` and `design/` in your projects stay.
+Run `npx davinci-ui-agent --uninstall`. In Claude Code, use `/plugin uninstall davinci-ui@leo1968`. If you turned the automatic check on, run `npx davinci-ui-agent auto off` in each of those projects first. The `DESIGN.md` and `design/` in your projects stay.
 
 ## Maintain
 

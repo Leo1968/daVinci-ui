@@ -20,7 +20,7 @@ npx playwright-core install chromium
 npm test
 ```
 
-`npm test` runs the self-test in a real browser. It takes about half a minute and ends with `All passed`.
+`npm test` runs the self-test in a real browser. It takes about a minute and ends with `All passed`.
 
 To try your changes:
 
@@ -39,6 +39,7 @@ node install.mjs --project ../some-project --dry-run     # see what the installe
 | Rules that look at the rendered page | `skills/frontend-ui-design-system/scripts/lib/inspect.js` |
 | Rules that read source code | `skills/frontend-ui-design-system/scripts/lint-tokens.mjs` |
 | The score and report of `check` | `skills/frontend-ui-design-system/scripts/lib/check.mjs` |
+| The automatic check in Claude Code | `skills/frontend-ui-design-system/scripts/auto.mjs` and `lib/auto.mjs` |
 | The installer | `install.mjs` |
 
 Don't edit `agents/davinci.md` by hand. `build.mjs` writes it, and CI fails if the two differ.
