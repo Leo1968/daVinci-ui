@@ -12,21 +12,35 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { findDesign, loadDesign, px, checkPairs } from './lib/design.mjs';
-import { USAGE, badOption, baseline, hints, isLocal, normalize, report } from './lib/check.mjs';
+import { USAGE, badOption, baseline, hints, isLocal, isWall, look, normalize, places, report } from './lib/check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const check = argv[0] === 'check' && !!argv.shift();
+const progressEnd = () => { if (check && process.stderr.isTTY) process.stderr.write('\r\x1b[K'); }; // removes the progress line
 if (check && (!argv.length || argv.includes('--help') || argv.includes('-h'))) { console.log(USAGE); process.exit(argv.length ? 0 : 2); }
 const opt = {}; const targets = [];
 for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else targets.push(argv[i]);
-const die = (m) => { console.error(m); process.exit(2); };
+const die = (m) => { progressEnd(); console.error(m); process.exit(2); };
 if (check) {
   const bad = badOption(opt); if (bad) die(bad);
   targets.forEach((t, i) => { targets[i] = normalize(t); });
-  for (const t of targets) if (fs.statSync(t, { throwIfNoEntry: false })?.isDirectory()) die(T(`${t} is a folder. Name an HTML file or a URL`, `${t} 是目录，请给出 HTML 文件或网址`));
+  for (const t of targets) {
+    if (fs.statSync(t, { throwIfNoEntry: false })?.isDirectory()) die(T(`${t} is a folder. Name an HTML file or a URL`, `${t} 是目录，请给出 HTML 文件或网址`));
+    if (!/^https?:/i.test(t) && !fs.existsSync(t)) die(T(`File not found: ${t}`, `文件不存在：${t}`)); // before any page is opened
+  }
 }
 if (!targets.length) die(T('Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--lang en|zh]', 'Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review]'));
+
+// A check takes a while, so say what is going on. This goes to stderr, which keeps the result clean when it is piped
+let named;
+const progress = (t, step, of) => {
+  if (!check) return;
+  const m = T(`Checking ${t}`, `正在检查 ${t}`);
+  if (process.stderr.isTTY) process.stderr.write(`\r\x1b[K${`${m} (${step + 1}/${of})`.slice(0, (process.stderr.columns || 80) - 1)}`);
+  else if (named !== t) process.stderr.write(`${m}\n`);
+  named = t;
+};
 
 async function loadPlaywright() {
   const roots = check ? [here, process.cwd()] : [process.cwd(), here]; // npx installs the version that check was tested with
@@ -87,14 +101,27 @@ const HINT = {
   viewport: T('Add <meta name="viewport" content="width=device-width, initial-scale=1"> to <head>.', '在 <head> 加 <meta name="viewport" content="width=device-width, initial-scale=1">。'),
 };
 
-const findings = []; const pages = []; const navSeen = new Map();
+const findings = []; const pages = []; const failed = []; const navSeen = new Map();
+const steps = themes.length * viewports.length + 1; progress(targets[0], 0, steps);
 const pw = await loadPlaywright();
 const browser = await launch(pw);
 const slugs = new Map();
 const slug = (t) => { if (slugs.has(t)) return slugs.get(t); let s = (/^https?:/.test(t) ? (check && !isLocal(t) ? new URL(t).host : '') + new URL(t).pathname + new URL(t).search : path.basename(t).replace(/\.html?$/, '')).replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '') || 'home'; while ([...slugs.values()].includes(s)) s += '-2'; slugs.set(t, s); return s; };
 const toUrl = (t) => (/^https?:/.test(t) ? t : fs.existsSync(t) ? pathToFileURL(path.resolve(t)).href : die(T(`File not found: ${t}`, `文件不存在：${t}`)));
 
-async function open(t, vp, theme) {
+// check only: gives a page that builds itself late more time, and refuses one that has nothing to score
+async function settle(page, info, waitFor) {
+  const refuse = (m) => { throw new Error(m); };
+  let seen = await page.evaluate(look);
+  if (!/html/.test(seen.type)) refuse(T(`this is ${seen.type}, not a web page`, `这是 ${seen.type}，不是网页`));
+  // --wait says which content matters, so there is nothing to guess
+  if (opt.wait && await waitFor()) return;
+  for (const end = Date.now() + (info.loading ? 3000 : 10000); (seen.empty || seen.loading) && Date.now() < end;) { await page.waitForTimeout(250); seen = await page.evaluate(look); }
+  if (seen.empty) refuse(T('the page shows no text or controls, so there is nothing to score. If its content loads late, add --wait with a selector for it', '页面上没有文字，也没有控件，没有可评分的内容。如果内容加载较晚，请加 --wait，后面写内容的选择器'));
+  if (isWall(seen)) refuse(T('the site shows a bot check or an "access denied" page, so there is nothing to score. If this is the page you meant, add --wait body', '网站显示的是人机验证或拒绝访问页面，没有可评分的内容。如果要检查的就是这一页，请加 --wait body'));
+  info.loading ||= seen.loading;
+}
+async function open(t, vp, theme, info) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: theme, isMobile: !!vp.touch, hasTouch: !!vp.touch, reducedMotion: 'reduce', bypassCSP: check, ...(opt.storage ? { storageState: opt.storage } : {}) });
   const page = await ctx.newPage(); const errs = new Set();
   page.on('pageerror', (e) => errs.add(T(`Script error: ${e.message.split('\n')[0]}`, `脚本报错：${e.message.split('\n')[0]}`)));
@@ -105,9 +132,10 @@ async function open(t, vp, theme) {
     if (check) await page.waitForLoadState('load', { timeout: 10000 }).catch(() => {});
     // An error page or a bot wall would get a score that says nothing about the site
     if (check && res && res.status() >= 400) throw new Error(T(`the server answered ${res.status()}, so there is no page to score`, `服务器返回 ${res.status()}，没有可评分的页面`));
-  } catch (e) { await browser.close(); die(T(`Cannot open ${t}: ${e.message.split('\n')[0]}`, `打不开 ${t}：${e.message.split('\n')[0]}`)); }
+  } catch (e) { if (check) throw e; await browser.close(); die(T(`Cannot open ${t}: ${e.message.split('\n')[0]}`, `打不开 ${t}：${e.message.split('\n')[0]}`)); }
   await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
-  if (opt.wait) await page.waitForSelector(opt.wait, { timeout: 15000 }).catch(() => errs.add(T(`Timed out waiting for ${opt.wait}`, `等不到 ${opt.wait}`)));
+  const waitFor = () => page.waitForSelector(opt.wait, { timeout: 15000 }).then(() => true, () => { errs.add(T(`Timed out waiting for ${opt.wait}`, `等不到 ${opt.wait}`)); return false; });
+  if (check) await settle(page, info, waitFor); else if (opt.wait) await waitFor();
   await page.evaluate(async ([th, force]) => {
     // Pages without a daVinci DESIGN.md follow prefers-color-scheme only, because forcing a class could mix two themes
     if (force) { document.documentElement.dataset.theme = th; document.documentElement.classList.toggle('dark', th === 'dark'); }
@@ -131,10 +159,11 @@ async function focusShows(page, r) {
 }
 const run = (page, cfg) => page.evaluate(([src, c]) => (0, eval)(`(${src})`)(c), [inspect, cfg]);
 
-for (const t of targets) {
-  const id = slug(t); const shots = {}; const info = { id, target: t, title: '', shots: [] }; pages.push(info);
+async function auditPage(t) {
+  const id = slug(t); const shots = {}; const info = { id, target: t, title: '', shots: [] }; pages.push(info); let step = 0;
   for (const theme of themes) for (const vp of viewports) {
-    const { ctx, page, errs } = await open(t, vp, theme);
+    progress(t, step++, steps);
+    const { ctx, page, errs } = await open(t, vp, theme, info);
     const where = { page: id, viewport: vp.name, theme };
     const real = await page.evaluate(() => document.documentElement.clientWidth);
     if (Math.abs(real - vp.width) > 20 && !ignore.has('viewport')) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
@@ -160,24 +189,26 @@ for (const t of targets) {
     }
     // The rules added above skip the first filter
     list = list.filter((f) => !ignore.has(f.rule));
+    // Only 40 boxes fit in a readable picture, so errors come first
+    const marks = list.filter((f) => f.rect).sort((a, b) => (b.level === 'error') - (a.level === 'error'));
+    marks.slice(0, 40).forEach((f, i) => { f.mark = i + 1; });
     findings.push(...list.map((f) => ({ ...f, ...where })));
     const base = `${id}-${vp.name}-${theme}`;
     const H = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), 7000);
     const clip = { x: 0, y: 0, width: vp.width, height: H };
     await page.screenshot({ path: path.join(outDir, `${base}.png`), fullPage: true, clip });
     (shots[theme] ??= []).push({ file: `${base}.png`, w: vp.width, h: H, name: vp.name });
-    // Only 40 boxes fit in a readable picture, so errors come first
-    const marks = list.filter((f) => f.rect).sort((a, b) => (b.level === 'error') - (a.level === 'error'));
     info.shots.push({ name: vp.name, theme, file: `${base}.png`, marked: marks.length ? `${base}-marked.png` : null });
     if (marks.length) {
-      await page.evaluate((ms) => { for (const [i, m] of ms.entries()) { const d = document.createElement('div'); const c = m.level === 'error' ? '#e00' : '#d08700'; d.style.cssText = `all:initial;position:absolute;z-index:2147483647;pointer-events:none;left:${m.rect.x - 2}px;top:${m.rect.y - 2}px;width:${m.rect.w + 4}px;height:${m.rect.h + 4}px;outline:2px solid ${c}`; const n = document.createElement('span'); n.textContent = `${i + 1} ${m.rule}`; n.style.cssText = `all:initial;position:absolute;left:0;top:-15px;font:11px/14px sans-serif;background:${c};color:#fff;padding:0 3px;white-space:nowrap`; d.append(n); document.documentElement.append(d); } }, marks.slice(0, 40));
+      await page.evaluate((ms) => { for (const m of ms) { const d = document.createElement('div'); const c = m.level === 'error' ? '#e00' : '#d08700'; d.style.cssText = `all:initial;position:absolute;z-index:2147483647;pointer-events:none;left:${m.rect.x - 2}px;top:${m.rect.y - 2}px;width:${m.rect.w + 4}px;height:${m.rect.h + 4}px;outline:2px solid ${c}`; const n = document.createElement('span'); n.textContent = `${m.mark} ${m.rule}`; n.style.cssText = `all:initial;position:absolute;left:0;top:-15px;font:11px/14px sans-serif;background:${c};color:#fff;padding:0 3px;white-space:nowrap`; d.append(n); document.documentElement.append(d); } }, marks.slice(0, 40));
       await page.screenshot({ path: path.join(outDir, `${base}-marked.png`), fullPage: true, clip });
     }
     await ctx.close();
   }
   // On both sides of each breakpoint and at 320px, check overflow only
   const widths = [...new Set([320, ...D.breakpoints.slice(1).flatMap((b) => [b.from - 1, b.from])])];
-  const { ctx, page } = await open(t, { width: 320, height: 800, touch: '' }, themes[0]);
+  progress(t, step, steps);
+  const { ctx, page } = await open(t, { width: 320, height: 800, touch: '' }, themes[0], info);
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 800 }); await page.waitForTimeout(60);
     for (const f of await run(page, { ...cfgFor(w, themes[0], ''), sweep: true })) if (!ignore.has(f.rule)) findings.push({ ...f, page: id, viewport: `${w}px`, theme: themes[0] });
@@ -195,6 +226,18 @@ for (const t of targets) {
     await c.close();
   }
 }
+for (const t of targets) {
+  try { await auditPage(t); } catch (e) {
+    if (!check) throw e;
+    // One page that can't be checked must not cost the results of the others
+    const { id, shots } = pages.pop(); for (const c of browser.contexts()) await c.close();
+    for (const s of shots) for (const f of [s.file, s.marked]) if (f) fs.rmSync(path.join(outDir, f), { force: true });
+    for (let i = findings.length; i--;) if (findings[i].page === id) findings.splice(i, 1);
+    failed.push({ target: t, reason: e.message.split('\n')[0] });
+  }
+}
+progressEnd();
+if (!pages.length) { await browser.close(); die(failed.map((f) => T(`Cannot check ${f.target}: ${f.reason}`, `没能检查 ${f.target}：${f.reason}`)).join('\n')); }
 const fam = D.typography.body?.fontFamily;
 const c = await browser.newContext(); const p = await c.newPage();
 const hasFont = !fam || await p.evaluate((f) => { const m = (ff) => { const s = document.createElement('span'); s.style.cssText = `font:40px ${ff};position:absolute`; s.textContent = 'mmmMWil10'; document.body.append(s); return s.offsetWidth; }; return m(`"${f}", monospace`) !== m('monospace'); }, fam);
@@ -203,11 +246,11 @@ for (const x of checkPairs(D)) if (x.kind === 'text') findings.push({ rule: 'con
 
 // Merge the same problem on the same element across viewports and themes
 const groups = new Map();
-for (const f of findings) { const k = [f.page, f.rule, f.level, f.el, f.msg.replace(/-?\d+(\.\d+)?/g, '#')].join('|'); const g = groups.get(k) ?? groups.set(k, { ...f, at: new Set() }).get(k); g.at.add(`${f.viewport}/${f.theme}`); }
+for (const f of findings) { const k = [f.page, f.rule, f.level, f.el, f.msg.replace(/-?\d+(\.\d+)?/g, '#')].join('|'); const g = groups.get(k) ?? groups.set(k, { ...f, at: new Set() }).get(k); const at = `${f.viewport}/${f.theme}`; g.at.add(at); if (f.mark) ((g.marks ??= {})[at] ??= []).push(f.mark); delete g.mark; }
 const gs = [...groups.values()].sort((a, b) => (a.level === b.level ? a.rule.localeCompare(b.rule) : a.level === 'error' ? -1 : 1));
 const E = gs.filter((g) => g.level === 'error'), W = gs.filter((g) => g.level === 'warn');
-const line = (g) => T(`- [${g.rule}] ${g.msg} — ${g.el || 'whole page'} (${[...g.at].slice(0, 3).join(', ')}${g.at.size > 3 ? `, ${g.at.size} in total` : ''})`, `- [${g.rule}] ${g.msg} — ${g.el || '整页'}（${[...g.at].slice(0, 3).join('，')}${g.at.size > 3 ? ` 等 ${g.at.size} 处` : ''}）`);
-if (check) process.exit(report({ pages, groups: gs, design: D, outDir, hint: hints(D, HINT), notes: [D.note, ignore.size ? T(`Skipped rules: ${[...ignore].join(', ')}`, `已跳过规则：${[...ignore].join('、')}`) : ''].filter(Boolean) }));
+const line = (g) => T(`- [${g.rule}] ${g.msg} — ${g.el || 'whole page'} (${places(g).slice(0, 3).join(', ')}${g.at.size > 3 ? `, ${g.at.size} in total` : ''})`, `- [${g.rule}] ${g.msg} — ${g.el || '整页'}（${places(g).slice(0, 3).join('，')}${g.at.size > 3 ? ` 等 ${g.at.size} 处` : ''}）`);
+if (check) process.exit(report({ pages, failed, groups: gs, design: D, outDir, hint: hints(D, HINT), notes: [D.note, ignore.size ? T(`Skipped rules: ${[...ignore].join(', ')}`, `已跳过规则：${[...ignore].join('、')}`) : ''].filter(Boolean) }));
 const sum = T(`Errors: ${E.length}, warnings: ${W.length} (pages: ${targets.length}, viewports: ${viewports.length}, themes: ${themes.length})`, `错误 ${E.length}，提醒 ${W.length}；${targets.length} 个页面 × ${viewports.length} 个视口 × ${themes.length} 个主题`);
 const rel = path.relative(process.cwd(), outDir) || '.';
 const notes = [hasFont ? '' : T(`${fam} is not installed here, so screenshots use a fallback font. Text widths may differ in production.`, `本机没有安装 ${fam}，截图用的是后备字体，字宽可能与线上不同。`), ignore.size ? T(`Skipped rules: ${[...ignore].join(', ')}`, `已跳过规则：${[...ignore].join('、')}`) : ''].filter(Boolean);

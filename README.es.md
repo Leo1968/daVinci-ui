@@ -14,7 +14,7 @@ Primero, una página de ejemplo con fallos comunes puestos a propósito; despué
 ## Revisar cualquier página
 
 ```bash
-npx davinci-ui-agent check example.com
+npx davinci-ui-agent check your-site.com
 ```
 
 Abre la página con anchos de escritorio, tableta y teléfono, y da una puntuación sobre 100, qué corregir y capturas con los fallos marcados en rojo. No hace falta `DESIGN.md`, cuenta ni modelo de IA. De forma predeterminada, un tamaño de letra, un espaciado o un radio solo cuenta como fallo si ninguno de los cuatro sistemas lo usa. Añade `--system apple`, `material`, `fluent` o `carbon` para comparar con uno solo.
@@ -89,7 +89,7 @@ Pide a davinci que defina un sistema de diseño para este proyecto, color de mar
 
 ## Requisitos
 
-- Node.js 18 o posterior.
+- Node.js 18 o posterior. Para revisar páginas hace falta Node.js 20 o posterior.
 - Playwright, para las revisiones con capturas de pantalla. Si no está, el script muestra el comando para instalarlo en tu proyecto.
 - Un modelo que admita imágenes, para el paso en que daVinci mira las capturas de pantalla. Con un modelo solo de texto, las revisiones automáticas siguen funcionando.
 - Las revisiones automáticas solo funcionan con páginas web. Una aplicación nativa puede usar las reglas de diseño, pero tendrás que aportar las capturas.

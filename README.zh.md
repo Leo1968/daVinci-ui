@@ -14,7 +14,7 @@
 ## 检查任意网页
 
 ```bash
-npx davinci-ui-agent check example.com
+npx davinci-ui-agent check your-site.com
 ```
 
 它会在桌面、平板、手机三个宽度下打开网页，给出百分制分数、修复建议，以及用红框标出问题的截图。不需要 `DESIGN.md`、账号或 AI 模型。默认情况下，字号、间距和圆角只有在四套规范都不用时才算问题；加 `--system apple`、`material`、`fluent` 或 `carbon` 可以只按其中一套检查。
@@ -89,7 +89,7 @@ npx skills add Leo1968/daVinci-ui
 
 ## 需要什么
 
-- Node.js 18 或更新版本。
+- Node.js 18 或更新版本；检查网页需要 Node.js 20 或更新版本。
 - 截图检查需要 Playwright。没有时脚本会给出安装命令，装在你的项目里。
 - daVinci 要亲自看截图，这一步需要支持图片输入的模型。换成纯文本模型时，自动检查仍可运行。
 - 自动检查只支持网页。原生 App 可以用它的规范，截图要自己提供。

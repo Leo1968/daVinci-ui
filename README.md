@@ -14,7 +14,7 @@ daVinci's own check on a sample page with common faults built in, then on the sa
 ## Check any page
 
 ```bash
-npx davinci-ui-agent check example.com
+npx davinci-ui-agent check your-site.com
 ```
 
 It opens the page at desktop, tablet and phone widths and gives you a score out of 100, what to fix, and screenshots with the faults boxed in red. No `DESIGN.md`, no account and no AI model needed. By default, a font size, spacing or corner radius counts as a fault only if none of the four design systems uses it. Add `--system apple`, `material`, `fluent` or `carbon` to check against one of them.
@@ -89,7 +89,7 @@ Have davinci set up a design system for this project, brand color #0b6e4f
 
 ## Requirements
 
-- Node.js 18 or later.
+- Node.js 18 or later. Checking pages needs Node.js 20 or later.
 - Playwright, for the screenshot checks. If it's missing, the script prints the command that installs it in your project.
 - A model that accepts images, for the step where daVinci looks at the screenshots. With a text-only model, the automatic checks still run.
 - Automatic checks work on web pages only. Native apps can use the design rules, but you need to supply the screenshots.

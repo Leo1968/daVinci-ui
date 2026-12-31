@@ -14,7 +14,7 @@ D’abord une page d’exemple contenant volontairement des défauts courants, p
 ## Vérifier n'importe quelle page
 
 ```bash
-npx davinci-ui-agent check example.com
+npx davinci-ui-agent check your-site.com
 ```
 
 La commande ouvre la page aux largeurs ordinateur, tablette et téléphone, puis donne une note sur 100, les corrections à faire et des captures où les défauts sont encadrés en rouge. Ni `DESIGN.md`, ni compte, ni modèle d'IA. Par défaut, une taille de texte, un espacement ou un arrondi n'est signalé que si aucun des quatre systèmes ne l'utilise. Ajoutez `--system apple`, `material`, `fluent` ou `carbon` pour n'en prendre qu'un comme référence.
@@ -89,7 +89,7 @@ Demande à davinci de définir un système de design pour ce projet, couleur de 
 
 ## Prérequis
 
-- Node.js 18 ou version ultérieure.
+- Node.js 18 ou version ultérieure. La vérification des pages demande Node.js 20 ou version ultérieure.
 - Playwright, pour les vérifications par capture d’écran. S’il est absent, le script affiche la commande qui l’installe dans votre projet.
 - Un modèle qui accepte les images, pour l’étape où daVinci examine les captures d’écran. Avec un modèle limité au texte, les vérifications automatiques fonctionnent quand même.
 - Les vérifications automatiques ne fonctionnent que sur les pages web. Une application native peut utiliser les règles de design, mais vous devez fournir les captures d’écran.
