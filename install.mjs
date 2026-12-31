@@ -2,6 +2,7 @@
 // Installs the daVinci agent and its skill into Claude Code, Codex, Muse Code, Antigravity, Kimi Code and Qwen Code.
 // Usage: node install.mjs [--tool claude,codex,muse,antigravity,kimi,qwen|all] [--project folder] [--dry-run] [--uninstall] [--force] [--lang en|zh]
 // Or: node install.mjs check <URL or file>... scores a page and shows what to fix.
+// Or: node install.mjs auto on|off|status... has Claude Code check the pages it changes. Off by default.
 // By default it installs for the current user, only into tools found on this machine.
 // --project installs into one project instead. Messages are in English, or in Chinese on a Chinese system.
 import fs from 'node:fs';
@@ -10,10 +11,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-// `check` scores a page and installs nothing
-if (process.argv[2] === 'check') {
+// `check` scores a page and `auto` sets up the automatic check. Neither installs the agent
+const COMMAND = { check: 'audit.mjs', auto: 'auto.mjs' }[process.argv[2]];
+if (COMMAND) {
   if (!process.argv.includes('--lang')) process.env.DS_LANG ??= process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
-  await import('./skills/frontend-ui-design-system/scripts/audit.mjs'); // ends the process itself
+  await import(`./skills/frontend-ui-design-system/scripts/${COMMAND}`);
+  process.exit(); // audit.mjs ends the process itself
 }
 const SKILL = 'frontend-ui-design-system', AGENT = 'davinci', OLD_AGENT = 'daVinci', MARK = 'davinci-ui';
 const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigravity: 'Antigravity', kimi: 'Kimi Code', qwen: 'Qwen Code' };
@@ -26,7 +29,7 @@ const need = (k, v) => { if (!v || v.startsWith('--')) { console.error(T(`--${k}
 if (at >= 0) need('lang', locale);
 const o = {};
 for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (['tool', 'project'].includes(k)) o[k] = need(k, argv[++i]); else if (['dry-run', 'uninstall', 'force', 'help'].includes(k)) o[k] = true; else { console.error(T(`Unknown option: ${argv[i]}`, `不认识的参数：${argv[i]}`)); process.exit(2); } }
-if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 6).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
+if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 7).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 const home = os.homedir(); const project = o.project && path.resolve(o.project);
 if (project && !fs.existsSync(project)) { console.error(T(`Folder not found: ${project}`, `目录不存在：${project}`)); process.exit(2); }
@@ -75,6 +78,11 @@ for (const t of tools) {
     // Keep the shared skill folder while another tool still uses it
     const shared = Object.keys(TOOLS).some((x) => !tools.includes(x) && skillAt(x) === s && (ours(agentAt(x)) || oldAt(x)));
     if (fs.existsSync(path.join(s, 'SKILL.md')) && !shared) act('remove', s, () => fs.rmSync(s, { recursive: true }));
+    if (t === 'claude') {
+      process.env.DS_LANG ??= locale;
+      const { off, projects, settingsOf, status } = await import(`./skills/${SKILL}/scripts/lib/auto.mjs`);
+      try { for (const p of project ? [project].filter(status) : projects()) act('remove', settingsOf(p) + T(' (automatic check)', '（自动检查）'), () => off(p)); } catch (e) { console.log(`  ${e.message}`); skipped++; }
+    }
     continue;
   }
   if (fs.existsSync(a) && !ours(a) && !o.force) { console.log(T(`  skipped    ${show(a)} exists and was not written by this installer. Rename it and try again, or overwrite it with --force`, `  跳过  ${show(a)} 已存在且不是本工具写的。改名后重试，或加 --force 覆盖`)); skipped++; continue; }

@@ -17,6 +17,65 @@ const say = (ok, m) => { console.log(T(`${ok ? 'pass' : 'FAIL'}  ${m}`, `${ok ? 
 const node = (cwd, ...args) => new Promise((done) => { const p = spawn(process.execPath, args, { cwd }); let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; }); p.on('close', (status) => done({ status, out })); });
 const read = (dir, out) => JSON.parse(fs.readFileSync(path.join(dir, out, 'report.json'), 'utf8'));
 const audit = async (dir, f) => { const out = `out-${f}`; const r = await node(dir, path.join(here, 'audit.mjs'), f, '--design', 'DESIGN.md', '--out', out, '--lang', lang); if (r.status === 2 || r.status === null) { console.error(r.out); process.exit(2); } return read(dir, out); };
+// A small page without faults, for the checks that need no DESIGN.md
+const page = (style, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>body{margin:0;padding:40px;font:16px/24px sans-serif;color:#222;background:#fff}h1{font-size:28px;line-height:36px;margin:0 0 16px}main{max-width:720px;margin:0 auto}${style}</style></head><body><main><h1>Orders</h1>${body}</main></body></html>`;
+const LINE = '<p>These orders are open. Each one shows the customer, the ship date and the amount.</p>'; // one full line, so the page doesn't lean to the left
+// auto: the hooks for Claude Code, with a home folder of their own so that the real one stays as it is
+// It runs next to the other checks, because each step waits for the one before
+const autoTests = (async () => {
+  const adir = path.join(tmp, 'auto'), ahome = path.join(tmp, 'home'), copy = path.join(ahome, '.claude/davinci-ui'), aset = path.join(adir, '.claude/settings.local.json');
+  const caches = { darwin: 'Library/Caches', linux: '.cache' }[process.platform]; // where Playwright keeps its browser. It depends on the home folder
+  const aenv = { ...process.env, HOME: ahome, USERPROFILE: ahome, CLAUDE_PROJECT_DIR: adir, ...(caches && !process.env.PLAYWRIGHT_BROWSERS_PATH ? { PLAYWRIGHT_BROWSERS_PATH: path.join(os.homedir(), caches, 'ms-playwright') } : {}) };
+  const auto = (args, input = '') => new Promise((done) => {
+    const p = spawn(process.execPath, args, { cwd: adir, env: aenv }); let out = '', err = '';
+    p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; }); p.stdin.on('error', () => {}); p.stdin.end(input);
+    p.on('close', (status) => { let json = null; try { json = JSON.parse(out); } catch {} done({ status, out: out + err, json }); });
+  });
+  const autoCli = (...args) => auto([path.join(here, 'auto.mjs'), ...args, '--lang', 'en']);
+  const hooksOf = () => JSON.parse(fs.readFileSync(aset, 'utf8')).hooks;
+  const send = (cmd, prompt, file) => auto([path.join(copy, 'scripts/auto.mjs'), cmd, '--lang', 'en'], JSON.stringify({ session_id: 's', prompt_id: prompt, cwd: adir, tool_input: file && { file_path: path.join(adir, file) } }));
+  const save = (file, text) => { fs.mkdirSync(path.dirname(path.join(adir, file)), { recursive: true }); fs.writeFileSync(path.join(adir, file), text); };
+  fs.mkdirSync(ahome); fs.mkdirSync(adir);
+  save('.claude/settings.local.json', '{ "hooks": ');
+  const refused = await autoCli('on');
+  say(refused.status === 2 && fs.readFileSync(aset, 'utf8') === '{ "hooks": ' && !fs.existsSync(copy), T('auto changes nothing when the settings file is broken', 'auto：设置文件有误时不做任何改动'));
+  const theirs = { model: 'x', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo theirs' }] }] } };
+  save('.claude/settings.local.json', JSON.stringify(theirs));
+  say(/off/.test((await autoCli('status')).out), T('auto is off until someone turns it on', 'auto：默认关闭'));
+  say((await autoCli('on', '--url', 'example.com')).status === 2 && !fs.existsSync(copy), T('auto refuses an address on another computer', 'auto：拒绝不在本机的地址'));
+  const turnedOn = [await autoCli('on'), await autoCli('on')];
+  say(turnedOn.every((r) => r.status === 0) && hooksOf().Stop.length === 2 && hooksOf().PostToolUse.length === 1 && hooksOf().Stop[0].hooks[0].command === 'echo theirs', T('auto on adds its hooks once and keeps the others', 'auto on：只加一次钩子，并保留别人的'));
+  if (turnedOn[1].status) console.log(turnedOn[1].out);
+  else {
+    const wide = '<div class="b">Too wide</div>', withWide = page('.b{width:1600px;background:#eee;padding:16px}', LINE + wide);
+    save('index.html', withWide); save('other.html', page('', LINE)); save('part.html', '<p style="width:3000px">A fragment</p>');
+    say((await send('run', 'p1')).out === '', T('auto says nothing when no page was edited', 'auto：没改页面时不出声'));
+    await send('record', 'p1', 'index.html'); await send('record', 'p1', 'part.html');
+    const back = await send('run', 'p1');
+    say(back.json?.decision === 'block' && /overflow/.test(back.json.reason) && /index\.html/.test(back.json.reason) && !/other\.html|part\.html/.test(back.json.reason), T('auto sends the errors of an edited page back', 'auto：把改过的页面里的错误送回去'));
+    say((await send('run', 'p1')).out === '', T('auto lets Claude stop when it decides to leave an error', 'auto：Claude 决定不改时可以正常收尾'));
+    await send('record', 'p2', 'index.html');
+    say(/Left from before/.test((await send('run', 'p2')).json?.systemMessage ?? ''), T('auto does not bring up an old error again in the next request', 'auto：下一次请求不再重提旧错误'));
+    save('index.html', withWide.replace(LINE, `${LINE}<p style="color:#ccc">Too pale</p>`)); await send('record', 'p3', 'index.html');
+    const fresh = (await send('run', 'p3')).json?.reason ?? '';
+    say(/contrast/.test(fresh) && !/overflow/.test(fresh), T('auto still reports a new error next to an old one', 'auto：旧错误旁边的新错误仍然会报'));
+    const rounds = []; for (let i = 0; i < 3; i++) { await send('record', 'p3', 'index.html'); rounds.push((await send('run', 'p3')).json); }
+    say(rounds[0]?.decision === 'block' && rounds[1]?.decision === 'block' && !rounds[2]?.decision && /after 3 rounds/.test(rounds[2]?.systemMessage), T('auto gives up after three rounds and says what is left', 'auto：三轮后停下，并说明还剩什么'));
+    save('css/a.css', 'p { margin: 0 0 16px; }'); save('index.html', page('', LINE).replace('</title>', '</title><link rel="stylesheet" href="css/a.css?v=1">')); await send('record', 'p4', 'css/a.css');
+    const css = (await send('run', 'p4')).json?.systemMessage ?? '';
+    say(/index\.html 100\/100/.test(css) && !/other/.test(css), T('auto checks the page that links an edited style file', 'auto：样式改动时检查引用它的页面'));
+    save('a.tsx', ''); await send('record', 'p5', 'a.tsx');
+    say(/--url/.test((await send('run', 'p5')).json?.systemMessage ?? ''), T('auto asks for the address when it cannot tell which page shows an edit', 'auto：不知道看哪个页面时提示加地址'));
+    await send('record', 'p6', '../outside.html'); fs.writeFileSync(path.join(tmp, 'outside.html'), withWide);
+    say((await send('run', 'p6')).out === '' && (await auto([path.join(copy, 'scripts/auto.mjs'), 'run'], 'not json')).status === 0, T('auto ignores files outside the project and never fails', 'auto：不管项目外的文件，自身出错也不挡路'));
+    say((await autoCli('off')).status === 0 && JSON.stringify(JSON.parse(fs.readFileSync(aset, 'utf8'))) === JSON.stringify(theirs) && !fs.existsSync(copy), T('auto off puts the settings back and removes its files', 'auto off：还原设置并删掉自己的文件'));
+    const installer = path.join(skill, '../../install.mjs');
+    if (fs.existsSync(installer)) {
+      await autoCli('on'); const gone = await auto([installer, '--uninstall', '--tool', 'claude', '--lang', 'en']);
+      say(gone.status === 0 && !hooksOf().PostToolUse && !fs.existsSync(copy), T('uninstalling turns the automatic check off', '卸载时会关闭自动检查'));
+    }
+  }
+})();
 // Each audit starts its own browser, so run them side by side
 await Promise.all(['apple', 'material', 'fluent', 'carbon'].map(async (id) => {
   const dir = path.join(tmp, id); fs.mkdirSync(dir);
@@ -91,8 +150,6 @@ for (const [f, code, want, en, zh] of [
 }
 say(lint(cdir, path.join(ldir, 'src')) === 1, T('linter ignores folder names above an outside target', 'lint 不受目标上级目录名影响'));
 // check: any page, without a DESIGN.md, under a content security policy that blocks eval and inline scripts
-const page = (style, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>body{margin:0;padding:40px;font:16px/24px sans-serif;color:#222;background:#fff}h1{font-size:28px;line-height:36px;margin:0 0 16px}main{max-width:720px;margin:0 auto}${style}</style></head><body><main><h1>Orders</h1>${body}</main></body></html>`;
-const LINE = '<p>These orders are open. Each one shows the customer, the ship date and the amount.</p>'; // one full line, so the page doesn't lean to the left
 const PAGES = { '/good': page('', LINE), '/bad': page('.a{color:#ccc;font-size:21px}.b{width:1600px;background:#eee;padding:16px}', LINE + '<p class="a">Too pale</p><div class="b">Too wide</div>') };
 // Pages with nothing to score, and pages that fill themselves in late
 Object.assign(PAGES, {
@@ -136,5 +193,6 @@ const pale = badReport.findings.find((f) => f.rule === 'contrast'), first = badR
 say(pale.marks['phone/light']?.length === 1 && badText.includes(`phone/light #${pale.marks['phone/light'][0]}`) && first.includes(1) && new Set(first).size === first.length, T('check numbers each fault as in the screenshot', 'check：报告里的编号与截图一致'));
 for (const [title, text, want] of [['Just a moment...', 'Verify you are human', true], ['shop.com', 'Press & Hold to confirm you are a human', true], ['安全验证', '请完成下方验证', true], ['Sign in', 'Email Password Sign in Forgot your password?', false], ['Access denied: how we fixed our login', 'A long article. '.repeat(60), false], ['Security checklist for new sites', 'Use HTTPS. Keep packages up to date.', false], ['Status', 'We are seeing unusual traffic. All systems work.', false], ['google.com/sorry', 'Our systems have detected unusual traffic from your computer network.', true]]) say(isWall({ title, text }) === want, T(`check ${want ? 'recognizes' : 'does not refuse'} "${title}"`, `check：${want ? '能认出' : '不会误拒'}“${title}”`));
 for (const [from, to] of [['example.com/a', 'https://example.com/a'], ['localhost:3000', 'http://localhost:3000'], ['http://a.test', 'http://a.test'], ['missing.html', 'missing.html']]) say(normalize(from) === to, T(`check opens ${from} as ${to}`, `check：${from} 按 ${to} 打开`));
+await autoTests;
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);

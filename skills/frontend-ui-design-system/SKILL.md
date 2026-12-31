@@ -85,4 +85,5 @@ In two or three sentences, say which system you chose and why (first time only),
 - **Native apps** (SwiftUI, Compose, WinUI): `DESIGN.md` applies here too, but prefer system components and system colors. `audit.mjs` can render only web pages, so take simulator screenshots and review them with `visual-review.md`.
 - **Review only**: Run step 4 and list the problems by severity with their locations. Don't change code. If there is no `DESIGN.md`, or the page belongs to someone else, run `node <skill>/scripts/audit.mjs check <URL>` instead. It needs no setup, and gives a score, fixes and marked screenshots in `davinci-check/`.
 - **Install for other tools**: `node <skill>/scripts/init.mjs --install project` for this project, or `--install user` for all projects.
+- **Automatic check in Claude Code**: Off by default. Only when the user asks for it, run `node <skill>/scripts/auto.mjs on` in the project, with `--url <local address>` if a dev server builds the pages. `auto.mjs off` turns it off.
 - **If you doubt a script**: Run `node <skill>/scripts/selftest.mjs`.

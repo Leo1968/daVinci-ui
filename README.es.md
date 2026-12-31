@@ -63,6 +63,18 @@ Pide a davinci que cree una página de lista de pedidos. El equipo de soporte co
 
 Para versiones anteriores, un solo proyecto, claude.ai o solo el skill, consulta [Otras formas de instalarlo](#otras-formas-de-instalarlo).
 
+## Revisión automática en Claude Code
+
+Está desactivada de forma predeterminada. Para activarla, ejecuta esto en la carpeta de tu proyecto:
+
+```bash
+npx davinci-ui-agent auto on
+```
+
+Cuando Claude Code cambia una página, daVinci la abre antes de que Claude termine y le devuelve los errores para que los corrija, tres veces como máximo por petición. Los errores que se dejaron a propósito no se vuelven a señalar. Revisa los archivos HTML editados y los que cargan un estilo o script editado. Si tus páginas las genera un servidor de desarrollo, indica la dirección: `npx davinci-ui-agent auto on --url localhost:3000`.
+
+Cada revisión tarda unos segundos, y corregir errores consume tokens adicionales. Para desactivarla: `npx davinci-ui-agent auto off`. Después de actualizar daVinci, vuelve a ejecutar `auto on` para usar la versión nueva.
+
 ## Qué hace
 
 - **Elige un sistema de diseño y lo deja por escrito.** Apple HIG, Material 3, Fluent 2 o IBM Carbon, el que mejor encaje con tu producto. Las reglas van en el archivo `DESIGN.md` de tu proyecto, así que las páginas siguientes también las cumplen. El movimiento sigue las mismas reglas: cada sistema define tres duraciones, y daVinci incluye guías para las animaciones de entrada, los efectos de desplazamiento y la reducción del movimiento. Para las necesidades de marca que van más allá de los cuatro sistemas, hay opciones documentadas que cubren las fuentes de marca, la paleta de tinta de Flexoki y Fluent Emoji.
@@ -120,12 +132,13 @@ Pide a davinci que defina un sistema de diseño para este proyecto, color de mar
 
 - **Al instalar:** copia los archivos del skill y del agente en las carpetas de configuración de las herramientas elegidas. También elimina sus propios archivos de agente de la versión 1.3.0 y anteriores, llamados `daVinci`. No cambia ningún otro archivo y omite una herramienta que ya tenga otro agente con el mismo nombre.
 - **Al usarlo:** crea `DESIGN.md` y `design/` en tu proyecto, añade un bloque de reglas marcado a `AGENTS.md` y `CLAUDE.md`, y una línea a `.gitignore`. No sobrescribe un `DESIGN.md` existente.
+- **Con la revisión automática activada:** añade dos hooks a `.claude/settings.local.json` en ese proyecto y guarda una copia del programa de revisión (unos 14 MB) en `~/.claude/davinci-ui/`. `auto off` elimina los hooks, y también la copia si ningún otro proyecto la usa.
 - **Ejecución:** abre las páginas que indiques en un navegador de tu equipo y hace capturas de pantalla, que los scripts guardan solo en tu equipo.
 - **Red:** los scripts no recopilan datos ni envían nada a ningún servidor. Solo abren las páginas que pidas.
 
 ## Desinstalación
 
-Ejecuta `npx davinci-ui-agent --uninstall`. En Claude Code, usa `/plugin uninstall davinci-ui@leo1968`. Los archivos `DESIGN.md` y `design/` de tus proyectos se conservan.
+Ejecuta `npx davinci-ui-agent --uninstall`. En Claude Code, usa `/plugin uninstall davinci-ui@leo1968`. Si activaste la revisión automática, ejecuta antes `npx davinci-ui-agent auto off` en cada uno de esos proyectos. Los archivos `DESIGN.md` y `design/` de tus proyectos se conservan.
 
 ## Mantenimiento
 

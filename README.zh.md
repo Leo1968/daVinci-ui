@@ -63,6 +63,18 @@ npx davinci-ui-agent
 
 旧版本、只装进某个项目、claude.ai 或只装 Skill，见[其他安装方式](#其他安装方式)。
 
+## 在 Claude Code 里自动检查
+
+默认关闭。想用的话，在项目目录里运行：
+
+```bash
+npx davinci-ui-agent auto on
+```
+
+之后 Claude Code 每次改了页面，daVinci 都会在它收尾前打开页面检查，有错误就交回去修，每次请求最多三轮。已经决定不改的错误不会反复提。检查的是改过的 HTML 文件，以及引用了被改样式或脚本的 HTML 文件。如果页面由开发服务器生成，请写上地址：`npx davinci-ui-agent auto on --url localhost:3000`。
+
+每次检查要几秒钟，修错误会多用一些 token。关闭用 `npx davinci-ui-agent auto off`。更新 daVinci 后，再运行一次 `auto on` 才会用上新版本。
+
 ## 它会做什么
 
 - **选一套规范并写下来。** 按产品从 Apple HIG、Material 3、Fluent 2、IBM Carbon 里选一套，写进项目的 `DESIGN.md`，以后的页面也照着做。动效遵循同样的规则：每套规范定三个时长，daVinci 对进场动画、滚动效果和减弱动态效果也提供指引。品牌需求超出这四套规范时，成文的选项涵盖品牌字体、Flexoki 墨色调色板和 Fluent Emoji。
@@ -120,12 +132,13 @@ npx skills add Leo1968/daVinci-ui
 
 - **安装时**：把 Skill 和 agent 文件复制到所选工具的配置目录。1.3.0 及更早版本装的旧文件名为 `daVinci`，会自动清理。不改其他文件，遇到同名的 agent 会跳过。
 - **使用时**：在你的项目里写 `DESIGN.md`、`design/`，在 `AGENTS.md` 和 `CLAUDE.md` 里加一段带标记的规则，在 `.gitignore` 里加一行。已有的 `DESIGN.md` 不会被覆盖。
+- **开启自动检查后**：在该项目的 `.claude/settings.local.json` 里加两个钩子，并在 `~/.claude/davinci-ui/` 放一份检查程序（约 14 MB）。`auto off` 会删掉钩子；没有其他项目在用时，也会删掉这份程序。
 - **运行**：用本机浏览器打开你指定的页面并截图，截图只存在本机。
 - **网络**：不收集数据，不向任何服务器上报。只访问你让它打开的页面。
 
 ## 卸载
 
-`npx davinci-ui-agent --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`。项目里的 `DESIGN.md` 和 `design/` 会保留。
+`npx davinci-ui-agent --uninstall`，Claude Code 用 `/plugin uninstall davinci-ui@leo1968`；如果开过自动检查，请先在那些项目里运行 `npx davinci-ui-agent auto off`。项目里的 `DESIGN.md` 和 `design/` 会保留。
 
 ## 维护
 
