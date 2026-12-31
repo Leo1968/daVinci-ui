@@ -4,9 +4,12 @@
 
 **Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.**
 
-![The same order page on a phone. Before: 40 errors, with the navigation, cards and table running off the screen. After: 0 errors, with every order readable](docs/before-after.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
+  <img src="docs/check.gif" width="800" alt="daVinci checks the same order page twice. Before: 26 out of 100 and 40 errors, with the navigation, cards and table running off the phone screen. After: 100 out of 100 and 0 errors, with every order readable">
+</picture>
 
-A sample page with common faults built in, and the same page rebuilt on IBM Carbon. The counts come from daVinci's own check, across three widths in light and dark. The red boxes are the errors it found on the phone. [Run it yourself](docs/example/README.md).
+daVinci's own check on a sample page with common faults built in, then on the same page rebuilt on IBM Carbon. The output is real but shortened. The counts cover three widths in light and dark, and the red boxes are errors it found at phone width. [Run it yourself](docs/example/README.md).
 
 ## Check any page
 

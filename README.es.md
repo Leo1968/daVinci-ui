@@ -4,9 +4,12 @@
 
 **Tu agente de programación crea interfaces que cumplen las normas de diseño: se basa en las guías publicadas por Apple, Google, Microsoft e IBM, revisa el resultado en un navegador real y corrige hasta que la revisión no detecta ningún error.**
 
-![La misma página de pedidos en un teléfono. Antes: 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla. Después: 0 errores, con todos los pedidos legibles](docs/before-after.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
+  <img src="docs/check.gif" width="800" alt="daVinci revisa dos veces la misma página de pedidos. Antes: 26 sobre 100 y 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla del teléfono. Después: 100 sobre 100 y 0 errores, con todos los pedidos legibles">
+</picture>
 
-A la izquierda, una página de ejemplo con fallos comunes puestos a propósito; a la derecha, la misma página rehecha con IBM Carbon. Las cifras son de la revisión del propio daVinci, en tres anchos y con tema claro y oscuro. Los recuadros rojos son los errores que encontró en el teléfono. [Pruébalo tú mismo](docs/example/README.md).
+Primero, una página de ejemplo con fallos comunes puestos a propósito; después, la misma página rehecha con IBM Carbon. Es la salida real de daVinci, abreviada. Las cifras abarcan tres anchos, con tema claro y oscuro, y los recuadros rojos son errores que encontró en el teléfono. [Pruébalo tú mismo](docs/example/README.md).
 
 ## Revisar cualquier página
 

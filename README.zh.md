@@ -4,9 +4,12 @@
 
 **让编程助手做出合规范的界面：依据 Apple、Google、微软和 IBM 的公开设计规范来写，在真实浏览器里检查，一直改到检查零报错。**
 
-![同一个订单页在手机上的样子。修改前有 40 个错误，导航、卡片和表格都超出屏幕；修改后 0 个错误，每个订单都能看清](docs/before-after.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
+  <img src="docs/check.gif" width="800" alt="daVinci 把同一个订单页检查了两次。修改前 26 分、40 个错误，导航、卡片和表格都超出手机屏幕；修改后 100 分、0 个错误，每个订单都能看清">
+</picture>
 
-左边是特意放入常见毛病的示例页，右边是按 IBM Carbon 重做的同一页。数字来自 daVinci 自己的检查，覆盖三个宽度和明暗两种主题；红框是它在手机宽度下找到的错误。[自己跑一遍](docs/example/README.md)。
+先检查特意放入常见毛病的示例页，再检查按 IBM Carbon 重做的同一页。画面里是 daVinci 的真实输出，有删减。错误数覆盖三个宽度和明暗两种主题；红框是它在手机宽度下找到的错误。[自己跑一遍](docs/example/README.md)。
 
 ## 检查任意网页
 
