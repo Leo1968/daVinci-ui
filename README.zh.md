@@ -132,7 +132,7 @@ npx skills add Leo1968/daVinci-ui
 
 - **安装时**：把 Skill 和 agent 文件复制到所选工具的配置目录。1.3.0 及更早版本装的旧文件名为 `daVinci`，会自动清理。不改其他文件，遇到同名的 agent 会跳过。
 - **使用时**：在你的项目里写 `DESIGN.md`、`design/`，在 `AGENTS.md` 和 `CLAUDE.md` 里加一段带标记的规则，在 `.gitignore` 里加一行。已有的 `DESIGN.md` 不会被覆盖。
-- **开启自动检查后**：在该项目的 `.claude/settings.local.json` 里加两个钩子，并在 `~/.claude/davinci-ui/` 放一份检查程序（约 14 MB）。`auto off` 会删掉钩子；没有其他项目在用时，也会删掉这份程序。
+- **开启自动检查后**：在该项目的 `.claude/settings.local.json` 里加两个钩子，并在 `~/.claude/davinci-ui/` 放一份检查程序（约 14 MB）。如果是 Git 项目，还会把这个设置文件写进 `.git/info/exclude`，避免误提交。`auto off` 会删掉钩子和这行忽略规则；没有其他项目在用时，也会删掉这份程序。
 - **运行**：用本机浏览器打开你指定的页面并截图，截图只存在本机。
 - **网络**：不收集数据，不向任何服务器上报。只访问你让它打开的页面。
 

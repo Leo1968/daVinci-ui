@@ -29,12 +29,12 @@ Has Claude Code check the pages it changed before it finishes, and fix the error
 
   --url http://localhost:3000/orders   page to open after any UI change, for projects with a dev server (can be repeated)
   --project folder                     which project (default: the current folder)
-  --lang en|zh                         language of the messages`, `用法：npx davinci-ui-agent auto on|off|status [选项]
+  --lang en|zh                         language of the messages (default: the language of your system)`, `用法：npx davinci-ui-agent auto on|off|status [选项]
 让 Claude Code 在收尾前自动检查它改过的页面，并修掉错误。默认关闭，按项目开启。
 
   --url http://localhost:3000/orders   界面有改动时打开哪个页面，用于有开发服务器的项目（可以写多个）
   --project 目录                       哪个项目（默认是当前目录）
-  --lang en|zh                         提示用什么语言`);
+  --lang en|zh                         提示用什么语言（默认跟随系统）`);
 const die = (m) => { console.error(m); process.exit(2); };
 if (!cmd || cmd === '--help' || cmd === '-h' || argv.includes('--help')) { console.log(USAGE); process.exit(cmd ? 0 : 2); }
 if (!['on', 'off', 'status'].includes(cmd)) die(T(`Unknown command: auto ${cmd}\n\n${USAGE}`, `不认识的命令：auto ${cmd}\n\n${USAGE}`));
@@ -49,15 +49,15 @@ const project = path.resolve(opt.project ?? '.');
 if (!fs.statSync(project, { throwIfNoEntry: false })?.isDirectory()) die(T(`Folder not found: ${project}`, `目录不存在：${project}`));
 try {
   if (cmd === 'on') {
-    on(project, urls, lang);
+    const ignored = on(project, urls, lang);
     console.log(T(`Automatic check: on for ${project}
 When Claude Code changes a page, daVinci checks it before Claude finishes and sends errors back, up to ${ROUNDS} times.
 ${urls.length ? `It opens: ${urls.join(', ')}. Keep the dev server running.` : 'It opens the HTML files that were changed, or that link a changed style or script. If a dev server builds your pages, run this again with --url and its address.'}
-Settings: ${settingsOf(project)} (yours only, so don't commit it)
+Settings: ${settingsOf(project)} ${ignored ? '(yours only, and Git ignores it on this computer)' : "(yours only, so don't commit it)"}
 Turn it off: npx davinci-ui-agent auto off`, `自动检查：已在 ${project} 开启
 Claude Code 改了页面后，daVinci 会在它收尾前检查，有错误就交回去修，最多 ${ROUNDS} 次。
 ${urls.length ? `检查的地址：${urls.join('、')}。请让开发服务器保持运行。` : '检查的是改过的 HTML 文件，以及引用了被改样式或脚本的 HTML 文件。如果页面由开发服务器生成，请加上 --url 和地址再运行一次。'}
-设置写在：${settingsOf(project)}（只给你自己用，不要提交）
+设置写在：${settingsOf(project)}${ignored ? '（只给你自己用，Git 在本机会忽略它）' : '（只给你自己用，不要提交）'}
 关闭：npx davinci-ui-agent auto off`));
   } else if (cmd === 'off') console.log(off(project) ? T(`Automatic check: off for ${project}`, `自动检查：已在 ${project} 关闭`) : T(`Automatic check: it was not on for ${project}`, `自动检查：${project} 本来就没有开启`));
   else { const s = status(project); console.log(s ? T(`Automatic check: on for ${project}${s.length ? `, opens ${s.join(', ')}` : ''}`, `自动检查：${project} 已开启${s.length ? `，检查 ${s.join('、')}` : ''}`) : T(`Automatic check: off for ${project}`, `自动检查：${project} 未开启`)); }
