@@ -116,6 +116,19 @@ async function open(t, vp, theme) {
   }, [theme, !D.official]);
   return { ctx, page, errs };
 }
+// A border, a pseudo-element or a wrapper can show the focus too. Compare the pixels around the element with and without focus.
+// Unsure, as in a moving picture, counts as shown
+async function focusShows(page, r) {
+  const { x, y, w, h } = await page.evaluate(() => ({ x: scrollX, y: scrollY, w: innerWidth, h: innerHeight }));
+  const left = Math.max(0, r.x - x - 8), top = Math.max(0, r.y - y - 8);
+  const clip = { x: left, y: top, width: Math.min(w, r.x - x + r.w + 8) - left, height: Math.min(h, r.y - y + r.h + 8) - top };
+  if (clip.width < 1 || clip.height < 1) return false;
+  const shot = async () => { await page.waitForTimeout(200); return page.screenshot({ clip }); };
+  const on = await shot();
+  await page.evaluate(() => { let e = document.activeElement; while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement; e?.blur(); });
+  const off = await shot();
+  return !on.equals(off) || !off.equals(await shot());
+}
 const run = (page, cfg) => page.evaluate(([src, c]) => (0, eval)(`(${src})`)(c), [inspect, cfg]);
 
 for (const t of targets) {
@@ -127,7 +140,11 @@ for (const t of targets) {
     if (Math.abs(real - vp.width) > 20 && !ignore.has('viewport')) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
     let list = (await run(page, cfgFor(vp.width, theme, vp.touch))).filter((f) => !ignore.has(f.rule));
     // Desktop has navigation, but the narrow screen has none and no menu button
-    const nav = await page.evaluate(() => { const v = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 2; return { links: [...document.querySelectorAll('nav a, [role=navigation] a')].filter(v).length, menu: [...document.querySelectorAll('[aria-expanded], [aria-haspopup], [popovertarget], summary')].some(v) }; });
+    const nav = await page.evaluate(() => { const v = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 2;
+      // Many menu buttons have no aria-expanded. Their name, class or id gives them away, if they are the size of a button
+      const word = /menu|hamburger|burger|nav-?(toggle|button|btn)|菜单|导航|メニュー|menú/i, size = (e) => { const r = e.getBoundingClientRect(); return r.width >= 12 && r.width <= 160 && r.height >= 12 && r.height <= 80; };
+      const named = (e) => word.test([e.getAttribute('aria-label'), e.title, e.id, e.getAttribute('class'), e.matches('button, [role=button]') ? e.textContent.slice(0, 40) : ''].join(' '));
+      return { links: [...document.querySelectorAll('nav a, [role=navigation] a')].filter(v).length, menu: [...document.querySelectorAll('[aria-expanded], [aria-haspopup], [popovertarget], summary')].some(v) || [...document.querySelectorAll('button, [role=button], a, label, div, span, i')].some((e) => named(e) && size(e) && v(e)) }; });
     if (!vp.touch) navSeen.set(id, nav.links); else if ((navSeen.get(id) ?? 0) > 1 && !nav.links && !nav.menu) list.push({ rule: 'nav-lost', level: 'error', msg: T(`Desktop shows ${navSeen.get(id)} navigation links. Here there are none, and no menu button`, `桌面有 ${navSeen.get(id)} 个导航入口，这里一个都没有，也没有菜单按钮`), el: 'nav' });
     info.title ||= (await page.title()).slice(0, 100);
     // On someone else's page, these often come from ads, trackers or a blocked request
@@ -136,8 +153,8 @@ for (const t of targets) {
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
         await page.keyboard.press('Tab');
-        const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const s = getComputedStyle(e); const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== 'none'; const b = e.getBoundingClientRect(); return { ring, el: `${e.tagName.toLowerCase()} "${(e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 14)}"`, rect: { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height } }; });
-        if (r && !r.ring && !seen.has(r.el)) { seen.add(r.el); list.push({ rule: 'focus', level: 'error', msg: T('No visible focus style with the keyboard', '键盘聚焦时看不到焦点样式'), el: r.el, rect: r.rect }); }
+        const r = await page.evaluate(() => { let e = document.activeElement; if (!e || e === document.body) return null; while (e.shadowRoot?.activeElement) e = e.shadowRoot.activeElement; const s = getComputedStyle(e); const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== 'none'; const b = e.getBoundingClientRect(); return { ring, el: `${e.tagName.toLowerCase()} "${(e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 14)}"`, rect: { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height } }; });
+        if (r && !r.ring && !seen.has(r.el) && !(await focusShows(page, r.rect))) { seen.add(r.el); list.push({ rule: 'focus', level: 'error', msg: T('No visible focus style with the keyboard', '键盘聚焦时看不到焦点样式'), el: r.el, rect: r.rect }); }
       }
       await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
     }
