@@ -86,6 +86,7 @@ const HINT = {
   'type-scale': T('Use a --ds-text-* role instead of a custom size.', '用 --ds-text-* 角色，不写自定字号。'),
   'page-margin': T('Give the page container padding-inline: var(--ds-margin).', '页面容器用 padding-inline: var(--ds-margin)。'),
   measure: T('Use .ds-reading for long text. It limits line length and has looser leading.', '长段落用 .ds-reading（限制行宽，行高已放宽）。'),
+  'number-wrap': T('Add white-space:nowrap to the number, then give it more room or a smaller size on narrow screens.', '给数字加 white-space:nowrap，窄屏上再给它更多宽度或换小一号字。'),
   overlap: T('Lay out with grid or flex, without absolute positioning or negative margins. Stagger or thin out chart labels.', '改用 grid/flex 排版，去掉绝对定位或负边距；图表标签错开或减少。'),
   target: T('On touch screens, raise the control height to touch-target, or enlarge the hit area with the .ds-btn pseudo-element.', '触屏下把控件高度提到 touch-target，或用 .ds-btn 的伪元素扩大点按区域。'),
   'table-align': T('Right-align amounts and their column header. In top-aligned rows, give buttons and chips the same first-line height as the text beside them.', '金额列连同表头一起右对齐；行内容顶对齐时，按钮和标签的首行要与旁边文字齐平。'),

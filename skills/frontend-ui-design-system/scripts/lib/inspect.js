@@ -326,6 +326,16 @@
       const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', T(`About ${Math.round(n)} characters per line. Keep it under ${cjk ? '45 for Chinese, Japanese or Korean' : '80'}`, `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`), e, r);
       if (cjk && tall > lh * 2.6 && lh / z < 1.45) add('measure', 'warn', T(`Three or more lines of Chinese, Japanese or Korean text with a line height of only ${(lh / z).toFixed(2)}. Use the reading role`, `三行以上的中文行高只有 ${(lh / z).toFixed(2)}，用 reading 角色`), e, r);
     }
+    // Numbers broken in the middle, so that $9,482.50 reads as $9,482.5. Codes, URLs and numbers with hyphens may break
+    if (!(e instanceof SVGElement)) for (const n of e.childNodes) {
+      if (n.nodeType !== 3) continue;
+      for (const m of n.data.matchAll(/(?<![\w.,:/@#-])[#$€£¥₩₹+−-]*\d[\d.,:]*\d%?(?![\w/@-])/g)) {
+        if (m[0].length > 20) continue;
+        const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
+        const q = [...g.getClientRects()].filter((x) => x.width > 0.5); if (q.length < 2 || Math.max(...q.map((x) => x.top)) - Math.min(...q.map((x) => x.top)) < q[0].height / 2) continue;
+        add('number-wrap', e.innerText.trim() === m[0] ? 'error' : 'warn', T(`The number ${m[0]} is broken across lines`, `数字 ${m[0]} 被拆成了几行`), e, r); break;
+      }
+    }
   }
 
   // 7 Overlap
@@ -443,11 +453,14 @@
 
   // 9 Alignment: siblings whose left or top edges are a few pixels apart, if anyone can see those edges.
   // Links and code in running text sit wherever the text puts them
-  const edge = (c) => { const l = texts.filter((t) => c.contains(t.e)).map((t) => t.r.left); return { box: distinct(c) || c.matches(media), text: l.length ? Math.min(...l) : null }; };
+  const edge = (c) => { const l = texts.filter((t) => c.contains(t.e)).map((t) => t.r); return { box: distinct(c) || c.matches(media), text: l.length ? Math.min(...l.map((x) => x.left)) : null, end: l.length ? Math.max(...l.map((x) => x.right)) : null }; };
+  // Placed against the right edge: the box is no wider than its content needs. A box that only starts too far in has room left after its text
+  const hugs = (x, g) => g.end === null || x.r.right - g.end <= g.text - x.r.left + 2;
   const apart = (a, b, max) => {
     if (Math.abs(a.r.left + a.r.right - b.r.left - b.r.right) <= 2) return false; // both centered
     const p = edge(a.c), q = edge(b.c), d = p.text === null || q.text === null ? null : Math.abs(p.text - q.text);
     if (d !== null && d <= 0.75) return false; // a highlighted line reaches further out, but its text lines up
+    if (Math.abs(a.r.right - b.r.right) <= 0.75 && hugs(a, p) && hugs(b, q)) return false; // both right-aligned
     return p.box || q.box || (d !== null && d < max);
   };
   const level = (a, b) => Math.abs(a.r.top + a.r.bottom - b.r.top - b.r.bottom) <= 2;
