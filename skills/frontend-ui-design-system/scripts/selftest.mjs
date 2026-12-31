@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { loadPreset } from './lib/preset.mjs';
 import { build } from './build-tokens.mjs';
-import { normalize } from './lib/check.mjs';
+import { isWall, normalize } from './lib/check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)); const skill = path.join(here, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-selftest-')); let bad = 0;
@@ -94,13 +94,23 @@ say(lint(cdir, path.join(ldir, 'src')) === 1, T('linter ignores folder names abo
 const page = (style, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>body{margin:0;padding:40px;font:16px/24px sans-serif;color:#222;background:#fff}h1{font-size:28px;line-height:36px;margin:0 0 16px}main{max-width:720px;margin:0 auto}${style}</style></head><body><main><h1>Orders</h1>${body}</main></body></html>`;
 const LINE = '<p>These orders are open. Each one shows the customer, the ship date and the amount.</p>'; // one full line, so the page doesn't lean to the left
 const PAGES = { '/good': page('', LINE), '/bad': page('.a{color:#ccc;font-size:21px}.b{width:1600px;background:#eee;padding:16px}', LINE + '<p class="a">Too pale</p><div class="b">Too wide</div>') };
-const server = http.createServer((q, r) => { r.writeHead(PAGES[q.url] ? 200 : 404, { 'content-type': 'text/html', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" }); r.end(PAGES[q.url] ?? 'none'); });
+// Pages with nothing to score, and pages that fill themselves in late
+Object.assign(PAGES, {
+  '/blank': '<!doctype html><html lang="en"><title>App</title><div id="root"></div></html>', '/data': '{"a":1}',
+  '/wall': page('', '<p>Checking your browser before accessing the site.</p>').replace('A page', 'Just a moment...'),
+  '/late': page('', LINE).replace('</main>', '</main><script>const m = document.querySelector("main"), h = m.innerHTML; m.innerHTML = "<p>Loading...</p>"; setTimeout(() => { m.innerHTML = h; }, 6000)</script>'),
+  '/stuck': page('', LINE + '<p>Loading plugin panel...</p>'), '/faded': page('', LINE + '<p style="opacity:0">Loading</p>'),
+});
+const server = http.createServer((q, r) => { r.writeHead(PAGES[q.url] ? 200 : 404, { 'content-type': q.url === '/data' ? 'application/json' : 'text/html', 'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'${q.url === '/late' ? "; script-src 'unsafe-inline'" : ''}` }); r.end(PAGES[q.url] ?? 'none'); });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const host = `127.0.0.1:${server.address().port}`; const kdir = path.join(tmp, 'check'); fs.mkdirSync(kdir);
 const check = (dir, out, ...args) => node(dir, path.join(here, 'audit.mjs'), 'check', ...args, '--out', out, '--lang', 'en');
-const [good, bad1, gone, typo, own, foreign, two] = await Promise.all([
+const phone = ['--viewports', 'phone=390x844'];
+const [good, bad1, gone, typo, own, foreign, two, blank, data, wall, meant, late, stuck, faded, missed, part] = await Promise.all([
   check(kdir, 'good', `${host}/good`), check(kdir, 'bad', `${host}/bad`), check(kdir, 'gone', `${host}/gone`), check(kdir, 'typo', `${host}/good`, '--sytem', 'apple'),
   check(cdir, 'own', 'good.html'), check(cdir, 'foreign', 'good.html', '--system', 'apple'), check(kdir, 'two', `${host}/good`, `${host}/bad`),
+  check(kdir, 'blank', `${host}/blank`, ...phone), check(kdir, 'data', `${host}/data`, ...phone), check(kdir, 'wall', `${host}/wall`, ...phone), check(kdir, 'meant', `${host}/wall`, '--wait', 'body', ...phone),
+  check(kdir, 'late', `${host}/late`, ...phone), check(kdir, 'stuck', `${host}/stuck`, ...phone), check(kdir, 'faded', `${host}/faded`, ...phone), check(kdir, 'missed', `${host}/good`, '--wait', '#nowhere', ...phone), check(kdir, 'part', `${host}/gone`, `${host}/bad`, `${host}/blank`),
 ]);
 server.close();
 const badReport = read(kdir, 'bad'), badText = fs.readFileSync(path.join(kdir, 'bad/report.md'), 'utf8');
@@ -113,6 +123,18 @@ say(typo.status === 2 && /--sytem/.test(typo.out), T('check rejects an unknown o
 say(own.status === 0 && read(cdir, 'own').against.endsWith('DESIGN.md'), T('check uses the DESIGN.md next to a local file', 'check：本地文件采用旁边的 DESIGN.md'));
 say(read(cdir, 'foreign').against === 'Apple HIG', T('check --system overrides DESIGN.md', 'check：--system 优先于 DESIGN.md'));
 say(read(kdir, 'two').score === Math.round((100 + badReport.score) / 2), T('check averages the scores of several pages', 'check：多个页面取平均分'));
+for (const [r, re, en, zh] of [[blank, /no text or controls/, 'a blank page', '空白页'], [data, /application\/json/, 'a file that is not a web page', '不是网页的文件'], [wall, /bot check/, 'a bot check that answers 200', '返回 200 的人机验证页']]) say(r.status === 2 && re.test(r.out) && !/\/100/.test(r.out), T(`check gives no score to ${en}`, `check：${zh}不评分`));
+say(meant.status !== 2 && /\/100/.test(meant.out), T('check --wait scores a page that looks like a bot check', 'check：加 --wait 后，像人机验证的页面照常评分'));
+say(late.status === 0 && read(kdir, 'late').score === 100 && !/still loading/.test(late.out), T('check waits for a page that fills itself in late', 'check：等内容较晚出现的页面加载完'));
+say(stuck.status === 0 && /still loading/.test(stuck.out) && /still loading/.test(fs.readFileSync(path.join(kdir, 'stuck/report.md'), 'utf8')), T('check says so when a page never finishes loading', 'check：页面一直没加载完时会说明'));
+const partReport = fs.existsSync(path.join(kdir, 'part/report.json')) ? read(kdir, 'part') : null;
+say(part.status === 2 && partReport?.pages.length === 1 && partReport.score === badReport.score && partReport.failed.length === 2 && /404/.test(part.out) && partReport.findings.every((f) => f.page === partReport.pages[0].id) && fs.readdirSync(path.join(kdir, 'part')).every((f) => !/blank|gone/.test(f)), T('check still reports the other pages when one fails', 'check：一个页面失败，其他页面照常出结果'));
+say(missed.status === 0 && /Timed out waiting for #nowhere/.test(missed.out), T('check says so when --wait finds nothing', 'check：--wait 等不到内容时会说明'));
+say(faded.status === 0 && !/still loading/.test(faded.out), T('check ignores a loading message that nobody can see', 'check：看不见的加载文字不算'));
+say(good.out.split(`Checking http://${host}/good`).length === 2, T('check says which page it is working on', 'check：会显示正在检查哪个页面'));
+const pale = badReport.findings.find((f) => f.rule === 'contrast'), first = badReport.findings.flatMap((f) => f.marks?.['phone/light'] ?? []);
+say(pale.marks['phone/light']?.length === 1 && badText.includes(`phone/light #${pale.marks['phone/light'][0]}`) && first.includes(1) && new Set(first).size === first.length, T('check numbers each fault as in the screenshot', 'check：报告里的编号与截图一致'));
+for (const [title, text, want] of [['Just a moment...', 'Verify you are human', true], ['shop.com', 'Press & Hold to confirm you are a human', true], ['安全验证', '请完成下方验证', true], ['Sign in', 'Email Password Sign in Forgot your password?', false], ['Access denied: how we fixed our login', 'A long article. '.repeat(60), false], ['Security checklist for new sites', 'Use HTTPS. Keep packages up to date.', false], ['Status', 'We are seeing unusual traffic. All systems work.', false], ['google.com/sorry', 'Our systems have detected unusual traffic from your computer network.', true]]) say(isWall({ title, text }) === want, T(`check ${want ? 'recognizes' : 'does not refuse'} "${title}"`, `check：${want ? '能认出' : '不会误拒'}“${title}”`));
 for (const [from, to] of [['example.com/a', 'https://example.com/a'], ['localhost:3000', 'http://localhost:3000'], ['http://a.test', 'http://a.test'], ['missing.html', 'missing.html']]) say(normalize(from) === to, T(`check opens ${from} as ${to}`, `check：${from} 按 ${to} 打开`));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);

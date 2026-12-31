@@ -20,7 +20,7 @@ Opens each page at desktop, tablet and phone widths, then prints a score, what t
   --ignore rule,rule                      skip rules
   --lang en|zh                            language of the output
 
-Exit codes: 0 no errors, 1 errors found, 2 the page could not be checked.`, `用法：npx davinci-ui-agent check <网址或 HTML 文件>... [选项]
+Exit codes: 0 no errors, 1 errors found, 2 a page could not be checked.`, `用法：npx davinci-ui-agent check <网址或 HTML 文件>... [选项]
 在桌面、平板、手机三个宽度下打开页面，给出分数、修复建议和标红截图的位置。
 
   --system apple|material|fluent|carbon   只按其中一套规范检查（默认：四套都没有的数值才算问题）
@@ -33,7 +33,7 @@ Exit codes: 0 no errors, 1 errors found, 2 the page could not be checked.`, `用
   --ignore 规则,规则                      跳过规则
   --lang en|zh                            输出语言
 
-退出码：0 没有错误，1 有错误，2 页面没能检查。`);
+退出码：0 没有错误，1 有错误，2 有页面没能检查。`);
 
 /** Rejects misspelled options, which would otherwise be ignored without a word. Returns a message or null. */
 export function badOption(opt) {
@@ -53,6 +53,33 @@ export function normalize(t) {
   return /^[\w-]+(\.[\w-]+)+(?=[:/?#]|$)/.test(t) && !/^[^/?#]+\.html?$/i.test(t) ? `https://${t}` : t;
 }
 export const isLocal = (t) => !/^https?:/i.test(t) || LOCAL.test(t.replace(/^https?:\/\//i, ''));
+
+/** Runs in the page. What a visitor can see so far: text, controls, and whether the first screen still says that it is loading. */
+export function look() {
+  const LOADING = /^((loading|please wait|加载中|正在加载|请稍候|読み込み中|chargement( en cours)?|cargando)[\s.…]*|loading\b[^.…]{1,30}(\.\.\.|…))$/i;
+  let text = '', controls = 0, loading = false;
+  const walk = (root) => {
+    for (const e of root.querySelectorAll('*')) {
+      if (e.shadowRoot) walk(e.shadowRoot);
+      const own = text.length < 2000 && !(e instanceof SVGElement && !/^(text|tspan)$/.test(e.tagName)) ? [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ').trim() : '';
+      const control = e.matches('a[href], button, input:not([type=hidden]), select, textarea');
+      if ((!own && !control) || !e.checkVisibility({ visibilityProperty: true })) continue;
+      const r = e.getBoundingClientRect(); if (r.width <= 2 || r.height <= 2 || r.right <= 0 || r.bottom <= 0) continue;
+      if (own) { text += `${own} `; if (LOADING.test(own) && r.top < innerHeight && e.checkVisibility({ opacityProperty: true })) loading = true; }
+      if (control) controls++;
+    }
+  };
+  walk(document);
+  return { type: document.contentType, title: document.title, text: text.trim(), controls, loading, empty: !controls && (!text.trim() || LOADING.test(text.trim())) };
+}
+
+// Bot checks often answer 200. Long pages are never one, so an article about them still gets a score
+const WALL_TITLE = /^(just a moment|attention required! \| cloudflare|access (to this page has been )?denied|robot check|are you a (robot|human)|security check$|pardon our interruption|安全验证|人机验证|访问验证)/i;
+const WALL_TEXT = /checking your browser|verify(ing)? (that )?you('re| are) (a )?(human|not a (ro)?bot)|enable javascript and cookies to continue|unusual traffic from your|press (&|and) hold|access to this page has been denied|确认您是真人|请完成人机验证|访问过于频繁/i;
+export const isWall = ({ title, text }) => text.length < 700 && (WALL_TITLE.test(title.trim()) || WALL_TEXT.test(text));
+
+/** Where a finding was seen, with its number in each marked screenshot. */
+export const places = (g) => [...g.at].map((a) => a + (g.marks?.[a] ?? []).slice(0, 3).map((n) => ` #${n}`).join(''));
 
 // Several systems at once. Every value that one of them uses is allowed, and sizes take the smallest minimum
 function official(ids) {
@@ -121,8 +148,11 @@ export function score(findings) {
 const plain = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim();
 const md = (s) => plain(s).replace(/[\\`*_[\]<>|!]/g, '\\$&');
 
-/** pages: [{ id, target, title, shots: [{ file, name, theme, marked }] }]. Prints the summary and writes report.md and report.json. */
-export function report({ pages, groups, design, outDir, notes, hint }) {
+/**
+ * pages: [{ id, target, title, loading, shots: [{ file, name, theme, marked }] }], failed: [{ target, reason }].
+ * Prints the summary, writes report.md and report.json, and returns the exit code.
+ */
+export function report({ pages, failed, groups, design, outDir, notes, hint }) {
   const rel = path.relative(process.cwd(), outDir) || '.';
   const at = (f) => { const a = [...f.at]; return a.slice(0, 2).join(', ') + (a.length > 2 ? ` +${a.length - 2}` : ''); };
   const against = design.official && design.name.includes(NAMES.apple) && design.name.includes(NAMES.carbon)
@@ -133,9 +163,13 @@ export function report({ pages, groups, design, outDir, notes, hint }) {
   const LEVEL = { error: T('Errors', '错误'), warn: T('Warnings', '提醒') };
   const out = [], doc = [`# ${T('daVinci check', 'daVinci 检查')}: ${total}/100`, '', `${T('Checked against', '检查依据')}: ${md(against)}`, '', ...notes.map((n) => `> ${md(n)}\n`)];
 
+  const FAILED = T('Not checked, and not part of the score', '没能检查，也不计入分数');
+  if (failed.length) doc.push(`## ${FAILED}`, '', ...failed.map((f) => `- ${md(f.target)}: ${md(f.reason)}`), '');
+
   for (const r of results) {
-    out.push('', `${plain(r.target)}${r.title ? `  "${plain(r.title)}"` : ''}`, `${T('Score', '分数')} ${r.score}/100  (${count(r)})`);
-    doc.push(`## ${md(r.title || r.target)}`, '', `${md(r.target)}`, '', `**${r.score}/100** (${count(r)})`, '');
+    const late = r.loading ? T('This page was still loading when it was checked, so the score may not cover all of it. Add --wait with a selector for its content.', '检查时这个页面还在加载，分数可能没有涵盖全部内容。可以加 --wait，后面写内容的选择器。') : '';
+    out.push('', `${plain(r.target)}${r.title ? `  "${plain(r.title)}"` : ''}`, `${T('Score', '分数')} ${r.score}/100  (${count(r)})`, ...(late ? [late] : []));
+    doc.push(`## ${md(r.title || r.target)}`, '', `${md(r.target)}`, '', `**${r.score}/100** (${count(r)})`, '', ...(late ? [`> ${md(late)}`, ''] : []));
     for (const level of ['error', 'warn']) {
       const rules = r.rules.filter((x) => x.level === level); if (!rules.length) continue;
       out.push('', LEVEL[level]); doc.push(`### ${LEVEL[level]}`, '');
@@ -145,18 +179,19 @@ export function report({ pages, groups, design, outDir, notes, hint }) {
         out.push(`  -${x.cost}  ${x.rule} ×${x.items.length}`, `      ${plain(f.msg)}${f.el ? ` — ${plain(f.el)}` : ''} (${at(f)})`, `      ${T('Fix', '修复')}: ${hint[x.rule] ?? ''}`);
       }
       if (rules.length > shown.length) out.push(T(`  ${rules.length - shown.length} more rules in the report`, `  另有 ${rules.length - shown.length} 类，见报告`));
-      for (const x of rules) doc.push(`#### ${x.rule} ×${x.items.length} (-${x.cost})`, '', `${T('Fix', '修复')}: ${md(hint[x.rule] ?? '')}`, '', ...x.items.map((f) => `- ${md(f.msg)}${f.el ? ` — ${md(f.el)}` : ''} (${at(f)})`), '');
+      for (const x of rules) doc.push(`#### ${x.rule} ×${x.items.length} (-${x.cost})`, '', `${T('Fix', '修复')}: ${md(hint[x.rule] ?? '')}`, '', ...x.items.map((f) => `- ${md(f.msg)}${f.el ? ` — ${md(f.el)}` : ''} (${places(f).join(', ')})`), '');
     }
     const marked = r.shots.filter((s) => s.marked);
     if (marked.length) { out.push('', T('Marked screenshots (red: error, orange: warning)', '标注截图（红色是错误，橙色是提醒）'), ...marked.map((s) => `  ${path.join(rel, s.marked)}`)); }
-    doc.push(`### ${T('Screenshots', '截图')}`, '', ...r.shots.flatMap((s) => [`${s.name}, ${s.theme}`, '', `![${s.name} ${s.theme}](${s.marked ?? s.file})`, '']));
+    doc.push(`### ${T('Screenshots', '截图')}`, '', ...(marked.length ? [T('The number on a box is the number after # in the lists above. Each screenshot marks up to 40 places, errors first.', '框上的编号就是上面列表里 # 后面的数字。每张截图最多标 40 处，错误优先。'), ''] : []), ...r.shots.flatMap((s) => [`${s.name}, ${s.theme}`, '', `![${s.name} ${s.theme}](${s.marked ?? s.file})`, '']));
   }
   doc.push(`## ${T('How the score works', '分数怎么算')}`, '', T('Each page starts at 100. An error that stops people from reading or using something (overflow, cut-off or overlapping text, weak contrast, lost navigation, broken images, missing labels or focus) costs 8 points, plus 1 for each further place, up to 20 per rule. Other errors cost 4, plus 1 for each further place, up to 8 per rule. A rule with only warnings costs 1, plus 1 for every 5 further places, up to 3. With several pages, the total is their average. The score covers only what a script can measure, not whether the design is good.', '每页从 100 分起。妨碍阅读或操作的错误（溢出、文字被裁或重叠、对比度不足、导航丢失、图片失效、缺标签或焦点）扣 8 分，每多一处再扣 1 分，每条规则最多扣 20 分；其他错误扣 4 分，每多一处再扣 1 分，每条规则最多扣 8 分；提醒扣 1 分，每多 5 处再扣 1 分，最多扣 3 分。检查多个页面时取平均分。分数只涵盖脚本能测量的部分，不代表设计好坏。'), '');
 
   fs.writeFileSync(path.join(outDir, 'report.md'), doc.join('\n'));
-  fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ score: total, against: design.name, pages: results.map(({ rules, ...r }) => ({ ...r, rules: rules.map((x) => ({ rule: x.rule, level: x.level, cost: x.cost, count: x.items.length, fix: hint[x.rule] ?? '' })) })), findings: groups.map((g) => ({ ...g, at: [...g.at] })) }, null, 1));
+  fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ score: total, against: design.name, failed, pages: results.map(({ rules, ...r }) => ({ ...r, rules: rules.map((x) => ({ rule: x.rule, level: x.level, cost: x.cost, count: x.items.length, fix: hint[x.rule] ?? '' })) })), findings: groups.map((g) => ({ ...g, at: [...g.at] })) }, null, 1));
   if (results.length > 1) out.unshift('', `${T('Average score', '平均分')} ${total}/100`);
   out.push('', `${T('Checked against', '检查依据')}: ${plain(against)}`, ...notes.map(plain), `${T('Full report', '完整报告')}: ${path.join(rel, 'report.md')}`);
+  if (failed.length) out.push('', FAILED, ...failed.map((f) => `  ${plain(f.target)}: ${plain(f.reason)}`));
   console.log(out.join('\n').trimStart());
-  return results.some((r) => r.errors) ? 1 : 0;
+  return failed.length ? 2 : results.some((r) => r.errors) ? 1 : 0;
 }
