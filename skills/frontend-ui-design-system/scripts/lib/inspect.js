@@ -527,7 +527,8 @@
   // Compare a heading with the one it belongs to. A small section label elsewhere on the page says nothing about it
   for (const [i, h] of hs.entries()) { const up = hs.slice(0, i).findLast((o) => o.l < h.l); if (up?.seen && h.seen && h.z > up.z + 0.5) add('hierarchy', 'error', T(`h${h.l} (${h.z}px) is larger than h${up.l} (${up.z}px)`, `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`), h.e); }
   const prim = rgba(cfg.primary).join();
-  const pri = controls.filter((e) => rgba(S(e).backgroundColor).join() === prim && !e.closest('dialog, [role=dialog]') && !e.matches('[role=tab], [aria-current], [aria-pressed], [aria-selected]'));
+  // A switch or checkbox in the primary color shows its state. It isn't a button
+  const pri = controls.filter((e) => rgba(S(e).backgroundColor).join() === prim && !e.closest('dialog, [role=dialog]') && !e.matches('[role=tab], [aria-current], [aria-pressed], [aria-selected], [aria-checked], [role=switch], [role=checkbox], input:not([type=submit], [type=button], [type=reset], [type=image])'));
   if (pri.length > cfg.maxPrimary) add('hierarchy', 'warn', T(`Primary buttons on the page: ${pri.length}. Maximum: ${cfg.maxPrimary}`, `同一页有 ${pri.length} 个主按钮，最多 ${cfg.maxPrimary} 个`), pri[1]);
   const combos = new Set(texts.map((t) => `${S(t.e).fontSize}/${S(t.e).fontWeight}`));
   if (combos.size > 9) add('hierarchy', 'warn', T(`${combos.size} combinations of font size and weight blur the hierarchy`, `用了 ${combos.size} 种字号与字重组合，层级会变乱`), null);

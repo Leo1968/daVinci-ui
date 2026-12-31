@@ -21,12 +21,12 @@ npx davinci-ui-agent check index.html --themes light,dark
 | Page | Score | Errors | Warnings |
 |---|---:|---:|---:|
 | `apple` | 100 | 0 | 0 |
-| `material` | 99 | 0 | 1 |
-| `fluent` | 99 | 0 | 1 |
+| `material` | 100 | 0 | 0 |
+| `fluent` | 100 | 0 | 0 |
 | `carbon` | 100 | 0 | 0 |
 
-Both warnings are false reports: daVinci counts the bag switch as a second primary button, because the switch uses the primary color.
+Version 2.2.4 gives `material` and `fluent` 99, because it counts the bag switch, which uses the primary color, as a second primary button.
 
-These results were taken on macOS with version 2.2.4. `material` and `carbon` load Roboto and IBM Plex Sans from Google Fonts. `fluent` shows a system font where Segoe UI isn't installed. With other fonts, the results may differ a little.
+These results were taken on macOS. `material` and `carbon` load Roboto and IBM Plex Sans from Google Fonts. `fluent` shows a system font where Segoe UI isn't installed. With other fonts, the results may differ a little.
 
 This project is not affiliated with Apple, Google, Microsoft or IBM.

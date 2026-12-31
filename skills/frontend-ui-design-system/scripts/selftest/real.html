@@ -24,6 +24,7 @@ a.block,.wrapfocus a,.bad-focus{display:inline-block;padding:16px}
 .bad-small{width:18px;height:18px;padding:0;border:0}
 .end{display:grid;width:320px;justify-items:end;gap:4px}.end>*{padding:4px 8px;background:var(--ds-color-surface)}.end .wide{padding:4px 16px}.stretch{width:320px}.stretch>div{padding:8px;background:var(--ds-color-surface)}.stretch>div+div{margin-left:5px}
 .slim{width:56px;font-size:14px;line-height:20px;overflow-wrap:anywhere}.slim p{margin:0;font-size:inherit;line-height:inherit}
+.switch{appearance:none;width:64px;height:48px;padding:0;border:0;border-radius:var(--ds-radius-full);background:var(--ds-color-primary)}
 .shift>div{width:200px;padding:8px;background:var(--ds-color-surface)}.shift>div+div{margin-left:5px}
 </style></head><body><main class="ds-page">
 <nav class="top"><a class="block" href="#x">Home</a><a class="block" href="#y">Orders</a></nav><div class="menu-icon ok-menu" tabindex="-1"></div>
@@ -55,6 +56,8 @@ a.block,.wrapfocus a,.bad-focus{display:inline-block;padding:16px}
 <div class="end"><div class="row ok-end">Late</div><div class="row ok-end">Ready</div><div class="row ok-end wide">Ship</div></div>
 <div class="stretch"><div class="row">First row</div><div class="row bad-stretch" data-rule="align">Second row</div></div>
 <div class="slim"><p class="ok-number">$9.50</p><p class="ok-code">2026-12-31 a81f4c2290e7741</p><p class="bad-number" data-rule="number-wrap">$19,482.50</p><p class="bad-inline" data-rule="number-wrap">Total 1,219,482.50</p></div>
+<label class="ds-row">Email me<input class="switch ok-switch" type="checkbox" role="switch" checked></label><button class="switch ok-switch" role="switch" aria-checked="true" aria-label="Dark mode"></button><button class="switch ok-switch" role="checkbox" aria-checked="true" aria-label="Remember me"></button>
+<button class="ds-btn ds-btn--primary">Save</button><button class="ds-btn bad-second" data-rule="hierarchy" style="background:var(--ds-color-primary);color:var(--ds-color-on-primary)">Publish</button>
 <h2 class="ds-subtitle ok-h2">Label</h2><h2 class="ds-headline">Section</h2><h3 class="ds-title ok-h3">Part of the section</h3>
 <div class="far"><a class="ok-far" href="#o">Terms</a><a class="ok-far" href="#p">Privacy</a></div>
 <div class="near"><a class="bad-near" data-rule="target" href="#q">Terms</a><a class="near-two" href="#r">Privacy</a></div>
