@@ -1,16 +1,32 @@
-# daVinci UI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/banner-dark.png">
+  <img src="docs/banner-light.png" width="100%" alt="daVinci: páginas web según las guías de diseño de Apple, Google, Microsoft e IBM, revisadas hasta llegar a cero errores">
+</picture>
 
-[English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | **Español**
+<h1 align="center">daVinci UI</h1>
 
-**Tu agente de programación crea interfaces que cumplen las normas de diseño: se basa en las guías publicadas por Apple, Google, Microsoft e IBM, revisa el resultado en un navegador real y corrige hasta que la revisión no detecta ningún error.**
+<p align="center">
+  <a href="https://www.npmjs.com/package/davinci-ui-agent"><img src="https://img.shields.io/npm/v/davinci-ui-agent" alt="versión en npm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/davinci-ui-agent" alt="licencia MIT"></a>
+</p>
 
-<img src="docs/four-systems.png" width="800" alt="La misma página de reserva de vuelos en cuatro versiones, según Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 e IBM Carbon. Los vuelos y los precios son iguales; cambian la navegación, la densidad, las esquinas y los estados seleccionados">
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.fr.md">Français</a> |
+  <b>Español</b>
+</p>
+
+<p align="center"><b>Tu agente de programación crea interfaces que cumplen las normas de diseño: se basa en las guías publicadas por Apple, Google, Microsoft e IBM, revisa el resultado en un navegador real y corrige hasta que la revisión no detecta ningún error.</b></p>
+
+<img src="docs/four-systems.png" width="100%" alt="La misma página de reserva de vuelos en cuatro versiones, según Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 e IBM Carbon. Los vuelos y los precios son iguales; cambian la navegación, la densidad, las esquinas y los estados seleccionados">
 
 Una misma página de reservas ficticia, hecha cuatro veces con las guías incluidas en daVinci. Ninguna versión tiene errores en la revisión de daVinci, en tres anchos y con tema claro y oscuro. Las capturas se hicieron en un Mac, así que la página de Fluent usa una fuente del sistema en lugar de Segoe UI. [Mira las páginas o revísalas tú mismo](docs/four-systems/README.md).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
-  <img src="docs/check.gif" width="800" alt="daVinci revisa dos veces la misma página de pedidos. Antes: 26 sobre 100 y 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla del teléfono. Después: 100 sobre 100 y 0 errores, con todos los pedidos legibles">
+  <img src="docs/check.gif" width="100%" alt="daVinci revisa dos veces la misma página de pedidos. Antes: 26 sobre 100 y 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla del teléfono. Después: 100 sobre 100 y 0 errores, con todos los pedidos legibles">
 </picture>
 
 Primero, una página de ejemplo con fallos comunes puestos a propósito; después, la misma página rehecha con IBM Carbon. Es la salida real de daVinci, abreviada. Las cifras abarcan tres anchos, con tema claro y oscuro, y los recuadros rojos son errores que encontró en el teléfono. [Pruébalo tú mismo](docs/example/README.md).

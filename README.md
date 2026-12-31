@@ -1,16 +1,32 @@
-# daVinci UI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/banner-dark.png">
+  <img src="docs/banner-light.png" width="100%" alt="daVinci: web pages built to the design guidelines of Apple, Google, Microsoft and IBM, checked to zero errors">
+</picture>
 
-**English** | [简体中文](README.zh.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
+<h1 align="center">daVinci UI</h1>
 
-**Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.**
+<p align="center">
+  <a href="https://www.npmjs.com/package/davinci-ui-agent"><img src="https://img.shields.io/npm/v/davinci-ui-agent" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/davinci-ui-agent" alt="MIT license"></a>
+</p>
 
-<img src="docs/four-systems.png" width="800" alt="The same flight booking page in four versions, on Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 and IBM Carbon. The flights and prices match, while the navigation, density, corners and selected states differ">
+<p align="center">
+  <b>English</b> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center"><b>Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.</b></p>
+
+<img src="docs/four-systems.png" width="100%" alt="The same flight booking page in four versions, on Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 and IBM Carbon. The flights and prices match, while the navigation, density, corners and selected states differ">
 
 One made-up booking page, built four times with the guidelines in daVinci. Each version has zero errors in daVinci's check at three widths, in light and dark. The screenshots were taken on a Mac, so the Fluent page shows a system font in place of Segoe UI. [Open the pages or check them yourself](docs/four-systems/README.md).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
-  <img src="docs/check.gif" width="800" alt="daVinci checks the same order page twice. Before: 26 out of 100 and 40 errors, with the navigation, cards and table running off the phone screen. After: 100 out of 100 and 0 errors, with every order readable">
+  <img src="docs/check.gif" width="100%" alt="daVinci checks the same order page twice. Before: 26 out of 100 and 40 errors, with the navigation, cards and table running off the phone screen. After: 100 out of 100 and 0 errors, with every order readable">
 </picture>
 
 daVinci's own check on a sample page with common faults built in, then on the same page rebuilt on IBM Carbon. The output is real but shortened. The counts cover three widths in light and dark, and the red boxes are errors it found at phone width. [Run it yourself](docs/example/README.md).
