@@ -83,6 +83,6 @@ In two or three sentences, say which system you chose and why (first time only),
 
 - **Languages**: Report in the user's language. For a project in a language other than English or Chinese, create `DESIGN.md` with `--lang en`, then translate its text into the project's language. Keep the tokens in the front matter and the English section headings as they are.
 - **Native apps** (SwiftUI, Compose, WinUI): `DESIGN.md` applies here too, but prefer system components and system colors. `audit.mjs` can render only web pages, so take simulator screenshots and review them with `visual-review.md`.
-- **Review only**: Run step 4 and list the problems by severity with their locations. Don't change code.
+- **Review only**: Run step 4 and list the problems by severity with their locations. Don't change code. If there is no `DESIGN.md`, or the page belongs to someone else, run `node <skill>/scripts/audit.mjs check <URL>` instead. It needs no setup, and gives a score, fixes and marked screenshots in `davinci-check/`.
 - **Install for other tools**: `node <skill>/scripts/init.mjs --install project` for this project, or `--install user` for all projects.
 - **If you doubt a script**: Run `node <skill>/scripts/selftest.mjs`.

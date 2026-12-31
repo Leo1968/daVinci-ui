@@ -8,6 +8,16 @@
 
 左边是特意放入常见毛病的示例页，右边是按 IBM Carbon 重做的同一页。数字来自 daVinci 自己的检查，覆盖三个宽度和明暗两种主题；红框是它在手机宽度下找到的错误。[自己跑一遍](docs/example/README.md)。
 
+## 检查任意网页
+
+```bash
+npx davinci-ui-agent check example.com
+```
+
+它会在桌面、平板、手机三个宽度下打开网页，给出百分制分数、修复建议，以及用红框标出问题的截图。不需要 `DESIGN.md`、账号或 AI 模型。默认情况下，字号、间距和圆角只有在四套规范都不用时才算问题；加 `--system apple`、`material`、`fluent` 或 `carbon` 可以只按其中一套检查。
+
+`localhost:3000` 和 HTML 文件也可以检查；项目里有 `DESIGN.md` 时会按它来。报告和截图写在 `davinci-check/`。分数只涵盖脚本能测量的部分，不代表设计好坏。全部选项见 `npx davinci-ui-agent check --help`。这个命令需要 Node.js 20 或更新版本，以及 Chrome、Edge 或 Playwright 的 Chromium。
+
 ## 安装
 
 **Claude Code**

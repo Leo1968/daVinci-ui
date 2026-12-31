@@ -34,5 +34,8 @@ main{padding-block:var(--ds-space-32)}
 <div class="ds-surface clipx"><div class="list"><p class="ds-reading">列表在卡片里上下滚动，下面的内容滚动后就能看到。</p><p class="ds-reading">这一行要滚动一下才能看到，它没有显示在卡片外面，不能算超出容器。</p><p class="ds-reading">最后一行。</p></div></div>
 <div class="ds-surface clipx own"><p class="ds-reading">这一段文字自己可以上下滚动，它的框没有超出卡片，看不见的几行滚动后就能看到，所以不应该报告。</p></div>
 <div class="ds-surface clipx fits"><p title="季度销售数据汇总与分析报告第二版修订稿">季度销售数据汇总与分析报告第二版修订稿</p></div>
+<!-- Must not be reported: a picture inside an inline link, and inline code with little padding -->
+<div><a href="#e"><img alt="仓库照片" width="96" height="64" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Crect width='96' height='64' fill='%23888'/%3E%3C/svg%3E"></a></div>
+<p class="ds-reading">先运行 <code style="padding:0 4px;background:var(--ds-color-surface-alt)">npx davinci-ui-agent check</code>，再看报告。</p>
 <!-- Must not be reported: light text in a nested SVG on a dark shape of the outer one, with a dark shape and a text that the nested SVG cuts away -->
 <svg viewBox="0 0 240 96" width="240" height="96"><rect width="240" height="96" fill="#000"/><text x="16" y="88" fill="#fff">外层文字</text><svg x="16" y="8" width="200" height="56"><rect y="60" width="200" height="36" fill="#fff"/><text x="0" y="24" fill="#fff">内层文字</text><text x="0" y="80" fill="#fff">被裁掉的文字</text></svg></svg></main></body></html>
