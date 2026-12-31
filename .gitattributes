@@ -1,0 +1,2 @@
+# Same line endings on every system, so that generated files don't differ
+* text=auto eol=lf

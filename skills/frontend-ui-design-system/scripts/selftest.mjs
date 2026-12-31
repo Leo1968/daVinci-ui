@@ -46,6 +46,12 @@ for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷�
 // Real problems next to the cases that good.html must not report: absolute text over text, the second line of a wrapped link, the visible part of truncated text, text in an inline element that ignores overflow, text (also of a child) that runs out of a box clipped on the other axis, a truncated line or a scrolling text wider than its card, text in a nested SVG, half-cut text on a background image
 for (const [r, el] of [['overlap', 'div.over > span'], ['overlap', 'div.cover > span'], ['overlap', 'div.trunc > p'], ['overlap', 'div.inl > b'], ['spill', 'div.runs'], ['spill', 'div.clipx > p'], ['spill', 'div.out > p'], ['spill', 'div.own > p'], ['contrast', 'text.dim'], ['overlap', 'text.under'], ['clip', 'p.cut']]) say(broken.some((f) => f.rule === r && `${f.el} ${f.msg}`.includes(el)), T(`broken sample triggers ${r} on ${el}`, `缺陷样例在 ${el} 上抓到 ${r}`));
 for (const [i, want] of [[0, false], [1, true]]) say(svgReports[i].findings.some((x) => x.rule === 'contrast') === want, want ? T('dark SVG text on a dark shape is reported', 'SVG 深色底上的深色文字会报对比度') : T('white SVG text on a dark shape is not reported', 'SVG 深色底上的白字不误报'));
+// Git on Windows may check the skill out with CRLF line endings
+const setUp = (from, to) => { spawnSync(process.execPath, [path.join(from, 'scripts/init.mjs'), '--system', 'material', '--product', 'p', '--users', 'u', '--reason', 'r', '--name', 'n', '--brand', '#0b6e4f', '--root', to, '--lang', lang]); const f = path.join(to, 'DESIGN.md'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
+const crlf = path.join(tmp, 'crlf'); for (const d of ['assets', 'scripts']) fs.cpSync(path.join(skill, d), path.join(crlf, d), { recursive: true });
+for (const f of fs.readdirSync(crlf, { recursive: true }).map((x) => path.join(crlf, x))) if (fs.statSync(f).isFile()) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\r?\n/g, '\r\n'));
+const [fromLf, fromCrlf] = [[skill, 'p-lf'], [crlf, 'p-crlf']].map(([from, to]) => { const d = path.join(tmp, to); fs.mkdirSync(d); return setUp(from, d); });
+say(fromLf !== null && fromLf === fromCrlf, T('a copy of the skill with CRLF line endings writes the same DESIGN.md', '换行是 CRLF 的副本也能写出同样的 DESIGN.md'));
 // The linter skips build output by whole folder name only
 const lint = (cwd, target) => spawnSync(process.execPath, [path.join(here, 'lint-tokens.mjs'), target, '--design', path.join(cdir, 'DESIGN.md')], { cwd, encoding: 'utf8' }).status;
 const ldir = path.join(tmp, 'build', 'app');
