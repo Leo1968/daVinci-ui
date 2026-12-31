@@ -19,6 +19,9 @@ main{display:grid;gap:32px;justify-items:start}
 .lines{width:320px;white-space:nowrap}.lines div.hl{margin:0 -16px;padding:0 16px;background:var(--ds-color-surface-alt)}
 .wrapfocus{border:1px solid transparent;padding:4px}.wrapfocus:focus-within{border-color:#0f62fe}.wrapfocus a:focus-visible,.bad-focus:focus-visible{outline:none}
 a.block,.wrapfocus a,.bad-focus{display:inline-block;padding:16px}
+.pane{width:240px;height:96px;overflow-y:auto}.near{margin-top:24px}
+.far a,.near a{display:block;width:80px;font-size:14px;line-height:18px}.far a+a{margin-top:16px}
+.bad-small{width:18px;height:18px;padding:0;border:0}
 .shift>div{width:200px;padding:8px;background:var(--ds-color-surface)}.shift>div+div{margin-left:5px}
 </style></head><body><main class="ds-page">
 <nav class="top"><a class="block" href="#x">Home</a><a class="block" href="#y">Orders</a></nav><div class="menu-icon ok-menu" tabindex="-1"></div>
@@ -48,5 +51,10 @@ a.block,.wrapfocus a,.bad-focus{display:inline-block;padding:16px}
 <div class="lines"><div class="line ok-line">First line of code</div><div class="line ok-line hl">Highlighted line</div><div class="line ok-line">Third line of code</div></div>
 <div class="shift"><div class="row">First row</div><div class="row bad-shift" data-rule="align">Second row</div></div>
 <h2 class="ds-subtitle ok-h2">Label</h2><h2 class="ds-headline">Section</h2><h3 class="ds-title ok-h3">Part of the section</h3>
+<div class="far"><a class="ok-far" href="#o">Terms</a><a class="ok-far" href="#p">Privacy</a></div>
+<div class="near"><a class="bad-near" data-rule="target" href="#q">Terms</a><a class="near-two" href="#r">Privacy</a></div>
+<div class="pane"><div style="height:200px"></div><div class="far"><a class="ok-pane" href="#u">Imprint</a><a class="ok-pane" href="#v">Contact</a></div>
+<div class="near"><a class="bad-pane" data-rule="target" href="#w">Imprint</a><a class="near-two" href="#z">Contact</a></div></div>
+<button class="bad-small" data-rule="target" aria-label="Close">×</button>
 <div style="height:1600px"></div><a class="block ok-lazy lazy" href="#n"><span>Below the first screen</span></a>
 </main></body></html>

@@ -95,7 +95,7 @@ export function hints(d, base) {
     radius: T(`Use one of these radii: ${sizes(d.rounded)}px, or fully round.`, `改用这些圆角之一：${sizes(d.rounded)}px，或全圆角。`),
     'page-margin': T(`Give the page container side padding: at least ${d.breakpoints[0].margin}px on phones, more on wider screens.`, `给页面容器加左右内边距：手机至少 ${d.breakpoints[0].margin}px，宽屏再加大。`),
     measure: T('Limit long text to about 65 characters per line, such as max-width: 65ch, with a line height of at least 1.5.', '限制长段落的行宽，例如 max-width: 65ch（中文约 40 字），行高至少 1.5。'),
-    target: T(`Make controls at least ${touch}×${touch}px on touch screens and 24×24px elsewhere. Padding counts, so the visible part can stay small.`, `触屏上控件至少 ${touch}×${touch}px，其他情况至少 24×24px。内边距也算在内，看得见的部分可以更小。`),
+    target: T(`Make controls at least ${touch}×${touch}px on touch screens and 24×24px elsewhere. With a mouse, a smaller link is fine if it has enough space around it. Padding counts, so the visible part can stay small.`, `触屏上控件至少 ${touch}×${touch}px，其他情况至少 24×24px。用鼠标时，周围间距足够的小链接可以更小。内边距也算在内，看得见的部分可以更小。`),
   };
 }
 
