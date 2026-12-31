@@ -106,6 +106,8 @@ davinci にこのプロジェクトのデザイン規約を作らせて。ブラ
 
 ## メンテナンス
 
+問題の報告や変更の提案については、[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
+
 - エージェントの動作を変えるには、`templates/davinci.md` を編集して `node build.mjs` を実行します。
 - デザインの数値を変えるには、`skills/frontend-ui-design-system/assets/presets/` を編集し、`node skills/frontend-ui-design-system/scripts/selftest.mjs` を実行します。
 - 新しいバージョンを出すときは、`plugin.json` と `package.json` の両方の `version` を上げます。上げないと、既存の利用者に更新が届きません。そのあと `npm publish` を実行します。`npx davinci-ui-agent` でインストールされるのは npm 上のバージョンだからです。

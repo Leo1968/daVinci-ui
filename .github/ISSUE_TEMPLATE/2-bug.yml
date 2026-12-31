@@ -1,0 +1,39 @@
+name: Something doesn't work
+description: Installing, running a command or using the agent fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Chinese. Issues are public, so remove private addresses, names, paths and keys first.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - npx davinci-ui-agent (installer)
+        - npx davinci-ui-agent check
+        - The agent or skill in a coding tool
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: Give the exact command or request, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: daVinci, Node.js, operating system, and the coding tool if you use one.
+      placeholder: daVinci 2.2.0, Node.js 24, macOS 26, Claude Code
+    validations:
+      required: true

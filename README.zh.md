@@ -106,6 +106,8 @@ npx skills add Leo1968/daVinci-ui
 
 ## 维护
 
+反馈问题或提交改动，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文，提 Issue 和 PR 可以用中文）。
+
 - 改 agent 的行为：编辑 `templates/davinci.md`，运行 `node build.mjs`。
 - 改规范数值：编辑 `skills/frontend-ui-design-system/assets/presets/`，再运行 `node skills/frontend-ui-design-system/scripts/selftest.mjs`。
 - 发新版：`plugin.json` 和 `package.json` 的 `version` 都要加，否则已安装的用户收不到更新。然后运行 `npm publish`，因为 `npx davinci-ui-agent` 装的是 npm 上的版本。

@@ -1,3 +1,4 @@
 node_modules/
 .DS_Store
 docs/example/design/review/
+davinci-check/

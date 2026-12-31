@@ -1,0 +1,53 @@
+name: Wrong or missed finding
+description: The check reported something that looks fine, or missed a visible fault.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. These reports improve the check the most. You can write in English or Chinese.
+        Issues are public, so remove private addresses, names and data first.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened?
+      options:
+        - It reported something that is fine
+        - It missed a visible fault
+        - The fix it suggested is wrong
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The name in the report, if there is one.
+      placeholder: overlap
+  - type: textarea
+    id: page
+    attributes:
+      label: Page
+      description: A public URL, or the smallest HTML and CSS that shows the problem. A small example is the fastest to fix.
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding
+      description: Copy the lines from the output or from report.md. For a missed fault, describe what you see.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag in the marked screenshot from davinci-check/ or design/review/.
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: daVinci, Node.js and operating system.
+      placeholder: daVinci 2.2.0, Node.js 24, Windows 11
+    validations:
+      required: true
