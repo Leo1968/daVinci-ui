@@ -132,7 +132,7 @@ Demande à davinci de définir un système de design pour ce projet, couleur de 
 
 - **À l’installation :** il copie les fichiers du skill et de l’agent dans les dossiers de configuration des outils choisis. Il supprime aussi ses propres fichiers d’agent des versions 1.3.0 et antérieures, nommés `daVinci`. Il ne modifie aucun autre fichier et ignore un outil qui possède déjà un autre agent du même nom.
 - **À l’utilisation :** il crée `DESIGN.md` et `design/` dans votre projet, ajoute un bloc de règles balisé à `AGENTS.md` et `CLAUDE.md`, ainsi qu’une ligne à `.gitignore`. Il n’écrase pas un `DESIGN.md` existant.
-- **Avec la vérification automatique :** il ajoute deux hooks à `.claude/settings.local.json` dans ce projet et garde une copie du programme de vérification (environ 14 Mo) dans `~/.claude/davinci-ui/`. `auto off` supprime les hooks, ainsi que la copie si aucun autre projet ne l’utilise.
+- **Avec la vérification automatique :** il ajoute deux hooks à `.claude/settings.local.json` dans ce projet et garde une copie du programme de vérification (environ 14 Mo) dans `~/.claude/davinci-ui/`. Dans un projet Git, il ajoute aussi ce fichier de réglages à `.git/info/exclude`, pour éviter de le valider par erreur. `auto off` supprime les hooks et cette ligne, ainsi que la copie si aucun autre projet ne l’utilise.
 - **Exécution :** il ouvre les pages indiquées dans un navigateur sur votre machine et prend des captures d’écran, que les scripts enregistrent uniquement sur votre machine.
 - **Réseau :** les scripts ne collectent aucune donnée et n’envoient rien à aucun serveur. Ils n’ouvrent que les pages demandées.
 

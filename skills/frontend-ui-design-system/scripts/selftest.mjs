@@ -26,8 +26,8 @@ const autoTests = (async () => {
   const adir = path.join(tmp, 'auto'), ahome = path.join(tmp, 'home'), copy = path.join(ahome, '.claude/davinci-ui'), aset = path.join(adir, '.claude/settings.local.json');
   const caches = { darwin: 'Library/Caches', linux: '.cache' }[process.platform]; // where Playwright keeps its browser. It depends on the home folder
   const aenv = { ...process.env, HOME: ahome, USERPROFILE: ahome, CLAUDE_PROJECT_DIR: adir, ...(caches && !process.env.PLAYWRIGHT_BROWSERS_PATH ? { PLAYWRIGHT_BROWSERS_PATH: path.join(os.homedir(), caches, 'ms-playwright') } : {}) };
-  const auto = (args, input = '') => new Promise((done) => {
-    const p = spawn(process.execPath, args, { cwd: adir, env: aenv }); let out = '', err = '';
+  const auto = (args, input = '', env = {}) => new Promise((done) => {
+    const p = spawn(process.execPath, args, { cwd: adir, env: { ...aenv, ...env } }); let out = '', err = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; }); p.stdin.on('error', () => {}); p.stdin.end(input);
     p.on('close', (status) => { let json = null; try { json = JSON.parse(out); } catch {} done({ status, out: out + err, json }); });
   });
@@ -43,7 +43,14 @@ const autoTests = (async () => {
   save('.claude/settings.local.json', JSON.stringify(theirs));
   say(/off/.test((await autoCli('status')).out), T('auto is off until someone turns it on', 'auto：默认关闭'));
   say((await autoCli('on', '--url', 'example.com')).status === 2 && !fs.existsSync(copy), T('auto refuses an address on another computer', 'auto：拒绝不在本机的地址'));
-  const turnedOn = [await autoCli('on'), await autoCli('on')];
+  // A Mac app passes no LANG on, so there the system itself has to be asked. The stand-in answers for it
+  const bin = path.join(tmp, 'bin'); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'defaults'), '#!/bin/sh\nprintf \'(\\n    "zh-Hans-CN",\\n    "en-CN"\\n)\\n\'\n', { mode: 0o755 });
+  const chinese = { DS_LANG: undefined, LC_ALL: undefined, LANG: process.platform === 'darwin' ? undefined : 'zh_CN.UTF-8', PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+  const agit = (...args) => spawnSync('git', args, { cwd: adir, encoding: 'utf8' }), excluded = path.join(adir, '.git/info/exclude');
+  agit('init', '-q'); fs.mkdirSync(path.dirname(excluded), { recursive: true }); fs.writeFileSync(excluded, '# mine\nnotes/');
+  const turnedOn = [await autoCli('on'), await auto([path.join(here, 'auto.mjs'), 'on'], '', chinese)];
+  say(hooksOf().Stop[1]?.hooks[0].args.at(-1) === 'zh' && /自动检查/.test(turnedOn[1].out), T('auto follows the language of the system', 'auto：跟随系统语言'));
+  say(!/settings\.local/.test(agit('status', '--porcelain', '-uall').stdout) && fs.readFileSync(excluded, 'utf8').match(/settings\.local\.json/g)?.length === 1, T('auto on has Git ignore the settings file, once', 'auto on：让 Git 忽略设置文件，只加一次'));
   say(turnedOn.every((r) => r.status === 0) && hooksOf().Stop.length === 2 && hooksOf().PostToolUse.length === 1 && hooksOf().Stop[0].hooks[0].command === 'echo theirs', T('auto on adds its hooks once and keeps the others', 'auto on：只加一次钩子，并保留别人的'));
   if (turnedOn[1].status) console.log(turnedOn[1].out);
   else {
@@ -69,6 +76,7 @@ const autoTests = (async () => {
     await send('record', 'p6', '../outside.html'); fs.writeFileSync(path.join(tmp, 'outside.html'), withWide);
     say((await send('run', 'p6')).out === '' && (await auto([path.join(copy, 'scripts/auto.mjs'), 'run'], 'not json')).status === 0, T('auto ignores files outside the project and never fails', 'auto：不管项目外的文件，自身出错也不挡路'));
     say((await autoCli('off')).status === 0 && JSON.stringify(JSON.parse(fs.readFileSync(aset, 'utf8'))) === JSON.stringify(theirs) && !fs.existsSync(copy), T('auto off puts the settings back and removes its files', 'auto off：还原设置并删掉自己的文件'));
+    say(fs.readFileSync(excluded, 'utf8') === '# mine\nnotes/\n', T('auto off takes its line out of the Git exclude file', 'auto off：删掉在 Git 忽略列表里加的那一行'));
     const installer = path.join(skill, '../../install.mjs');
     if (fs.existsSync(installer)) {
       await autoCli('on'); const gone = await auto([installer, '--uninstall', '--tool', 'claude', '--lang', 'en']);

@@ -9,12 +9,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { systemLocale } from './skills/frontend-ui-design-system/scripts/lib/locale.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 // `check` scores a page and `auto` sets up the automatic check. Neither installs the agent
 const COMMAND = { check: 'audit.mjs', auto: 'auto.mjs' }[process.argv[2]];
 if (COMMAND) {
-  if (!process.argv.includes('--lang')) process.env.DS_LANG ??= process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
+  if (!process.argv.includes('--lang')) process.env.DS_LANG ??= systemLocale();
   await import(`./skills/frontend-ui-design-system/scripts/${COMMAND}`);
   process.exit(); // audit.mjs ends the process itself
 }
@@ -23,7 +24,7 @@ const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigr
 
 const argv = process.argv.slice(2);
 const at = argv.indexOf('--lang');
-const locale = at >= 0 ? argv.splice(at, 2)[1] ?? '' : process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
+const locale = at >= 0 ? argv.splice(at, 2)[1] ?? '' : systemLocale();
 const T = (en, zh) => (/^zh/i.test(locale) ? zh : en);
 const need = (k, v) => { if (!v || v.startsWith('--')) { console.error(T(`--${k} needs a value`, `--${k} 后面缺少取值`)); process.exit(2); } return v; };
 if (at >= 0) need('lang', locale);

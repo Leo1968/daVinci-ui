@@ -33,6 +33,29 @@ function strip(settings) {
   if (settings.hooks && !Object.keys(settings.hooks).length) delete settings.hooks;
   return settings;
 }
+// The settings file is for one person. Git ignores it through .git/info/exclude, which stays on this computer
+const MARK = '# daVinci automatic check';
+const git = (project, ...args) => spawnSync('git', args, { cwd: project, encoding: 'utf8' });
+function exclude(project) {
+  const r = git(project, 'rev-parse', '--show-prefix', '--git-path', 'info/exclude'); if (r.status !== 0) return null;
+  const [prefix, file] = r.stdout.split(/\r?\n/);
+  return { file: path.resolve(project, file), lines: `${MARK}\n/${prefix.replace(/[\\*?[\]]/g, '\\$&')}.claude/settings.local.json\n` };
+}
+/** Returns whether Git leaves the settings file alone. It can't when the file was committed before. */
+function ignore(project) {
+  const ignored = () => git(project, 'check-ignore', '-q', '.claude/settings.local.json').status === 0;
+  try {
+    if (ignored()) return true;
+    const x = exclude(project); if (!x || git(project, 'ls-files', '--error-unmatch', '.claude/settings.local.json').status === 0) return false;
+    const old = fs.existsSync(x.file) ? fs.readFileSync(x.file, 'utf8') : '';
+    fs.mkdirSync(path.dirname(x.file), { recursive: true });
+    fs.appendFileSync(x.file, (old && !old.endsWith('\n') ? '\n' : '') + x.lines);
+    return ignored();
+  } catch { return false; }
+}
+function unignore(project) {
+  try { const x = exclude(project), s = fs.readFileSync(x.file, 'utf8'); if (s.includes(x.lines)) fs.writeFileSync(x.file, s.replace(x.lines, () => '')); } catch {}
+}
 /** The addresses that the automatic check opens in this project, or null when it is off. */
 export function status(project) {
   const run = (readSettings(project).hooks?.Stop ?? []).flatMap((g) => g?.hooks ?? []).find(ours);
@@ -40,6 +63,7 @@ export function status(project) {
 }
 export const projects = () => { try { return readJson(list, []).filter((p) => { try { return status(p); } catch { return true; } }); } catch { return []; } };
 
+/** Returns whether Git ignores the settings file. */
 export function on(project, urls, lang) {
   const settings = strip(readSettings(project)); // before anything is written
   const known = projects();
@@ -66,6 +90,7 @@ export function on(project, urls, lang) {
   fs.mkdirSync(path.dirname(settingsOf(project)), { recursive: true });
   fs.writeFileSync(settingsOf(project), JSON.stringify(settings, null, 2) + '\n');
   fs.writeFileSync(list, JSON.stringify([...new Set([...known, project])], null, 1));
+  return ignore(project);
 }
 
 /** Returns false when it was off already. The copy goes when no project uses it any more. */
@@ -75,6 +100,7 @@ export function off(project) {
     const f = settingsOf(project), settings = strip(readSettings(project));
     if (Object.keys(settings).length) fs.writeFileSync(f, JSON.stringify(settings, null, 2) + '\n');
     else { fs.rmSync(f); if (!fs.readdirSync(path.dirname(f)).length) fs.rmdirSync(path.dirname(f)); }
+    unignore(project);
   }
   if (fs.existsSync(home)) { const left = projects(); if (left.length) fs.writeFileSync(list, JSON.stringify(left, null, 1)); else fs.rmSync(home, { recursive: true, force: true }); }
   return !!was;

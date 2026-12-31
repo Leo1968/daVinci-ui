@@ -132,7 +132,7 @@ Have davinci set up a design system for this project, brand color #0b6e4f
 
 - **On install:** copies the skill and agent files into the config folders of the tools you choose. It also removes its own agent files from version 1.3.0 and earlier, which were named `daVinci`. It changes no other files, and skips a tool that already has a different agent with the same name.
 - **In use:** writes `DESIGN.md` and `design/` in your project, adds a marked block of rules to `AGENTS.md` and `CLAUDE.md`, and adds one line to `.gitignore`. It doesn't overwrite an existing `DESIGN.md`.
-- **With the automatic check on:** adds two hooks to `.claude/settings.local.json` in that project and keeps a copy of the check (about 14 MB) in `~/.claude/davinci-ui/`. `auto off` removes the hooks, and the copy too when no other project uses it.
+- **With the automatic check on:** adds two hooks to `.claude/settings.local.json` in that project and keeps a copy of the check (about 14 MB) in `~/.claude/davinci-ui/`. In a Git project it also lists that settings file in `.git/info/exclude`, so it isn't committed by accident. `auto off` removes the hooks and that line, and the copy too when no other project uses it.
 - **Runs:** opens the pages you name in a browser on your machine and takes screenshots, which the scripts save only on your machine.
 - **Network:** the scripts collect no data and report to no server. They open only the pages you ask for.
 
