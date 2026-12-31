@@ -4,6 +4,10 @@
 
 **コーディングエージェントが、デザインガイドラインに沿った UI を作ります。Apple、Google、Microsoft、IBM の公開ガイドラインをもとに実装し、実際のブラウザーで検査して、検査のエラーがゼロになるまで直します。**
 
+<img src="docs/four-systems.png" width="800" alt="同じ航空券予約ページの 4 つのバージョン。Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2、IBM Carbon に沿って作成。便と価格は同じで、ナビゲーション、密度、角丸、選択状態の見せ方が異なる">
+
+架空の航空券予約ページを、daVinci に収録した 4 つのガイドラインでそれぞれ作りました。どのバージョンも、3 つの幅とライト、ダークの両テーマで、daVinci の検査のエラーはゼロです。スクリーンショットは Mac で撮影したため、Fluent 版は Segoe UI ではなくシステムフォントで表示されています。[ページを見る、自分で検査する](docs/four-systems/README.md)。
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
   <img src="docs/check.gif" width="800" alt="同じ注文ページを daVinci で 2 回検査した様子。修正前は 26 点、エラー 40 件で、ナビゲーション、カード、表がスマートフォンの画面からはみ出している。修正後は 100 点、エラー 0 件で、すべての注文が読める">

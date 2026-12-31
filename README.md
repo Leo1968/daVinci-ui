@@ -4,6 +4,10 @@
 
 **Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.**
 
+<img src="docs/four-systems.png" width="800" alt="The same flight booking page in four versions, on Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 and IBM Carbon. The flights and prices match, while the navigation, density, corners and selected states differ">
+
+One made-up booking page, built four times with the guidelines in daVinci. Each version has zero errors in daVinci's check at three widths, in light and dark. The screenshots were taken on a Mac, so the Fluent page shows a system font in place of Segoe UI. [Open the pages or check them yourself](docs/four-systems/README.md).
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
   <img src="docs/check.gif" width="800" alt="daVinci checks the same order page twice. Before: 26 out of 100 and 40 errors, with the navigation, cards and table running off the phone screen. After: 100 out of 100 and 0 errors, with every order readable">
