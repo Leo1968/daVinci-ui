@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Patterns from real sites</title>
+<link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css">
+<!-- Patterns found on well-known sites. Classes that start with ok- must not be reported, classes that start with bad- must be reported by the rule in data-rule -->
+<style>
+main{display:grid;gap:32px;justify-items:start}
+.menu-icon{display:none;width:48px;height:48px;background:#0f62fe}@media (max-width:1055px){.top{display:none}.menu-icon{display:block}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.box{position:relative;width:320px;height:96px}.box>img,.fill{position:absolute;inset:0;width:100%;height:100%}
+.box p{position:relative;margin:0;padding:32px 16px}.white{color:#fff}
+.skip{position:absolute;left:16px;top:-320px}.skip+.skip{top:-316px}
+.drawer{position:fixed;left:100%;top:0;width:240px}
+.pad a{padding:8px 16px 8px 0}.pad .icon{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='96'%3E%3Crect width='320' height='96' fill='%23222'/%3E%3C/svg%3E") no-repeat right center/8px 8px}
+.theme{display:contents;background:var(--ds-color-background)}.theme p{width:320px}
+.normal{width:320px;line-height:normal}
+.clamp{width:240px;line-height:20px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.same{width:320px;background:var(--ds-color-background)}
+.grad{width:320px;background:linear-gradient(#111,#333);background-clip:text}
+.lazy{content-visibility:auto;contain-intrinsic-size:auto 48px}
+.lines{width:320px;white-space:nowrap}.lines div.hl{margin:0 -16px;padding:0 16px;background:var(--ds-color-surface-alt)}
+.wrapfocus{border:1px solid transparent;padding:4px}.wrapfocus:focus-within{border-color:#0f62fe}.wrapfocus a:focus-visible,.bad-focus:focus-visible{outline:none}
+a.block,.wrapfocus a,.bad-focus{display:inline-block;padding:16px}
+.shift>div{width:200px;padding:8px;background:var(--ds-color-surface)}.shift>div+div{margin-left:5px}
+</style></head><body><main class="ds-page">
+<nav class="top"><a class="block" href="#x">Home</a><a class="block" href="#y">Orders</a></nav><div class="menu-icon ok-menu" tabindex="-1"></div>
+<div class="wrapfocus"><a class="ok-focus" href="#f">Ring on the wrapper</a></div>
+<a class="bad-focus" data-rule="focus" href="#g">No ring at all</a>
+<h1 class="sr">Patterns</h1>
+<a class="skip ok-skip" href="#s">Skip to content</a><a class="skip ok-skip" href="#t">Skip to search</a>
+<div class="drawer"><p class="ok-drawer" style="color:#ccc">Closed drawer</p></div>
+<div class="box"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='96'%3E%3Crect width='320' height='96' fill='%23222'/%3E%3C/svg%3E"><p class="white ok-photo">White text on a photo</p></div>
+<div class="box"><div class="fill" style="background:#222"></div><p class="white ok-panel">White text on a dark panel</p></div>
+<div class="box"><div class="fill" style="background:#222"></div><p class="bad-panel" data-rule="contrast" style="color:#444">Dark text on a dark panel</p></div>
+<div class="box"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='96'%3E%3Crect width='320' height='96' fill='%23222'/%3E%3C/svg%3E" style="opacity:0"><p class="bad-faint" data-rule="contrast" style="color:#ccc">Pale text over a hidden photo</p></div>
+<div class="box"><p class="ok-stretch">A card with a stretched link</p><a class="fill ok-stretch" href="#c" aria-label="Open the card"></a></div>
+<div class="box"><p class="bad-cover" data-rule="overlap">Text under a filled link</p><a class="fill" style="background:#eee" href="#d" aria-label="Open the filled card"></a></div>
+<div class="box"><a class="fill ok-corner" href="#e" aria-label="Open the photo"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='96'%3E%3Crect width='320' height='96' fill='%23222'/%3E%3C/svg%3E" width="320" height="96"></a><button class="ds-btn ok-corner" style="position:absolute;right:8px;top:8px">Save</button></div>
+<div class="box"><button class="ds-btn bad-buried" data-rule="overlap" style="position:absolute;right:8px;top:8px">Save</button><a class="fill" href="#e" aria-label="Open the other photo"></a></div>
+<p class="ds-reading pad" style="width:240px">Read <a class="ok-padded" href="#h">the complete guide to safe account settings</a> and <a class="ok-padded icon" href="#i">the list of common questions about exports</a> first.</p>
+<div style="width:200px"><div class="theme"><p class="ok-contents">This text is wider than the element around its theme</p></div></div>
+<p class="normal ok-normal">一行中文，行高没有写数字。</p>
+<p class="clamp ok-clamp">这段标题只显示两行，后面的文字都被省略掉了，所以不能算成三行以上的正文，也不应该要求放宽行高。</p>
+<p class="ds-reading bad-dense" data-rule="measure" style="width:240px;line-height:20px;font-size:16px">这段正文完整显示出来，一共有四行左右，行高却只有一点二五倍，读起来很挤，所以仍然需要报告给用户。</p>
+<div class="same"><p class="ok-same">A box in the color of the page</p></div><p class="grad ok-grad">A gradient that fills the letters only</p>
+<a class="block ok-svgname" href="#j"><svg width="24" height="24" role="img" aria-label="Home"><rect width="24" height="24"/></svg></a>
+<a class="block bad-noname" data-rule="a11y" href="#k"><svg width="24" height="24"><rect width="24" height="24"/></svg></a>
+<div style="height:120px" aria-hidden="true"><a class="block ok-hidden" href="#l" tabindex="-1"><svg width="24" height="24"><rect width="24" height="24"/></svg></a><p class="ok-hidden" style="color:#ccc">Drawing of an interface</p></div>
+<p class="ds-reading ok-inline">Set <code>gap</code> or <a href="#m">padding</a>, then <em>read</em> <code style="font-size:14px">the result</code> again.</p>
+<div class="lines"><div class="line ok-line">First line of code</div><div class="line ok-line hl">Highlighted line</div><div class="line ok-line">Third line of code</div></div>
+<div class="shift"><div class="row">First row</div><div class="row bad-shift" data-rule="align">Second row</div></div>
+<h2 class="ds-subtitle ok-h2">Label</h2><h2 class="ds-headline">Section</h2><h3 class="ds-title ok-h3">Part of the section</h3>
+<div style="height:1600px"></div><a class="block ok-lazy lazy" href="#n"><span>Below the first screen</span></a>
+</main></body></html>

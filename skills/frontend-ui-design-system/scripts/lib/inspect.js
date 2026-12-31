@@ -4,6 +4,7 @@
   const out = [];
   const vw = document.documentElement.clientWidth;
   const sx = window.scrollX, sy = window.scrollY;
+  const rtl = getComputedStyle(document.documentElement).direction === 'rtl' || getComputedStyle(document.body).direction === 'rtl';
   const css = new WeakMap();
   const S = (e) => { let s = css.get(e); if (!s) css.set(e, (s = getComputedStyle(e))); return s; };
   const P = (v) => parseFloat(v) || 0;
@@ -35,9 +36,12 @@
   const visible = (e) => {
     if (e.matches(skipSel) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const r = e.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return false;
+    if (r.width < 2 || r.height < 2 || (r.width <= 2 && r.height <= 2)) return false;
+    // Above or left of the page, where nobody can scroll to: skip links before they get focus, closed drawers, earlier slides
+    if (r.bottom + sy <= 0 || (!rtl && r.right + sx <= 0)) return false;
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const s = S(p);
+      if (s.position === 'fixed' && (r.left >= vw || r.right <= 0 || r.top >= innerHeight)) return false;
       if (s.clipPath !== 'none' && s.position === 'absolute' && P(s.width) <= 1) return false;
       // Text in a nested SVG is checked, and cut to the area that the SVG shows further down
       if (nested(p) && e.matches('text, tspan')) { if (empty(p)) return false; continue; }
@@ -53,6 +57,12 @@
   const ancestors = (e) => { const a = []; for (let p = e.parentElement; p; p = p.parentElement) a.push(p); return a; };
   const scrollerX = (e) => ancestors(e).find((p) => p !== document.body && p !== document.documentElement && /auto|scroll|hidden|clip/.test(S(p).overflowX));
   const layered = (e) => [e, ...ancestors(e)].some((p) => /fixed|sticky/.test(S(p).position));
+  // Drawings of an interface, animated copies of a text: hidden from screen readers, so nobody has to read them.
+  // An open dialog may hide the whole page in the same way, and that part still counts
+  const decor = (e) => {
+    const root = !(e instanceof SVGElement) && e.closest('[aria-hidden=true], [inert]');
+    return !!root && !root.querySelector('h1, main') && !root.matches('main, body') && root.getBoundingClientRect().height < document.documentElement.scrollHeight / 2;
+  };
   const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
   const union = (l) => {
     if (!l.length) return null;
@@ -74,7 +84,10 @@
   const boxLines = (e) => {
     const s = S(e), z = P(s.fontSize);
     // A taller box holds padding or a block, so it is not a plain line of text
-    return [...e.getClientRects()].filter((r) => r.width > 0).map((r) => (s.display === 'inline' && r.height <= z * 1.6 ? toEm(r, z) : r));
+    // Padding on an inline link reaches into the lines above and below without moving them, so it only counts if it is painted.
+    // An icon in that padding is a background image too, but one that doesn't repeat
+    const painted = hasBox(e) && !(rgba(s.backgroundColor)[3] <= 0.02 && s.backgroundRepeat === 'no-repeat' && !P(s.borderLeftWidth));
+    return [...e.getClientRects()].filter((r) => r.width > 0).map((r) => (s.display === 'inline' && (r.height <= z * 1.6 || !painted) ? toEm(r, z) : r));
   };
   // Image replacement: a negative indent or a clipping box with a background image puts every line of the text out of sight
   const replaced = (e, lines) => {
@@ -181,7 +194,19 @@
     }
     const lines = textLines(e); return { e, r: union(lines), lines };
   }).filter((t) => t.r && t.r.width > 0 && (t.e instanceof SVGElement || !replaced(t.e, t.lines)));
-  const hasBox = (e) => { const s = S(e); return rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none' || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02); };
+  const hasBox = (e) => { const s = S(e); return s.display !== 'contents' && ((s.backgroundClip !== 'text' && (rgba(s.backgroundColor)[3] > 0.02 || s.backgroundImage !== 'none')) || (P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02)); };
+  // A box in the same color as what is around it, or one that a mask fades out, has no edge to see, so text can't be too close to it or stick out of it
+  const seenBox = new WeakMap();
+  const distinct = (e) => {
+    if (seenBox.has(e)) return seenBox.get(e);
+    const s = S(e), c = rgba(s.backgroundColor); let is = hasBox(e) && s.maskImage === 'none'; const r = e.getBoundingClientRect();
+    if (is && c[3] > 0.99 && s.backgroundImage === 'none' && s.boxShadow === 'none' && !(P(s.borderLeftWidth) && P(s.borderRightWidth) && rgba(s.borderLeftColor)[3] > 0.02)) {
+      let around = cfg.dark ? [0, 0, 0] : [255, 255, 255];
+      for (const p of ancestors(e)) { const ps = S(p), b = rgba(ps.backgroundColor); const o = p.getBoundingClientRect(); if (ps.display === 'contents' || (p !== document.body && p !== document.documentElement && (o.top > r.top + 1 || o.bottom < r.bottom - 1 || o.left > r.left + 1 || o.right < r.right - 1))) continue; if (ps.backgroundImage !== 'none' || (b[3] > 0 && b[3] <= 0.99)) { around = null; break; } if (b[3] > 0.99) { around = b; break; } }
+      is = !around || [0, 1, 2].some((i) => Math.abs(around[i] - c[i]) > 1);
+    }
+    seenBox.set(e, is); return is;
+  };
   const controls = all.filter((e) => e.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=menuitem], [role=link], [role=option]'));
 
   // 1 Overflow past the viewport
@@ -198,17 +223,55 @@
     if (cfg.sweep) return out;
   }
 
-  for (const { e, r } of texts) {
-    const s = S(e);
-    // 2 Clipped text
-    if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) {
+  // What is painted at nine points of an area, from top to bottom. Decorative layers often ignore the pointer, which would
+  // also hide them from elementsFromPoint, so this sheet turns that off until the overlap check is done
+  const sheet = new CSSStyleSheet(); sheet.replaceSync('* { pointer-events: auto !important; }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  const stacks = (r) => {
+    scrollTo({ left: sx, top: sy + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: 'instant' });
+    const dx = scrollX - sx, dy = scrollY - sy;
+    return [0.1, 0.5, 0.9].flatMap((u) => [0.2, 0.5, 0.8].map((v) => document.elementsFromPoint(r.left + (r.right - r.left) * u - dx, r.top + (r.bottom - r.top) * v - dy)));
+  };
+  // scrollIntoView also moves inner scrollers, so remember them and put them back before screenshots
+  const moved = all.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop]);
+  const putBack = () => { for (const [e, l, t] of moved) { if (e.scrollLeft !== l) e.scrollLeft = l; if (e.scrollTop !== t) e.scrollTop = t; } scrollTo({ left: sx, top: sy, behavior: 'instant' }); };
+  // The background colors of the elements around a text say nothing about a picture or a panel that lies behind it.
+  // Returns the color of such a panel, null if the background can't be known, or undefined if there is nothing in between
+  const media = 'img, svg, canvas, video, iframe, table, textarea';
+  const covers = (p, r) => ['::before', '::after'].some((k) => { const s = getComputedStyle(p, k); return s.content !== 'none' && s.position === 'absolute' && (s.backgroundImage !== 'none' || rgba(s.backgroundColor)[3] > 0.02) && P(s.width) >= r.width && P(s.height) >= r.height; });
+  const behind = (e) => {
+    e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const line = textLines(e).sort((a, b) => b.right - b.left - a.right + a.left)[0];
+    const at = !line ? [] : [0.1, 0.5, 0.9].flatMap((u) => [0.2, 0.5, 0.8].map((v) => document.elementsFromPoint(line.left + (line.right - line.left) * u, line.top + (line.bottom - line.top) * v)));
+    putBack();
+    let seen = false, found;
+    for (const stack of at) {
+      const i = stack.indexOf(e); if (i < 0) continue; seen = true;
+      if (stack.slice(0, i).some((p) => !p.contains(e) && !e.contains(p) && p.textContent.trim() === e.textContent.trim())) return null; // a copy in other colors lies on top
+      for (const p of stack.slice(i)) {
+        const s = S(p), own = p.contains(e), c = rgba(s.backgroundColor);
+        if (!own && !p.checkVisibility({ opacityProperty: true })) continue;
+        if (covers(p, line)) return null;
+        if (own ? s.backgroundImage !== 'none' : p instanceof SVGElement || p.matches('img, canvas, video, iframe') || s.backgroundImage !== 'none' || (c[3] > 0.02 && c[3] <= 0.99)) return null;
+        if (c[3] > 0.99) { if (!own) { if (found && found.join() !== c.join()) return null; found = c; } break; }
+      }
+    }
+    return seen ? found : null;
+  };
+  // line-height: normal has no number, so measure the distance between two lines
+  const lineHeight = (e, lines) => P(S(e).lineHeight) || (([a, b]) => (b ? b - a : P(S(e).fontSize) * 1.2))([...new Set(lines.map((l) => Math.round(l.top)))].sort((a, b) => a - b));
+
+  for (const { e, r, lines } of texts) {
+    const s = S(e), eb = e.getBoundingClientRect(), drawn = decor(e), tall = Math.min(r.bottom, ownClip(e).bottom) - r.top; // without lines that a clamp hides
+    // 2 Clipped text. Only the letters count: a tight line height or a menu inside the element also makes it scrollable
+    if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1 && (r.right > eb.right + 1 || r.left < eb.left - 1)) {
       if (s.textOverflow === 'ellipsis') { if (!e.title && !e.getAttribute('aria-label')) add('clip', 'warn', T('Truncated with an ellipsis, with no title or aria-label for the full text', '省略号截断，但没有 title 或 aria-label 给出全文'), e); }
       else add('clip', 'error', T(`Text is cut off by ${e.scrollWidth - e.clientWidth}px horizontally`, `文字被横向裁掉 ${e.scrollWidth - e.clientWidth}px`), e);
     }
-    if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
+    if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2 && (r.bottom > eb.bottom + 1 || r.top < eb.top - 1) && (s.webkitLineClamp === 'none' || !s.webkitLineClamp)) add('clip', 'error', T(`Text is cut off by ${e.scrollHeight - e.clientHeight}px vertically`, `文字被纵向裁掉 ${e.scrollHeight - e.clientHeight}px`), e);
     // 3 Text outside its container or too close to its edge
-    let box = e; while (box && !hasBox(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
-    if (box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX)) {
+    let box = e; while (box && !distinct(box) && !/auto|scroll/.test(S(box).overflowX)) box = box.parentElement;
+    if (!drawn && box && box !== document.body && box !== document.documentElement && !(e instanceof SVGElement) && !/auto|scroll/.test(S(box).overflowX)) {
       const b = box.getBoundingClientRect();
       const chain = [e, ...ancestors(e).filter((p) => box.contains(p))];
       const hid = chain.some((p) => p !== e && /auto|scroll|hidden|clip/.test(S(p).overflowX)) || (s.display !== 'inline' && /hidden|clip/.test(s.overflowX) && s.textOverflow === 'ellipsis');
@@ -225,7 +288,7 @@
     }
     // 4 Contrast
     const dis = e.closest(':disabled, [aria-disabled=true]');
-    if (!dis) {
+    if (!dis && !drawn) {
       const chain = []; let img = false;
       const svg = e instanceof SVGElement;
       const paint = svg ? svgBackground(e, r) : null;
@@ -246,9 +309,10 @@
         const bg = chain.reverse().reduce((b, c) => over(c, b), base);
         const color = rgba(svg ? s.fill : s.color).slice();
         if (svg) color[3] *= P(s.fillOpacity);
-        const fg = over(color, bg);
-        const k = ratio(fg, bg), z = P(s.fontSize), w = P(s.fontWeight), min = z >= 24 || (z >= 18.66 && w >= 700) ? 3 : 4.5;
-        if (k < min - 0.01) add('contrast', 'error', T(`Contrast is ${k.toFixed(2)}:1, needs ${min}:1`, `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`), e, r);
+        let k = ratio(over(color, bg), bg); const z = P(s.fontSize), w = P(s.fontWeight), min = z >= 24 || (z >= 18.66 && w >= 700) ? 3 : 4.5;
+        const under = k < min - 0.01 && !svg ? behind(e) : undefined;
+        if (under) k = ratio(over(color, under), under);
+        if (under !== null && k < min - 0.01) add('contrast', 'error', T(`Contrast is ${k.toFixed(2)}:1, needs ${min}:1`, `对比度 ${k.toFixed(2)}:1，需要 ${min}:1`), e, r);
       }
     }
     // 5 Font size and page margin
@@ -256,10 +320,11 @@
     if (!cfg.fontSizes.some((f) => Math.abs(f - z) < 0.3)) add('type-scale', 'warn', T(`Font size ${z}px is not on the type scale`, `字号 ${z}px 不在字阶内`), e, r);
     if (!layered(e) && r.left + sx < cfg.margin - 1 && r.left + sx >= 0 && !scrollerX(e) && r.width > 8 && vw < 1000) add('page-margin', 'error', T(`Text is ${Math.round(r.left + sx)}px from the screen edge. The page margin is ${cfg.margin}px`, `文字距屏幕左边 ${Math.round(r.left + sx)}px，页边距应为 ${cfg.margin}px`), e, r);
     // 6 Line length
-    if (e.matches('p, li, dd, blockquote') && r.height > P(s.lineHeight) * 1.6) {
+    if (e.matches('p, li, dd, blockquote') && tall > lineHeight(e, lines) * 1.6) {
+      const lh = lineHeight(e, lines);
       const t = e.innerText || ''; const cjk = (t.match(/[\u3400-\u9fff]/g) || []).length > t.length * 0.3;
       const n = r.width / (z * (cjk ? 1 : 0.5)); if (n > (cjk ? 46 : 90)) add('measure', 'warn', T(`About ${Math.round(n)} characters per line. Keep it under ${cjk ? '45 for Chinese, Japanese or Korean' : '80'}`, `每行约 ${Math.round(n)} 字，${cjk ? '中文宜在 45 字内' : '西文宜在 80 字符内'}`), e, r);
-      if (cjk && r.height > P(s.lineHeight) * 2.6 && P(s.lineHeight) / z < 1.45) add('measure', 'warn', T(`Three or more lines of Chinese, Japanese or Korean text with a line height of only ${(P(s.lineHeight) / z).toFixed(2)}. Use the reading role`, `三行以上的中文行高只有 ${(P(s.lineHeight) / z).toFixed(2)}，用 reading 角色`), e, r);
+      if (cjk && tall > lh * 2.6 && lh / z < 1.45) add('measure', 'warn', T(`Three or more lines of Chinese, Japanese or Korean text with a line height of only ${(lh / z).toFixed(2)}. Use the reading role`, `三行以上的中文行高只有 ${(lh / z).toFixed(2)}，用 reading 角色`), e, r);
     }
   }
 
@@ -272,7 +337,7 @@
     return lines.map(cut).filter((r) => r.right - r.left > 1 && r.bottom - r.top > 1);
   };
   const item = (e, lines, own) => { const l = clipTo(e, lines, own); return { e, lines: l, r: union(l) }; };
-  const items = [...texts.map((t) => item(t.e, t.lines, true)), ...controls.map((e) => item(e, boxLines(e)))].filter((i) => i.r && !layered(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
+  const items = [...texts.map((t) => item(t.e, t.lines, true)), ...controls.map((e) => item(e, boxLines(e)))].filter((i) => i.r && !layered(i.e) && !decor(i.e)).slice(0, 1800).sort((a, b) => a.r.top - b.r.top);
   const common = (a, b) => ({ w: Math.min(a.right, b.right) - Math.max(a.left, b.left), h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
   const meets = (o) => o.w > 2 && o.h > 4;
   const parts = (x) => glyphs.get(x.e) || x.lines;
@@ -293,10 +358,7 @@
     return same === 4 || (same === 3 && /hidden|clip/.test(S(upper).overflowX + S(upper).overflowY));
   };
   const collides = (a, b, r) => {
-    scrollTo({ left: sx, top: sy + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: 'instant' });
-    const dx = scrollX - sx, dy = scrollY - sy;
-    for (const u of [0.1, 0.5, 0.9]) for (const v of [0.2, 0.5, 0.8]) {
-      const stack = document.elementsFromPoint(r.left + (r.right - r.left) * u - dx, r.top + (r.bottom - r.top) * v - dy);
+    for (const stack of stacks(r)) {
       const i = stack.indexOf(a), j = stack.indexOf(b);
       if (i < 0 || j < 0) { if ((i < 0 && sliced(a)) || (j < 0 && sliced(b))) continue; return true; }
       const [top, under] = i < j ? [a, b] : [b, a], upper = branch(top, under);
@@ -305,9 +367,20 @@
     }
     return false;
   };
-  // Decorative layers often ignore the pointer, which would also hide them from elementsFromPoint
-  const sheet = new CSSStyleSheet(); sheet.replaceSync('* { pointer-events: auto !important; }');
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  // A link without text that is stretched over a card, a picture link with a button in its corner, a field with a button inside:
+  // the small item lies within the large one on purpose, as long as it can be seen and, if it is a control, used
+  const holds = (big, small) => {
+    if (!controls.includes(big.e) || texts.some((t) => big.e.contains(t.e))) return false;
+    if (small.r.left < big.r.left - 1 || small.r.right > big.r.right + 1 || small.r.top < big.r.top - 1 || small.r.bottom > big.r.bottom + 1) return false;
+    return stacks(small.r).every((stack) => {
+      const i = stack.indexOf(big.e), j = stack.indexOf(small.e); if (i < 0 || j < 0 || j < i) return true;
+      return !controls.includes(small.e) && !stack.slice(0, j).some((p) => big.e.contains(p) && S(p).mixBlendMode === 'normal' && p.checkVisibility({ opacityProperty: true }) && (p.matches('img, video, canvas') || rgba(S(p).backgroundColor)[3] > 0.5 || S(p).backgroundImage !== 'none'));
+    });
+  };
+  const block = (e) => { while (e.parentElement && S(e).display === 'inline') e = e.parentElement; return e; };
+  // Neighbors in one line of text touch, and a copy of a text in exactly the same place changes nothing for the reader
+  const flows = (a, b, o) => o.w <= 4 && S(a.e).display === 'inline' && S(b.e).display === 'inline' && block(a.e) === block(b.e);
+  const copy = (a, b) => ['left', 'top', 'right', 'bottom'].every((k) => Math.abs(a.r[k] - b.r[k]) <= 1) && a.e.textContent.trim() === b.e.textContent.trim();
   let hits = 0;
   for (let i = 0; i < items.length && hits < 12; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
@@ -317,7 +390,7 @@
     if (meets(whole)) {
       const svg = glyphs.has(a.e) || glyphs.has(b.e);
       const shared = parts(a).flatMap((x) => parts(b).map((y) => ({ ...common(x, y), r: intersect(x, y) }))).filter(meets).sort((p, q) => q.w * q.h - p.w * p.h).find((o) => svg || collides(a.e, b.e, o.r));
-      if (!shared) continue;
+      if (!shared || (!svg && (flows(a, b, shared) || copy(a, b) || holds(a, b) || holds(b, a)))) continue;
       const { w, h } = svg ? whole : shared;
       const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue;
       add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break;
@@ -326,8 +399,7 @@
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== sheet);
   scrollTo({ left: sx, top: sy, behavior: 'instant' });
 
-  // 8 Hit areas. scrollIntoView also moves inner scrollers, so remember them and put them back before screenshots
-  const moved = all.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop]);
+  // 8 Hit areas
   // An inline link around a picture is only one line high, but the whole picture can be clicked
   const hit = (e) => { const own = e.getBoundingClientRect(); return S(e).display !== 'inline' ? own : union([own, ...[...e.querySelectorAll('*')].filter((c) => (c.matches('img, svg, video, canvas') || !/inline$|contents|none/.test(S(c).display)) && visible(c)).map((c) => c.getBoundingClientRect())]); };
   for (const e of controls) {
@@ -342,8 +414,7 @@
     const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });
     if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: T(`Hit area is ${Math.round(r.width)}×${Math.round(r.height)}px, needs ${need}×${need}px`, `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`), el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }
   }
-  for (const [e, l, t] of moved) { if (e.scrollLeft !== l) e.scrollLeft = l; if (e.scrollTop !== t) e.scrollTop = t; }
-  window.scrollTo(sx, sy);
+  putBack();
 
   // Content hidden to the right of a sideways-scrolling container
   for (const e of all) {
@@ -354,9 +425,18 @@
     add('hidden-scroll', 'warn', hid <= 24 ? T(`Content is ${Math.round(hid)}px wider than its container, so the right edge is cut off`, `内容比容器宽 ${Math.round(hid)}px，右边缘被切掉`) : T(`${Math.round(hid)}px can only be seen by scrolling sideways${cols.length ? `. Hidden columns: ${cols.join(', ')}` : ''}`, `要横向滚动才能看到 ${Math.round(hid)}px${cols.length ? `，被藏住的列：${cols.join('、')}` : ''}`), e);
   }
 
-  // 9 Alignment: siblings whose left or top edges are a few pixels apart
+  // 9 Alignment: siblings whose left or top edges are a few pixels apart, if anyone can see those edges.
+  // Links and code in running text sit wherever the text puts them
+  const edge = (c) => { const l = texts.filter((t) => c.contains(t.e)).map((t) => t.r.left); return { box: distinct(c) || c.matches(media), text: l.length ? Math.min(...l) : null }; };
+  const apart = (a, b, max) => {
+    if (Math.abs(a.r.left + a.r.right - b.r.left - b.r.right) <= 2) return false; // both centered
+    const p = edge(a.c), q = edge(b.c), d = p.text === null || q.text === null ? null : Math.abs(p.text - q.text);
+    if (d !== null && d <= 0.75) return false; // a highlighted line reaches further out, but its text lines up
+    return p.box || q.box || (d !== null && d < max);
+  };
+  const level = (a, b) => Math.abs(a.r.top + a.r.bottom - b.r.top - b.r.bottom) <= 2;
   for (const p of [document.body, ...all]) {
-    const kids = [...p.children].filter((c) => all.includes(c) && !/absolute|fixed/.test(S(c).position) && !(c instanceof SVGElement));
+    const kids = [...p.children].filter((c) => all.includes(c) && !/absolute|fixed/.test(S(c).position) && S(c).display !== 'inline' && !(c instanceof SVGElement) && !decor(c));
     if (kids.length < 2 || /table-row|table|inline/.test(S(p).display)) continue;
     const rects = kids.map((c) => ({ c, r: c.getBoundingClientRect(), sig: c.tagName + '.' + (c.classList[0] || '') }));
     const ps = S(p), center = /center|baseline|end/.test(ps.alignItems);
@@ -364,8 +444,8 @@
       const a = rects[i - 1], b = rects[i], same = a.sig === b.sig;
       const stacked = b.r.top >= a.r.bottom - 1, side = b.r.left >= a.r.right - 1 && b.r.top < a.r.bottom;
       const dx = Math.abs(a.r.left - b.r.left), dy = Math.abs(a.r.top - b.r.top);
-      if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center)) add('align', 'error', T(`Left edge is ${dx.toFixed(1)}px off from the item above`, `左缘与上一项相差 ${dx.toFixed(1)}px`), b.c);
-      if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4)) add('align', 'error', T(`Top edge is ${dy.toFixed(1)}px off from the item to its left`, `顶边与左侧一项相差 ${dy.toFixed(1)}px`), b.c);
+      if (stacked && dx > 0.75 && dx < (same ? 24 : 4) && !(/flex/.test(ps.display) && center) && apart(a, b, same ? 24 : 4)) add('align', 'error', T(`Left edge is ${dx.toFixed(1)}px off from the item above`, `左缘与上一项相差 ${dx.toFixed(1)}px`), b.c);
+      if (side && !center && !/center|end/.test(S(b.c).alignSelf) && dy > 0.75 && dy < (same ? 16 : 4) && !level(a, b)) add('align', 'error', T(`Top edge is ${dy.toFixed(1)}px off from the item to its left`, `顶边与左侧一项相差 ${dy.toFixed(1)}px`), b.c);
       if (side && same && hasBox(a.c) && hasBox(b.c) && dy <= 0.75) { const dh = Math.abs(a.r.height - b.r.height); if (dh > 0.75 && dh < 24) add('align', 'warn', T(`Height differs by ${dh.toFixed(1)}px from the similar container beside it`, `同排同类容器高度相差 ${dh.toFixed(1)}px`), b.c); }
     }
   }
@@ -401,12 +481,22 @@
     if (rad && !s.borderTopLeftRadius.includes('%') && rad < Math.min(rr.width, rr.height) / 2 && !cfg.radii.some((x) => Math.abs(x - rad) < 0.6 || Math.abs(x - 1 - rad) < 0.1)) add('radius', 'warn', T(`Corner radius ${rad}px is not on the scale`, `圆角 ${rad}px 不在圆角阶内`), e);
   }
 
+  // innerText is empty while content-visibility:auto skips an element, so fall back to the text that is not hidden
+  const spoken = (e) => {
+    const t = (e.innerText || '').trim(); if (t) return t;
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim() && !n.parentElement.matches('script, style') && n.parentElement.checkVisibility({ visibilityProperty: true })) return n.data.trim();
+    return '';
+  };
+
   // 11 Hierarchy
-  const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName)).map((e) => ({ e, l: +e.tagName[1], z: P(S(e).fontSize) }));
+  // Headings for screen readers only are part of the outline too, but they have no size to compare
+  const hs = [...document.body.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[aria-hidden=true]')).map((e) => ({ e, l: +e.tagName[1], z: P(S(e).fontSize), seen: texts.some((t) => e.contains(t.e)) }));
   const h1 = hs.filter((h) => h.l === 1);
   if (h1.length !== 1) add('hierarchy', 'error', T(`The page needs exactly one h1. Found: ${h1.length}`, `页面有 ${h1.length} 个 h1，应当只有 1 个`), h1[1]?.e);
   for (let i = 1; i < hs.length; i++) if (hs[i].l > hs[i - 1].l + 1) add('hierarchy', 'warn', T(`Headings jump from h${hs[i - 1].l} to h${hs[i].l}`, `标题从 h${hs[i - 1].l} 跳到 h${hs[i].l}`), hs[i].e);
-  for (const h of hs) { const up = hs.filter((o) => o.l < h.l).sort((a, b) => a.z - b.z)[0]; if (up && h.z > up.z + 0.5) add('hierarchy', 'error', T(`h${h.l} (${h.z}px) is larger than h${up.l} (${up.z}px)`, `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`), h.e); }
+  // Compare a heading with the one it belongs to. A small section label elsewhere on the page says nothing about it
+  for (const [i, h] of hs.entries()) { const up = hs.slice(0, i).findLast((o) => o.l < h.l); if (up?.seen && h.seen && h.z > up.z + 0.5) add('hierarchy', 'error', T(`h${h.l} (${h.z}px) is larger than h${up.l} (${up.z}px)`, `h${h.l}（${h.z}px）比 h${up.l}（${up.z}px）还大`), h.e); }
   const prim = rgba(cfg.primary).join();
   const pri = controls.filter((e) => rgba(S(e).backgroundColor).join() === prim && !e.closest('dialog, [role=dialog]') && !e.matches('[role=tab], [aria-current], [aria-pressed], [aria-selected]'));
   if (pri.length > cfg.maxPrimary) add('hierarchy', 'warn', T(`Primary buttons on the page: ${pri.length}. Maximum: ${cfg.maxPrimary}`, `同一页有 ${pri.length} 个主按钮，最多 ${cfg.maxPrimary} 个`), pri[1]);
@@ -414,9 +504,8 @@
   if (combos.size > 9) add('hierarchy', 'warn', T(`${combos.size} combinations of font size and weight blur the hierarchy`, `用了 ${combos.size} 种字号与字重组合，层级会变乱`), null);
 
   // 12 White space
-  const media = 'img, svg, canvas, video, iframe, table, textarea';
   for (const e of all) {
-    if (e instanceof SVGElement || !hasBox(e) || e.matches(`${media}, input, select, button, a, tr, td, th, nav, aside, header`)) continue;
+    if (e instanceof SVGElement || !distinct(e) || decor(e) || e.matches(`${media}, input, select, button, a, tr, td, th, nav, aside, header`)) continue;
     const r = e.getBoundingClientRect(); if (r.width < 160 || r.height < 160 || r.width > vw * 0.98) continue;
     const inner = [...e.querySelectorAll('*')].filter((c) => (ownText(c) || c.matches(`${media}, input, select, button`)) && all.includes(c)).map((c) => (c.matches(media) || !ownText(c) ? c.getBoundingClientRect() : textRect(c))).filter(Boolean);
     if (!inner.length) continue;
@@ -425,15 +514,17 @@
     const g = P(S(e).rowGap), pad = P(S(e).paddingTop); if (pad > 0 && g > pad * 1.6) add('whitespace', 'warn', T(`The ${g}px gap inside the group is larger than the ${pad}px padding around it, which breaks the grouping`, `组内间距 ${g}px 大于容器内边距 ${pad}px，分组关系会反`), e);
   }
   if (vw >= 1000) {
-    const xs = [...texts.map((t) => t.r), ...all.filter((e) => e.matches(media)).map((e) => e.getBoundingClientRect())].filter((r) => r.right <= vw + 1);
+    const xs = [...texts.map((t) => t.r), ...all.filter((e) => e.matches(media)).map((e) => e.getBoundingClientRect())].filter((r) => r.right <= vw + 1 && r.left >= -1);
     if (xs.length) { const L = Math.min(...xs.map((r) => r.left)), Rr = vw - Math.max(...xs.map((r) => r.right)); if (Math.abs(Rr - L) > vw * 0.22) add('whitespace', 'warn', T(`Empty space is ${Math.round(L)}px on the left and ${Math.round(Rr)}px on the right, so the page leans to one side`, `内容左侧留白 ${Math.round(L)}px、右侧 ${Math.round(Rr)}px，重心偏向一边`), null); }
   }
 
   // 13 Images and accessible names
   for (const i of document.images) if (visible(i) && i.complete && !i.naturalWidth) add('broken', 'error', T('Image did not load', '图片加载失败'), i);
-  for (const i of document.images) if (!i.hasAttribute('alt')) add('a11y', 'error', T('Image has no alt', '图片缺少 alt'), i);
-  for (const e of controls) {
-    const t = (e.innerText || '').trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.value && e.matches('[type=submit],[type=button]') || e.querySelector('img[alt]:not([alt=""]), svg title') || (e.labels && e.labels.length) || e.closest('label');
+  const told = (e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[aria-hidden=true]');
+  const pixel = (i) => { const r = i.getBoundingClientRect(); return r.width <= 2 && r.height <= 2; };
+  for (const i of document.images) if (!i.hasAttribute('alt') && told(i) && !pixel(i) && !i.matches('[aria-label], [aria-labelledby], [title], [role=presentation], [role=none]')) add('a11y', 'error', T('Image has no alt', '图片缺少 alt'), i);
+  for (const e of controls.filter(told)) {
+    const t = spoken(e) || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.value && e.matches('[type=submit],[type=button]') || e.querySelector('img[alt]:not([alt=""]), svg title, [aria-label]:not([aria-label=""])') || (e.labels && e.labels.length) || e.closest('label');
     if (!t) add('a11y', 'error', e.matches('input, select, textarea') ? T('Input has no label', '输入控件没有标签') : T('Control has no accessible name', '控件没有可访问名称'), e);
   }
   return out;
