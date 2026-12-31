@@ -1,7 +1,7 @@
 {
   "name": "davinci-ui",
   "displayName": "daVinci UI",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "Have your coding agent build UI that follows established design guidelines: it works from the ones Apple, Google, Microsoft and IBM publish, checks the result in a real browser, and keeps fixing until the check reports zero errors.",
   "author": { "name": "Leo1968", "url": "https://github.com/Leo1968" },
   "homepage": "https://github.com/Leo1968/daVinci-ui",
