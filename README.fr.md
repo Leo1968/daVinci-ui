@@ -4,6 +4,10 @@
 
 **Votre agent de code crée des interfaces conformes aux règles de design : il s’appuie sur les guides publiés par Apple, Google, Microsoft et IBM, vérifie le résultat dans un vrai navigateur et corrige jusqu’à ce que la vérification ne signale plus aucune erreur.**
 
+<img src="docs/four-systems.png" width="800" alt="La même page de réservation de vols en quatre versions, selon Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 et IBM Carbon. Les vols et les prix sont identiques ; la navigation, la densité, les angles et les états sélectionnés changent">
+
+Une même page de réservation fictive, réalisée quatre fois avec les guides inclus dans daVinci. Aucune version ne présente d’erreur à la vérification de daVinci, sur trois largeurs, en thème clair et sombre. Les captures ont été faites sur un Mac : la page Fluent s’affiche donc avec une police système au lieu de Segoe UI. [Voir les pages ou les vérifier vous-même](docs/four-systems/README.md).
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
   <img src="docs/check.gif" width="800" alt="daVinci vérifie deux fois la même page de commandes. Avant : 26 sur 100 et 40 erreurs, la navigation, les cartes et le tableau sortent de l’écran du téléphone. Après : 100 sur 100 et 0 erreur, chaque commande est lisible">

@@ -4,6 +4,10 @@
 
 **Tu agente de programación crea interfaces que cumplen las normas de diseño: se basa en las guías publicadas por Apple, Google, Microsoft e IBM, revisa el resultado en un navegador real y corrige hasta que la revisión no detecta ningún error.**
 
+<img src="docs/four-systems.png" width="800" alt="La misma página de reserva de vuelos en cuatro versiones, según Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2 e IBM Carbon. Los vuelos y los precios son iguales; cambian la navegación, la densidad, las esquinas y los estados seleccionados">
+
+Una misma página de reservas ficticia, hecha cuatro veces con las guías incluidas en daVinci. Ninguna versión tiene errores en la revisión de daVinci, en tres anchos y con tema claro y oscuro. Las capturas se hicieron en un Mac, así que la página de Fluent usa una fuente del sistema en lugar de Segoe UI. [Mira las páginas o revísalas tú mismo](docs/four-systems/README.md).
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
   <img src="docs/check.gif" width="800" alt="daVinci revisa dos veces la misma página de pedidos. Antes: 26 sobre 100 y 40 errores, con la navegación, las tarjetas y la tabla fuera de la pantalla del teléfono. Después: 100 sobre 100 y 0 errores, con todos los pedidos legibles">

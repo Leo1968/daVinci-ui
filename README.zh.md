@@ -4,6 +4,10 @@
 
 **让编程助手做出合规范的界面：依据 Apple、Google、微软和 IBM 的公开设计规范来写，在真实浏览器里检查，一直改到检查零报错。**
 
+<img src="docs/four-systems.png" width="800" alt="同一个订机票页面的四个版本，分别按 Apple Human Interface Guidelines、Google Material Design 3、Microsoft Fluent 2 和 IBM Carbon 制作。航班和价格相同，导航、排版密度、圆角和选中样式各不相同">
+
+同一个虚构的订机票页面，按 daVinci 里的四套规范各做一版。每一版在三个宽度和明暗两种主题下，daVinci 都没有查出错误。截图在 Mac 上拍摄，所以微软版显示的是系统字体，不是 Segoe UI。[查看页面，或自己检查一遍](docs/four-systems/README.md)。
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Leo1968/daVinci-ui/main/docs/before-after.png">
   <img src="docs/check.gif" width="800" alt="daVinci 把同一个订单页检查了两次。修改前 26 分、40 个错误，导航、卡片和表格都超出手机屏幕；修改后 100 分、0 个错误，每个订单都能看清">
