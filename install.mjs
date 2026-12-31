@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Installs the daVinci agent and its skill into Claude Code, Codex, Muse Code, Antigravity, Kimi Code and Qwen Code.
 // Usage: node install.mjs [--tool claude,codex,muse,antigravity,kimi,qwen|all] [--project folder] [--dry-run] [--uninstall] [--force] [--lang en|zh]
+// Or: node install.mjs check <URL or file>... scores a page and shows what to fix.
 // By default it installs for the current user, only into tools found on this machine.
 // --project installs into one project instead. Messages are in English, or in Chinese on a Chinese system.
 import fs from 'node:fs';
@@ -9,6 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+// `check` scores a page and installs nothing
+if (process.argv[2] === 'check') {
+  if (!process.argv.includes('--lang')) process.env.DS_LANG ??= process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
+  await import('./skills/frontend-ui-design-system/scripts/audit.mjs'); // ends the process itself
+}
 const SKILL = 'frontend-ui-design-system', AGENT = 'davinci', OLD_AGENT = 'daVinci', MARK = 'davinci-ui';
 const TOOLS = { claude: 'Claude Code', codex: 'Codex', muse: 'Muse Code', antigravity: 'Antigravity', kimi: 'Kimi Code', qwen: 'Qwen Code' };
 
@@ -20,7 +26,7 @@ const need = (k, v) => { if (!v || v.startsWith('--')) { console.error(T(`--${k}
 if (at >= 0) need('lang', locale);
 const o = {};
 for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (['tool', 'project'].includes(k)) o[k] = need(k, argv[++i]); else if (['dry-run', 'uninstall', 'force', 'help'].includes(k)) o[k] = true; else { console.error(T(`Unknown option: ${argv[i]}`, `不认识的参数：${argv[i]}`)); process.exit(2); } }
-if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 5).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
+if (o.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 6).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 const home = os.homedir(); const project = o.project && path.resolve(o.project);
 if (project && !fs.existsSync(project)) { console.error(T(`Folder not found: ${project}`, `目录不存在：${project}`)); process.exit(2); }

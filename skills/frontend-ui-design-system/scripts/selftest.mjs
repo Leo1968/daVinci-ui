@@ -1,42 +1,51 @@
 #!/usr/bin/env node
 // Self-test: the good sample must have no errors in all four presets, and the broken sample must trigger every kind of problem. Usage: node selftest.mjs
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { loadPreset } from './lib/preset.mjs';
 import { build } from './build-tokens.mjs';
+import { normalize } from './lib/check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)); const skill = path.join(here, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-selftest-')); let bad = 0;
 const say = (ok, m) => { console.log(T(`${ok ? 'pass' : 'FAIL'}  ${m}`, `${ok ? '通过' : '失败'}  ${m}`)); if (!ok) bad++; };
-const audit = (dir, f) => { const r = spawnSync(process.execPath, [path.join(here, 'audit.mjs'), f, '--design', 'DESIGN.md', '--out', 'out'], { cwd: dir, encoding: 'utf8', env: process.env }); if (r.status === 2 || r.status === null) { console.error(r.stderr || r.stdout); process.exit(2); } return JSON.parse(fs.readFileSync(path.join(dir, 'out/report.json'), 'utf8')); };
-for (const id of ['apple', 'material', 'fluent', 'carbon']) {
+const node = (cwd, ...args) => new Promise((done) => { const p = spawn(process.execPath, args, { cwd }); let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; }); p.on('close', (status) => done({ status, out })); });
+const read = (dir, out) => JSON.parse(fs.readFileSync(path.join(dir, out, 'report.json'), 'utf8'));
+const audit = async (dir, f) => { const out = `out-${f}`; const r = await node(dir, path.join(here, 'audit.mjs'), f, '--design', 'DESIGN.md', '--out', out, '--lang', lang); if (r.status === 2 || r.status === null) { console.error(r.out); process.exit(2); } return read(dir, out); };
+// Each audit starts its own browser, so run them side by side
+await Promise.all(['apple', 'material', 'fluent', 'carbon'].map(async (id) => {
   const dir = path.join(tmp, id); fs.mkdirSync(dir);
   const p = loadPreset(id, lang); fs.writeFileSync(path.join(dir, 'DESIGN.md'), p.front + p.body);
   const b = build({ design: path.join(dir, 'DESIGN.md'), out: path.join(dir, 'design'), tailwind: null });
   say(!b.contrast.some((c) => c.kind === 'text'), T(`${id}: all text colors reach 4.5:1 in light and dark`, `${id}：明暗两套文字配色全部达到 4.5:1`));
   fs.copyFileSync(path.join(skill, 'assets/base.css'), path.join(dir, 'design/base.css'));
   for (const f of ['good.html', 'broken.html']) fs.copyFileSync(path.join(here, 'selftest', f), path.join(dir, f));
-  const g = audit(dir, 'good.html');
+  const g = await audit(dir, 'good.html');
   say(g.errors === 0, T(`${id}: good sample, errors ${g.errors}, warnings ${g.warnings}`, `${id}：合格样例 ${g.errors} 个错误、${g.warnings} 个提醒`));
   g.findings.forEach((x) => console.log(`        ${x.level} [${x.rule}] ${x.msg} ${x.el} ${x.at.join(' ')}`));
-}
-const broken = audit(path.join(tmp, 'carbon'), 'broken.html').findings;
+}));
+const cdir = path.join(tmp, 'carbon');
+// SVG text is judged against the shapes painted behind it, not against the page background
+const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
+fs.writeFileSync(path.join(cdir, 'svg-good.html'), svg('#fff')); fs.writeFileSync(path.join(cdir, 'svg-bad.html'), svg('#222'));
+// Two versions in one place. A before/after slider shows one of them at each point, but the same layers without a background, or a card in the wrong place, do hide text
+const wipe = (id, top, under = '') => `<div class="wipe" id="${id}"><div class="layer" style="${under}"><p class="${id}-a">Plan for the spring launch</p></div><div class="layer" style="${top}"><p class="${id}-b">Plan for the autumn launch</p></div></div>`;
+const WIPES = { clip: [false, 'background:#fff;clip-path:inset(-8px -8px -8px 30%);pointer-events:none'], shape: [false, 'clip-path:polygon(70% 0,100% 0,100% 100%,70% 100%)', 'clip-path:inset(0 30% 0 0)'], width: [false, 'background:#fff;right:auto;width:120px;overflow:hidden;white-space:nowrap'], slide: [false, 'background:#fff'], clear: [true, 'clip-path:inset(0 0 0 30%)'], faded: [true, 'background:#fff;opacity:.5'], card: [true, 'background:#fff;left:40px;right:auto;bottom:auto;width:200px'], drop: [true, 'background:#fff;bottom:auto;height:30px'] };
+fs.writeFileSync(path.join(cdir, 'wipe.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>wipe</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"><style>.wipe{position:relative;height:96px;width:300px;margin-top:400px}.layer{position:absolute;inset:0}.layer p{margin:0;padding:16px}</style></head><body><main class="ds-page"><h1 class="ds-headline">Layers</h1>${Object.entries(WIPES).map(([id, [, ...s]]) => wipe(id, ...s)).join('')}</main></body></html>`);
+const [brokenReport, wipeReport, ...svgReports] = await Promise.all(['broken.html', 'wipe.html', 'svg-good.html', 'svg-bad.html'].map((f) => audit(cdir, f)));
+for (const [id, [want]] of Object.entries(WIPES)) say(wipeReport.findings.some((x) => x.rule === 'overlap' && x.el.includes(`p.${id}-`)) === want, want ? T(`stacked text is reported when both show or one is hidden by accident: ${id}`, `两层文字都露出或被意外盖住时会报：${id}`) : T(`stacked text is not reported when one layer replaces the other: ${id}`, `一层替换另一层时不误报：${id}`));
+const broken = brokenReport.findings;
 const got = new Set(broken.map((f) => f.rule));
 const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
 for (const r of want) say(got.has(r), T(`broken sample triggers ${r}`, `缺陷样例抓到 ${r}`));
 // Real problems next to the cases that good.html must not report: absolute text over text, the second line of a wrapped link, the visible part of truncated text, text in an inline element that ignores overflow, text (also of a child) that runs out of a box clipped on the other axis, a truncated line or a scrolling text wider than its card, text in a nested SVG, half-cut text on a background image
 for (const [r, el] of [['overlap', 'div.over > span'], ['overlap', 'div.cover > span'], ['overlap', 'div.trunc > p'], ['overlap', 'div.inl > b'], ['spill', 'div.runs'], ['spill', 'div.clipx > p'], ['spill', 'div.out > p'], ['spill', 'div.own > p'], ['contrast', 'text.dim'], ['overlap', 'text.under'], ['clip', 'p.cut']]) say(broken.some((f) => f.rule === r && `${f.el} ${f.msg}`.includes(el)), T(`broken sample triggers ${r} on ${el}`, `缺陷样例在 ${el} 上抓到 ${r}`));
-// SVG text is judged against the shapes painted behind it, not against the page background
-const cdir = path.join(tmp, 'carbon');
-const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
-for (const [f, fill, want] of [['svg-good.html', '#fff', false], ['svg-bad.html', '#222', true]]) {
-  fs.writeFileSync(path.join(cdir, f), svg(fill));
-  say(audit(cdir, f).findings.some((x) => x.rule === 'contrast') === want, want ? T('dark SVG text on a dark shape is reported', 'SVG 深色底上的深色文字会报对比度') : T('white SVG text on a dark shape is not reported', 'SVG 深色底上的白字不误报'));
-}
+for (const [i, want] of [[0, false], [1, true]]) say(svgReports[i].findings.some((x) => x.rule === 'contrast') === want, want ? T('dark SVG text on a dark shape is reported', 'SVG 深色底上的深色文字会报对比度') : T('white SVG text on a dark shape is not reported', 'SVG 深色底上的白字不误报'));
 // The linter skips build output by whole folder name only
 const lint = (cwd, target) => spawnSync(process.execPath, [path.join(here, 'lint-tokens.mjs'), target, '--design', path.join(cdir, 'DESIGN.md')], { cwd, encoding: 'utf8' }).status;
 const ldir = path.join(tmp, 'build', 'app');
@@ -64,5 +73,29 @@ for (const [f, code, want, en, zh] of [
   say(lint(cdir, f) === want, T(`linter reports ${en}`, `lint：${zh}`));
 }
 say(lint(cdir, path.join(ldir, 'src')) === 1, T('linter ignores folder names above an outside target', 'lint 不受目标上级目录名影响'));
+// check: any page, without a DESIGN.md, under a content security policy that blocks eval and inline scripts
+const page = (style, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>body{margin:0;padding:40px;font:16px/24px sans-serif;color:#222;background:#fff}h1{font-size:28px;line-height:36px;margin:0 0 16px}main{max-width:720px;margin:0 auto}${style}</style></head><body><main><h1>Orders</h1>${body}</main></body></html>`;
+const LINE = '<p>These orders are open. Each one shows the customer, the ship date and the amount.</p>'; // one full line, so the page doesn't lean to the left
+const PAGES = { '/good': page('', LINE), '/bad': page('.a{color:#ccc;font-size:21px}.b{width:1600px;background:#eee;padding:16px}', LINE + '<p class="a">Too pale</p><div class="b">Too wide</div>') };
+const server = http.createServer((q, r) => { r.writeHead(PAGES[q.url] ? 200 : 404, { 'content-type': 'text/html', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" }); r.end(PAGES[q.url] ?? 'none'); });
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const host = `127.0.0.1:${server.address().port}`; const kdir = path.join(tmp, 'check'); fs.mkdirSync(kdir);
+const check = (dir, out, ...args) => node(dir, path.join(here, 'audit.mjs'), 'check', ...args, '--out', out, '--lang', 'en');
+const [good, bad1, gone, typo, own, foreign, two] = await Promise.all([
+  check(kdir, 'good', `${host}/good`), check(kdir, 'bad', `${host}/bad`), check(kdir, 'gone', `${host}/gone`), check(kdir, 'typo', `${host}/good`, '--sytem', 'apple'),
+  check(cdir, 'own', 'good.html'), check(cdir, 'foreign', 'good.html', '--system', 'apple'), check(kdir, 'two', `${host}/good`, `${host}/bad`),
+]);
+server.close();
+const badReport = read(kdir, 'bad'), badText = fs.readFileSync(path.join(kdir, 'bad/report.md'), 'utf8');
+say(good.status === 0 && read(kdir, 'good').score === 100, T('check gives a clean page 100 and exits with 0', 'check：干净页面得 100 分，退出码 0'));
+say(bad1.status === 1 && badReport.score < 90 && ['contrast', 'overflow', 'type-scale'].every((r) => badReport.pages[0].rules.some((x) => x.rule === r && x.fix)), T('check lowers the score, exits with 1 and gives a fix for each fault', 'check：有错误时扣分、退出码 1，每类问题都有修复建议'));
+say(badReport.pages[0].shots.length === 3 && badReport.pages[0].shots.every((x) => x.marked && fs.existsSync(path.join(kdir, 'bad', x.marked)) && badText.includes(`](${x.marked})`)), T('check marks the faults in a screenshot at each width', 'check：每个宽度都有标注截图'));
+say(!/--ds-|\.ds-/.test(badText + bad1.out), T('check gives fixes that need no daVinci tokens', 'check：修复建议不依赖 daVinci 变量'));
+say(gone.status === 2 && /404/.test(gone.out), T('check gives no score to an error page', 'check：错误页不评分'));
+say(typo.status === 2 && /--sytem/.test(typo.out), T('check rejects an unknown option', 'check：拒绝不认识的参数'));
+say(own.status === 0 && read(cdir, 'own').against.endsWith('DESIGN.md'), T('check uses the DESIGN.md next to a local file', 'check：本地文件采用旁边的 DESIGN.md'));
+say(read(cdir, 'foreign').against === 'Apple HIG', T('check --system overrides DESIGN.md', 'check：--system 优先于 DESIGN.md'));
+say(read(kdir, 'two').score === Math.round((100 + badReport.score) / 2), T('check averages the scores of several pages', 'check：多个页面取平均分'));
+for (const [from, to] of [['example.com/a', 'https://example.com/a'], ['localhost:3000', 'http://localhost:3000'], ['http://a.test', 'http://a.test'], ['missing.html', 'missing.html']]) say(normalize(from) === to, T(`check opens ${from} as ${to}`, `check：${from} 按 ${to} 打开`));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? T(`\nFailed: ${bad}`, `\n${bad} 项失败`) : T('\nAll passed', '\n全部通过')); process.exit(bad ? 1 : 0);

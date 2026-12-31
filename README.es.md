@@ -8,6 +8,16 @@
 
 A la izquierda, una página de ejemplo con fallos comunes puestos a propósito; a la derecha, la misma página rehecha con IBM Carbon. Las cifras son de la revisión del propio daVinci, en tres anchos y con tema claro y oscuro. Los recuadros rojos son los errores que encontró en el teléfono. [Pruébalo tú mismo](docs/example/README.md).
 
+## Revisar cualquier página
+
+```bash
+npx davinci-ui-agent check example.com
+```
+
+Abre la página con anchos de escritorio, tableta y teléfono, y da una puntuación sobre 100, qué corregir y capturas con los fallos marcados en rojo. No hace falta `DESIGN.md`, cuenta ni modelo de IA. De forma predeterminada, un tamaño de letra, un espaciado o un radio solo cuenta como fallo si ninguno de los cuatro sistemas lo usa. Añade `--system apple`, `material`, `fluent` o `carbon` para comparar con uno solo.
+
+También admite `localhost:3000` y archivos HTML, y sigue el `DESIGN.md` de tu proyecto si existe. El informe y las capturas se guardan en `davinci-check/`. La puntuación abarca lo que un script puede medir, no si el diseño es bueno. Todas las opciones: `npx davinci-ui-agent check --help`. Este comando necesita Node.js 20 o posterior, y Chrome, Edge o el Chromium de Playwright.
+
 ## Instalación
 
 **Claude Code**

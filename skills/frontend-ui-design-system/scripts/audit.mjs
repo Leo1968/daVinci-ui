@@ -3,6 +3,7 @@
 // Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--themes light,dark]
 //       [--viewports desktop=1440x900,tablet=834x1112,phone=390x844] [--wait selector] [--storage state.json]
 //       [--ignore rule,rule] [--max-primary 1]
+// Or: node audit.mjs check <file or URL>... scores any page, with no DESIGN.md needed. See lib/check.mjs
 // Exit codes: 0 no errors, 1 errors found, 2 bad environment or arguments.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,31 +12,41 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { findDesign, loadDesign, px, checkPairs } from './lib/design.mjs';
+import { USAGE, badOption, baseline, hints, isLocal, normalize, report } from './lib/check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
+const check = argv[0] === 'check' && !!argv.shift();
+if (check && (!argv.length || argv.includes('--help') || argv.includes('-h'))) { console.log(USAGE); process.exit(argv.length ? 0 : 2); }
 const opt = {}; const targets = [];
 for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else targets.push(argv[i]);
 const die = (m) => { console.error(m); process.exit(2); };
+if (check) {
+  const bad = badOption(opt); if (bad) die(bad);
+  targets.forEach((t, i) => { targets[i] = normalize(t); });
+  for (const t of targets) if (fs.statSync(t, { throwIfNoEntry: false })?.isDirectory()) die(T(`${t} is a folder. Name an HTML file or a URL`, `${t} 是目录，请给出 HTML 文件或网址`));
+}
 if (!targets.length) die(T('Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review] [--lang en|zh]', 'Usage: node audit.mjs <file or URL>... [--design DESIGN.md] [--out design/review]'));
 
 async function loadPlaywright() {
-  const roots = [process.cwd(), here];
+  const roots = check ? [here, process.cwd()] : [process.cwd(), here]; // npx installs the version that check was tested with
   try { roots.push(execSync('npm root -g', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() + '/x'); } catch {}
   for (const r of roots) for (const n of ['playwright', 'playwright-core', '@playwright/test']) {
     try { const m = createRequire(path.join(r, 'x.js'))(n); if (m.chromium) return m; } catch {}
   }
+  if (check) die(T('Playwright not found. Use Node.js 20 or later with npx, or run: npm i -D playwright@1.66.1', '没有找到 Playwright。请用 Node.js 20 或更新版本运行 npx，或先运行：npm i -D playwright@1.66.1'));
   die(T('Playwright not found. In your project, run: npm i -D playwright@1.66.1 && node node_modules/playwright/cli.js install chromium', '没有找到 Playwright。在项目里运行：npm i -D playwright@1.66.1 && node node_modules/playwright/cli.js install chromium'));
 }
 async function launch(pw) {
   for (const o of [{}, { channel: 'chrome' }, { channel: 'msedge' }]) { try { return await pw.chromium.launch(o); } catch (e) { launch.err = e; } }
+  if (check) die(T(`No browser could be started. Install Google Chrome or Microsoft Edge, or run: npx playwright-core@1.66.1 install chromium\n${String(launch.err?.message).split('\n')[0]}`, `没有能启动的浏览器。请安装 Google Chrome 或 Microsoft Edge，或运行：npx playwright-core@1.66.1 install chromium\n${String(launch.err?.message).split('\n')[0]}`));
   die(T(`The browser did not start. In your project, run: node node_modules/playwright/cli.js install chromium\n${String(launch.err?.message).split('\n')[0]}`, `浏览器启动失败。在项目里运行：node node_modules/playwright/cli.js install chromium\n${String(launch.err?.message).split('\n')[0]}`));
 }
 
-const designFile = opt.design ?? findDesign();
-if (!designFile) die(T('DESIGN.md not found. Run init.mjs first.', '找不到 DESIGN.md。先运行 init.mjs。'));
-let D; try { D = loadDesign(designFile); } catch (e) { die(e.message); }
-const outDir = path.resolve(opt.out ?? path.join(path.dirname(path.resolve(designFile)), 'design/review'));
+const designFile = check ? null : opt.design ?? findDesign();
+if (!check && !designFile) die(T('DESIGN.md not found. Run init.mjs first.', '找不到 DESIGN.md。先运行 init.mjs。'));
+let D; try { D = check ? baseline(opt, targets) : loadDesign(designFile); } catch (e) { die(e.message); }
+const outDir = path.resolve(opt.out ?? (check ? 'davinci-check' : path.join(path.dirname(path.resolve(designFile)), 'design/review')));
 fs.mkdirSync(outDir, { recursive: true });
 // Delete only files from the previous run and leave everything else in the folder
 for (const f of fs.readdirSync(outDir)) if (/^sheet-.+\.png$|-(light|dark)(-marked)?\.png$|^report\.(json|md)$/.test(f)) fs.rmSync(path.join(outDir, f));
@@ -47,7 +58,7 @@ const inspect = (() => { const s = fs.readFileSync(path.join(here, 'lib/inspect.
 const bpAt = (w) => D.breakpoints.filter((b) => b.from <= w).at(-1);
 const cfgFor = (w, theme, touch) => ({
   lang, dark: theme === 'dark', touch, target: px(D.components['touch-target']?.size ?? 44),
-  margin: bpAt(w).margin, primary: D.colors[theme]?.primary ?? D.colors.light.primary, maxPrimary: +(opt['max-primary'] ?? 1),
+  margin: bpAt(w).margin, primary: D.colors[theme]?.primary ?? D.colors.light.primary, maxPrimary: D.official ? Infinity : +(opt['max-primary'] ?? 1), // the four systems don't know the page's primary color
   fontSizes: [...Object.values(D.typography).map((t) => px(t.fontSize)), ...(touch ? [16] : [])],
   spaces: [...new Set([0, ...Object.values(D.spacing), ...D.breakpoints.flatMap((b) => [b.margin, b.gutter]), ...Object.values(D.components).map((c) => px(c.padding ?? 0))])],
   radii: Object.values(D.rounded).map(px),
@@ -76,42 +87,51 @@ const HINT = {
   viewport: T('Add <meta name="viewport" content="width=device-width, initial-scale=1"> to <head>.', '在 <head> 加 <meta name="viewport" content="width=device-width, initial-scale=1">。'),
 };
 
-const findings = []; const navSeen = new Map();
+const findings = []; const pages = []; const navSeen = new Map();
 const pw = await loadPlaywright();
 const browser = await launch(pw);
 const slugs = new Map();
-const slug = (t) => { if (slugs.has(t)) return slugs.get(t); let s = (/^https?:/.test(t) ? new URL(t).pathname + new URL(t).search : path.basename(t).replace(/\.html?$/, '')).replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '') || 'home'; while ([...slugs.values()].includes(s)) s += '-2'; slugs.set(t, s); return s; };
+const slug = (t) => { if (slugs.has(t)) return slugs.get(t); let s = (/^https?:/.test(t) ? (check && !isLocal(t) ? new URL(t).host : '') + new URL(t).pathname + new URL(t).search : path.basename(t).replace(/\.html?$/, '')).replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '') || 'home'; while ([...slugs.values()].includes(s)) s += '-2'; slugs.set(t, s); return s; };
 const toUrl = (t) => (/^https?:/.test(t) ? t : fs.existsSync(t) ? pathToFileURL(path.resolve(t)).href : die(T(`File not found: ${t}`, `文件不存在：${t}`)));
 
 async function open(t, vp, theme) {
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: theme, isMobile: !!vp.touch, hasTouch: !!vp.touch, reducedMotion: 'reduce', ...(opt.storage ? { storageState: opt.storage } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: theme, isMobile: !!vp.touch, hasTouch: !!vp.touch, reducedMotion: 'reduce', bypassCSP: check, ...(opt.storage ? { storageState: opt.storage } : {}) });
   const page = await ctx.newPage(); const errs = new Set();
   page.on('pageerror', (e) => errs.add(T(`Script error: ${e.message.split('\n')[0]}`, `脚本报错：${e.message.split('\n')[0]}`)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text() + m.location().url)) errs.add(T(`Console error: ${m.text().slice(0, 140)}`, `控制台报错：${m.text().slice(0, 140)}`)); });
-  try { await page.goto(toUrl(t), { waitUntil: 'load', timeout: 30000 }); } catch (e) { await browser.close(); die(T(`Cannot open ${t}: ${e.message.split('\n')[0]}`, `打不开 ${t}：${e.message.split('\n')[0]}`)); }
+  try {
+    // Public pages may never finish loading an ad or a tracker, so check waits for the content and gives the rest 10 seconds
+    const res = await page.goto(toUrl(t), { waitUntil: check ? 'domcontentloaded' : 'load', timeout: 30000 });
+    if (check) await page.waitForLoadState('load', { timeout: 10000 }).catch(() => {});
+    // An error page or a bot wall would get a score that says nothing about the site
+    if (check && res && res.status() >= 400) throw new Error(T(`the server answered ${res.status()}, so there is no page to score`, `服务器返回 ${res.status()}，没有可评分的页面`));
+  } catch (e) { await browser.close(); die(T(`Cannot open ${t}: ${e.message.split('\n')[0]}`, `打不开 ${t}：${e.message.split('\n')[0]}`)); }
   await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
   if (opt.wait) await page.waitForSelector(opt.wait, { timeout: 15000 }).catch(() => errs.add(T(`Timed out waiting for ${opt.wait}`, `等不到 ${opt.wait}`)));
-  await page.evaluate(async (th) => {
-    document.documentElement.dataset.theme = th; document.documentElement.classList.toggle('dark', th === 'dark');
+  await page.evaluate(async ([th, force]) => {
+    // Pages without a daVinci DESIGN.md follow prefers-color-scheme only, because forcing a class could mix two themes
+    if (force) { document.documentElement.dataset.theme = th; document.documentElement.classList.toggle('dark', th === 'dark'); }
     for (let y = 0; y < Math.min(document.body.scrollHeight, 20000); y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 20)); }
     scrollTo(0, 0); await document.fonts.ready; await new Promise((r) => setTimeout(r, 120));
-  }, theme);
+  }, [theme, !D.official]);
   return { ctx, page, errs };
 }
 const run = (page, cfg) => page.evaluate(([src, c]) => (0, eval)(`(${src})`)(c), [inspect, cfg]);
 
 for (const t of targets) {
-  const id = slug(t); const shots = {};
+  const id = slug(t); const shots = {}; const info = { id, target: t, title: '', shots: [] }; pages.push(info);
   for (const theme of themes) for (const vp of viewports) {
     const { ctx, page, errs } = await open(t, vp, theme);
     const where = { page: id, viewport: vp.name, theme };
     const real = await page.evaluate(() => document.documentElement.clientWidth);
-    if (Math.abs(real - vp.width) > 20) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
-    const list = (await run(page, cfgFor(vp.width, theme, vp.touch))).filter((f) => !ignore.has(f.rule));
+    if (Math.abs(real - vp.width) > 20 && !ignore.has('viewport')) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
+    let list = (await run(page, cfgFor(vp.width, theme, vp.touch))).filter((f) => !ignore.has(f.rule));
     // Desktop has navigation, but the narrow screen has none and no menu button
     const nav = await page.evaluate(() => { const v = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 2; return { links: [...document.querySelectorAll('nav a, [role=navigation] a')].filter(v).length, menu: [...document.querySelectorAll('[aria-expanded], [aria-haspopup], [popovertarget], summary')].some(v) }; });
     if (!vp.touch) navSeen.set(id, nav.links); else if ((navSeen.get(id) ?? 0) > 1 && !nav.links && !nav.menu) list.push({ rule: 'nav-lost', level: 'error', msg: T(`Desktop shows ${navSeen.get(id)} navigation links. Here there are none, and no menu button`, `桌面有 ${navSeen.get(id)} 个导航入口，这里一个都没有，也没有菜单按钮`), el: 'nav' });
-    for (const e of errs) list.push({ rule: 'runtime', level: 'error', msg: e, el: '' });
+    info.title ||= (await page.title()).slice(0, 100);
+    // On someone else's page, these often come from ads, trackers or a blocked request
+    for (const e of errs) list.push({ rule: 'runtime', level: check ? 'warn' : 'error', msg: e, el: '' });
     if (!vp.touch && theme === themes[0]) {
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
@@ -121,15 +141,19 @@ for (const t of targets) {
       }
       await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
     }
+    // The rules added above skip the first filter
+    list = list.filter((f) => !ignore.has(f.rule));
     findings.push(...list.map((f) => ({ ...f, ...where })));
     const base = `${id}-${vp.name}-${theme}`;
     const H = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), 7000);
     const clip = { x: 0, y: 0, width: vp.width, height: H };
     await page.screenshot({ path: path.join(outDir, `${base}.png`), fullPage: true, clip });
     (shots[theme] ??= []).push({ file: `${base}.png`, w: vp.width, h: H, name: vp.name });
-    const marks = list.filter((f) => f.rect);
+    // Only 40 boxes fit in a readable picture, so errors come first
+    const marks = list.filter((f) => f.rect).sort((a, b) => (b.level === 'error') - (a.level === 'error'));
+    info.shots.push({ name: vp.name, theme, file: `${base}.png`, marked: marks.length ? `${base}-marked.png` : null });
     if (marks.length) {
-      await page.evaluate((ms) => { for (const [i, m] of ms.entries()) { const d = document.createElement('div'); const c = m.level === 'error' ? '#e00' : '#d08700'; d.style.cssText = `all:initial;position:absolute;z-index:2147483647;pointer-events:none;left:${m.rect.x - 2}px;top:${m.rect.y - 2}px;width:${m.rect.w + 4}px;height:${m.rect.h + 4}px;outline:2px solid ${c}`; const n = document.createElement('span'); n.textContent = `${i + 1} ${m.rule}`; n.style.cssText = `all:initial;position:absolute;left:0;top:-15px;font:11px/14px sans-serif;background:${c};color:#fff;padding:0 3px;white-space:nowrap`; d.append(n); document.body.append(d); } }, marks.slice(0, 40));
+      await page.evaluate((ms) => { for (const [i, m] of ms.entries()) { const d = document.createElement('div'); const c = m.level === 'error' ? '#e00' : '#d08700'; d.style.cssText = `all:initial;position:absolute;z-index:2147483647;pointer-events:none;left:${m.rect.x - 2}px;top:${m.rect.y - 2}px;width:${m.rect.w + 4}px;height:${m.rect.h + 4}px;outline:2px solid ${c}`; const n = document.createElement('span'); n.textContent = `${i + 1} ${m.rule}`; n.style.cssText = `all:initial;position:absolute;left:0;top:-15px;font:11px/14px sans-serif;background:${c};color:#fff;padding:0 3px;white-space:nowrap`; d.append(n); document.documentElement.append(d); } }, marks.slice(0, 40));
       await page.screenshot({ path: path.join(outDir, `${base}-marked.png`), fullPage: true, clip });
     }
     await ctx.close();
@@ -142,8 +166,8 @@ for (const t of targets) {
     for (const f of await run(page, { ...cfgFor(w, themes[0], ''), sweep: true })) if (!ignore.has(f.rule)) findings.push({ ...f, page: id, viewport: `${w}px`, theme: themes[0] });
   }
   await ctx.close();
-  // Contact sheet: all three viewports in one image
-  for (const [theme, list] of Object.entries(shots)) {
+  // Contact sheet: all three viewports in one image. check has no use for it
+  for (const [theme, list] of Object.entries(check ? {} : shots)) {
     const colW = { desktop: 860, tablet: 440, phone: 240 };
     const c = await browser.newContext({ viewport: { width: 1640, height: 900 } }); const p = await c.newPage();
     const cells = list.map((s) => { const w = colW[s.name] ?? 400; return `<figure style="margin:0;width:${w}px"><figcaption style="font:12px sans-serif;color:#444;margin-bottom:6px">${s.name} ${s.w}px</figcaption><div style="max-height:1500px;overflow:hidden;border:1px solid #bbb"><img style="width:100%;display:block" src="data:image/png;base64,${fs.readFileSync(path.join(outDir, s.file)).toString('base64')}"></div></figure>`; }).join('');
@@ -154,9 +178,9 @@ for (const t of targets) {
     await c.close();
   }
 }
-const fam = D.typography.body.fontFamily;
+const fam = D.typography.body?.fontFamily;
 const c = await browser.newContext(); const p = await c.newPage();
-const hasFont = await p.evaluate((f) => { const m = (ff) => { const s = document.createElement('span'); s.style.cssText = `font:40px ${ff};position:absolute`; s.textContent = 'mmmMWil10'; document.body.append(s); return s.offsetWidth; }; return m(`"${f}", monospace`) !== m('monospace'); }, fam);
+const hasFont = !fam || await p.evaluate((f) => { const m = (ff) => { const s = document.createElement('span'); s.style.cssText = `font:40px ${ff};position:absolute`; s.textContent = 'mmmMWil10'; document.body.append(s); return s.offsetWidth; }; return m(`"${f}", monospace`) !== m('monospace'); }, fam);
 await browser.close();
 for (const x of checkPairs(D)) if (x.kind === 'text') findings.push({ rule: 'contrast', level: 'error', msg: T(`DESIGN.md ${x.mode} ${x.pair} is only ${x.ratio}:1`, `DESIGN.md ${x.mode} ${x.pair} 只有 ${x.ratio}:1`), el: 'DESIGN.md', page: '-', viewport: '-', theme: x.mode });
 
@@ -166,6 +190,7 @@ for (const f of findings) { const k = [f.page, f.rule, f.level, f.el, f.msg.repl
 const gs = [...groups.values()].sort((a, b) => (a.level === b.level ? a.rule.localeCompare(b.rule) : a.level === 'error' ? -1 : 1));
 const E = gs.filter((g) => g.level === 'error'), W = gs.filter((g) => g.level === 'warn');
 const line = (g) => T(`- [${g.rule}] ${g.msg} — ${g.el || 'whole page'} (${[...g.at].slice(0, 3).join(', ')}${g.at.size > 3 ? `, ${g.at.size} in total` : ''})`, `- [${g.rule}] ${g.msg} — ${g.el || '整页'}（${[...g.at].slice(0, 3).join('，')}${g.at.size > 3 ? ` 等 ${g.at.size} 处` : ''}）`);
+if (check) process.exit(report({ pages, groups: gs, design: D, outDir, hint: hints(D, HINT), notes: [D.note, ignore.size ? T(`Skipped rules: ${[...ignore].join(', ')}`, `已跳过规则：${[...ignore].join('、')}`) : ''].filter(Boolean) }));
 const sum = T(`Errors: ${E.length}, warnings: ${W.length} (pages: ${targets.length}, viewports: ${viewports.length}, themes: ${themes.length})`, `错误 ${E.length}，提醒 ${W.length}；${targets.length} 个页面 × ${viewports.length} 个视口 × ${themes.length} 个主题`);
 const rel = path.relative(process.cwd(), outDir) || '.';
 const notes = [hasFont ? '' : T(`${fam} is not installed here, so screenshots use a fallback font. Text widths may differ in production.`, `本机没有安装 ${fam}，截图用的是后备字体，字宽可能与线上不同。`), ignore.size ? T(`Skipped rules: ${[...ignore].join(', ')}`, `已跳过规则：${[...ignore].join('、')}`) : ''].filter(Boolean);

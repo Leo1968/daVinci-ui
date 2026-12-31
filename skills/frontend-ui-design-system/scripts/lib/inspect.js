@@ -217,9 +217,10 @@
       const v = chain.reduce((a, p) => intersect(a, ownClip(p)), r);
       if (v.right > v.left && v.bottom > v.top) {
         const spill = chain.some((p) => p !== e && /auto|scroll/.test(S(p).overflowX + S(p).overflowY)) ? 0 : Math.max(b.left - v.left, v.right - b.right, b.top - v.top, v.bottom - b.bottom);
+        const pill = S(box).display === 'inline'; // inline code and highlights have little padding on purpose
         if (spill > 1) add('spill', 'error', T(`Text spills ${Math.round(spill)}px out of its container`, `文字超出所在容器 ${Math.round(spill)}px`), e, v);
-        else if (!hid && b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
-        else if (!hid && b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
+        else if (!hid && !pill && b.width >= 120 && b.width < vw - 1 && v.left - b.left < 6 && s.textAlign !== 'center') add('tight', 'error', T(`Text is only ${Math.round(v.left - b.left)}px from the left edge of its container`, `文字距容器左边只有 ${Math.round(v.left - b.left)}px`), e, v);
+        else if (!hid && !pill && b.width >= 120 && b.height >= 48 && v.top - b.top < 2 && b.width < vw - 1) add('tight', 'warn', T(`Text is only ${Math.round(v.top - b.top)}px from the top edge of its container`, `文字距容器上边只有 ${Math.round(v.top - b.top)}px`), e, v);
       }
     }
     // 4 Contrast
@@ -275,6 +276,38 @@
   const common = (a, b) => ({ w: Math.min(a.right, b.right) - Math.max(a.left, b.left), h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
   const meets = (o) => o.w > 2 && o.h > 4;
   const parts = (x) => glyphs.get(x.e) || x.lines;
+  // Before/after sliders and stacked slides put two versions in the same place and show one of them at each point.
+  // Boxes alone can't tell, so ask the browser what is painted there. This also covers every clip-path shape
+  const sliced = (e) => [e, ...ancestors(e)].some((p) => S(p).clipPath !== 'none');
+  const branch = (e, other) => { while (e.parentElement && !e.parentElement.contains(other)) e = e.parentElement; return e; };
+  const solid = (p, top) => {
+    if (!(p.matches('img, video, canvas') || rgba(S(p).backgroundColor)[3] > 0.99 || S(p).backgroundImage.includes('url('))) return false;
+    for (let q = p; q && q !== top.parentElement; q = q.parentElement) if (P(S(q).opacity) < 0.99) return false;
+    return true;
+  };
+  // A layer made to replace the other one has the same box, or is cut off along one side of it.
+  // Anything else that covers text, such as a card in the wrong place, is still a fault
+  const replaces = (upper, lower) => {
+    const u = upper.getBoundingClientRect(), l = lower.getBoundingClientRect();
+    const same = ['left', 'top', 'right', 'bottom'].filter((k) => Math.abs(u[k] - l[k]) <= 2).length;
+    return same === 4 || (same === 3 && /hidden|clip/.test(S(upper).overflowX + S(upper).overflowY));
+  };
+  const collides = (a, b, r) => {
+    scrollTo({ left: sx, top: sy + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: 'instant' });
+    const dx = scrollX - sx, dy = scrollY - sy;
+    for (const u of [0.1, 0.5, 0.9]) for (const v of [0.2, 0.5, 0.8]) {
+      const stack = document.elementsFromPoint(r.left + (r.right - r.left) * u - dx, r.top + (r.bottom - r.top) * v - dy);
+      const i = stack.indexOf(a), j = stack.indexOf(b);
+      if (i < 0 || j < 0) { if ((i < 0 && sliced(a)) || (j < 0 && sliced(b))) continue; return true; }
+      const [top, under] = i < j ? [a, b] : [b, a], upper = branch(top, under);
+      if (stack.slice(Math.min(i, j), Math.max(i, j)).some((p) => upper.contains(p) && solid(p, upper)) && replaces(upper, branch(under, top))) continue;
+      return true;
+    }
+    return false;
+  };
+  // Decorative layers often ignore the pointer, which would also hide them from elementsFromPoint
+  const sheet = new CSSStyleSheet(); sheet.replaceSync('* { pointer-events: auto !important; }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   let hits = 0;
   for (let i = 0; i < items.length && hits < 12; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
@@ -282,24 +315,29 @@
     if (a.e === b.e || ((a.e.contains(b.e) || b.e.contains(a.e)) && !(glyphs.has(a.e) && glyphs.has(b.e)))) continue;
     const whole = common(a.r, b.r);
     if (meets(whole)) {
-      const shared = parts(a).flatMap((x) => parts(b).map((y) => common(x, y))).filter(meets).sort((p, q) => q.w * q.h - p.w * p.h)[0];
+      const svg = glyphs.has(a.e) || glyphs.has(b.e);
+      const shared = parts(a).flatMap((x) => parts(b).map((y) => ({ ...common(x, y), r: intersect(x, y) }))).filter(meets).sort((p, q) => q.w * q.h - p.w * p.h).find((o) => svg || collides(a.e, b.e, o.r));
       if (!shared) continue;
-      const { w, h } = glyphs.has(a.e) || glyphs.has(b.e) ? whole : shared;
+      const { w, h } = svg ? whole : shared;
       const label = (x) => x.e.closest('label'); if (label(a) && label(a) === label(b)) continue;
       add('overlap', 'error', T(`Overlaps ${name(b.e)} by ${Math.round(w)}×${Math.round(h)}px`, `与 ${name(b.e)} 重叠 ${Math.round(w)}×${Math.round(h)}px`), a.e, a.r); hits++; break;
     }
   }
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== sheet);
+  scrollTo({ left: sx, top: sy, behavior: 'instant' });
 
   // 8 Hit areas. scrollIntoView also moves inner scrollers, so remember them and put them back before screenshots
   const moved = all.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => [e, e.scrollLeft, e.scrollTop]);
+  // An inline link around a picture is only one line high, but the whole picture can be clicked
+  const hit = (e) => { const own = e.getBoundingClientRect(); return S(e).display !== 'inline' ? own : union([own, ...[...e.querySelectorAll('*')].filter((c) => (c.matches('img, svg, video, canvas') || !/inline$|contents|none/.test(S(c).display)) && visible(c)).map((c) => c.getBoundingClientRect())]); };
   for (const e of controls) {
     if (e.matches(':disabled')) continue;
     const s = S(e);
     if (e.tagName === 'A' && s.display === 'inline' && e.closest('p, li, td, dd, span') && (e.closest('p, li, td, dd, span').innerText || '').trim() !== e.innerText.trim()) continue;
     const lab = e.matches('input[type=checkbox], input[type=radio]') && (e.closest('label') || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)));
-    let r = (lab || e).getBoundingClientRect(); const need = cfg.touch ? cfg.target : 24;
+    let r = hit(lab || e); const need = cfg.touch ? cfg.target : 24;
     if (r.width >= need - 0.5 && r.height >= need - 0.5) continue;
-    e.scrollIntoView({ block: 'center', inline: 'nearest' }); r = (lab || e).getBoundingClientRect();
+    e.scrollIntoView({ block: 'center', inline: 'nearest' }); r = hit(lab || e);
     const X = r.left + r.width / 2, Y = r.top + r.height / 2, d = need / 2 - 1;
     const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });
     if (!ok) { const hard = r.height < 24 || r.width < 24 || cfg.touch === 'phone'; out.push({ rule: 'target', level: hard ? 'error' : 'warn', msg: T(`Hit area is ${Math.round(r.width)}×${Math.round(r.height)}px, needs ${need}×${need}px`, `点按区域 ${Math.round(r.width)}×${Math.round(r.height)}px，需要 ${need}×${need}px`), el: name(e), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } }); }

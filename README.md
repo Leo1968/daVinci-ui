@@ -8,6 +8,16 @@
 
 A sample page with common faults built in, and the same page rebuilt on IBM Carbon. The counts come from daVinci's own check, across three widths in light and dark. The red boxes are the errors it found on the phone. [Run it yourself](docs/example/README.md).
 
+## Check any page
+
+```bash
+npx davinci-ui-agent check example.com
+```
+
+It opens the page at desktop, tablet and phone widths and gives you a score out of 100, what to fix, and screenshots with the faults boxed in red. No `DESIGN.md`, no account and no AI model needed. By default, a font size, spacing or corner radius counts as a fault only if none of the four design systems uses it. Add `--system apple`, `material`, `fluent` or `carbon` to check against one of them.
+
+`localhost:3000` and HTML files work too, and follow your project's `DESIGN.md` if it has one. The report and screenshots go to `davinci-check/`. The score covers what a script can measure, not whether the design is good. Run `npx davinci-ui-agent check --help` for all options. This command needs Node.js 20 or later, and Chrome, Edge or Playwright's Chromium.
+
 ## Install
 
 **Claude Code**

@@ -86,7 +86,10 @@ export function findDesign(start = process.cwd()) {
 }
 
 export function loadDesign(file) {
-  const text = fs.readFileSync(file, 'utf8');
+  return parseDesign(fs.readFileSync(file, 'utf8'), file);
+}
+
+export function parseDesign(text, file) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!m) throw new Error(T(`${file} has no YAML front matter`, `${file} 缺少 YAML front matter`));
   const d = resolveRefs(parseYaml(m[1]));

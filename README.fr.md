@@ -8,6 +8,16 @@
 
 À gauche, une page d’exemple contenant volontairement des défauts courants ; à droite, la même page refaite avec IBM Carbon. Les chiffres viennent de la vérification de daVinci, sur trois largeurs, en thème clair et sombre. Les cadres rouges sont les erreurs trouvées sur téléphone. [Essayez vous-même](docs/example/README.md).
 
+## Vérifier n'importe quelle page
+
+```bash
+npx davinci-ui-agent check example.com
+```
+
+La commande ouvre la page aux largeurs ordinateur, tablette et téléphone, puis donne une note sur 100, les corrections à faire et des captures où les défauts sont encadrés en rouge. Ni `DESIGN.md`, ni compte, ni modèle d'IA. Par défaut, une taille de texte, un espacement ou un arrondi n'est signalé que si aucun des quatre systèmes ne l'utilise. Ajoutez `--system apple`, `material`, `fluent` ou `carbon` pour n'en prendre qu'un comme référence.
+
+`localhost:3000` et les fichiers HTML fonctionnent aussi, et suivent le `DESIGN.md` de votre projet s'il existe. Le rapport et les captures vont dans `davinci-check/`. La note couvre ce qu'un script peut mesurer, pas la qualité du design. Toutes les options : `npx davinci-ui-agent check --help`. Cette commande demande Node.js 20 ou version ultérieure, ainsi que Chrome, Edge ou le Chromium de Playwright.
+
 ## Installation
 
 **Claude Code**
