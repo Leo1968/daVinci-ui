@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  selftest:
+    name: Self-test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 20 } # the oldest version that the page checks support
+          - { os: ubuntu-latest, node: 24 }
+          - { os: macos-latest, node: 24 }
+          - { os: windows-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm test
+      - name: check finds errors in the broken example
+        shell: bash
+        run: |
+          code=0
+          node install.mjs check docs/example/before.html || code=$?
+          test "$code" -eq 1
+
+  package:
+    name: Package and installer (Node 18)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 18 # the oldest version that the installer supports
+      - name: plugin.json and package.json have the same version
+        run: node -e "const v = (f) => JSON.parse(require('fs').readFileSync(f)).version; const a = v('package.json'), b = v('.claude-plugin/plugin.json'); if (a !== b) { console.error('package.json has ' + a + ', plugin.json has ' + b); process.exit(1); }"
+      - name: agents/davinci.md matches templates/
+        run: node build.mjs && git diff --exit-code agents
+      - name: Install from the package, then uninstall
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/app" "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/davinci-ui-agent-*.tgz
+          npx davinci-ui-agent --tool all --project "$RUNNER_TEMP/project"
+          test -f "$RUNNER_TEMP/project/.claude/agents/davinci.md"
+          test -f "$RUNNER_TEMP/project/.agents/skills/frontend-ui-design-system/SKILL.md"
+          npx davinci-ui-agent --tool all --project "$RUNNER_TEMP/project" --uninstall
+          test -z "$(find "$RUNNER_TEMP/project" -type f)"

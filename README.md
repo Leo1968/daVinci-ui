@@ -106,6 +106,8 @@ Run `npx davinci-ui-agent --uninstall`. In Claude Code, use `/plugin uninstall d
 
 ## Maintain
 
+To report a problem or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 - To change how the agent behaves, edit `templates/davinci.md` and run `node build.mjs`.
 - To change design values, edit `skills/frontend-ui-design-system/assets/presets/`, then run `node skills/frontend-ui-design-system/scripts/selftest.mjs`.
 - To release a new version, raise `version` in both `plugin.json` and `package.json`. Otherwise existing users won't get the update. Then run `npm publish`, because `npx davinci-ui-agent` installs the version on npm.

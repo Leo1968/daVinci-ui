@@ -3,6 +3,7 @@
   "version": "2.2.0",
   "description": "Have your coding agent (Claude Code, Codex, Muse Code, Antigravity, Kimi Code, Qwen Code) build UI to the design guidelines Apple, Google, Microsoft and IBM publish, check it in a real browser, and fix it until the check reports zero errors.",
   "type": "module",
+  "scripts": { "test": "node skills/frontend-ui-design-system/scripts/selftest.mjs" },
   "bin": { "davinci-ui-agent": "install.mjs" },
   "files": ["install.mjs", "templates", "skills", "licenses", "LICENSE", "NOTICE.md", "README.md"],
   "engines": { "node": ">=18" },

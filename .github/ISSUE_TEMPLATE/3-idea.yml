@@ -1,0 +1,20 @@
+name: Idea
+description: Suggest a rule, an option or support for another tool.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: You can write in English or Chinese. Describe the problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: For a new rule or design value, link to the official guideline that it comes from.
