@@ -402,13 +402,29 @@
   // 8 Hit areas
   // An inline link around a picture is only one line high, but the whole picture can be clicked
   const hit = (e) => { const own = e.getBoundingClientRect(); return S(e).display !== 'inline' ? own : union([own, ...[...e.querySelectorAll('*')].filter((c) => (c.matches('img, svg, video, canvas') || !/inline$|contents|none/.test(S(c).display)) && visible(c)).map((c) => c.getBoundingClientRect())]); };
+  // With a mouse, a small link is fine if a 24px circle around its center touches no other control, nor the circle of another small one
+  // (the spacing exception of WCAG 2.5.8). Measure everything before the loop below starts to scroll
+  const spots = cfg.touch ? [] : controls.map((e) => {
+    const r = hit(e);
+    return { e, r, x: r.left + r.width / 2, y: r.top + r.height / 2, small: r.width < 23.5 || r.height < 23.5, up: layered(e),
+      shown: clipTo(e, [r]).length > 0, pane: ancestors(e).find((p) => /auto|scroll/.test(S(p).overflowY)) };
+  });
+  const spaced = (e) => {
+    const a = e.matches('a[href], [role=link]') && spots.find((p) => p.e === e);
+    return !!a && spots.every((b) => {
+      if (b === a || b.up !== a.up || a.e.contains(b.e) || b.e.contains(a.e)) return true;
+      if (!b.shown && !(a.pane && b.pane === a.pane)) return true; // cut off here, and no scrolling brings the two together
+      const gap = Math.hypot(Math.max(b.r.left - a.x, 0, a.x - b.r.right), Math.max(b.r.top - a.y, 0, a.y - b.r.bottom));
+      return gap >= 11.5 && (!b.small || Math.hypot(a.x - b.x, a.y - b.y) >= 23.5);
+    });
+  };
   for (const e of controls) {
     if (e.matches(':disabled')) continue;
     const s = S(e);
     if (e.tagName === 'A' && s.display === 'inline' && e.closest('p, li, td, dd, span') && (e.closest('p, li, td, dd, span').innerText || '').trim() !== e.innerText.trim()) continue;
     const lab = e.matches('input[type=checkbox], input[type=radio]') && (e.closest('label') || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)));
     let r = hit(lab || e); const need = cfg.touch ? cfg.target : 24;
-    if (r.width >= need - 0.5 && r.height >= need - 0.5) continue;
+    if ((r.width >= need - 0.5 && r.height >= need - 0.5) || spaced(e)) continue;
     e.scrollIntoView({ block: 'center', inline: 'nearest' }); r = hit(lab || e);
     const X = r.left + r.width / 2, Y = r.top + r.height / 2, d = need / 2 - 1;
     const ok = [[d, 0], [-d, 0], [0, d], [0, -d]].every(([dx, dy]) => { const x = X + (Math.abs(dx) < r.width / 2 ? 0 : dx), y = Y + (Math.abs(dy) < r.height / 2 ? 0 : dy); if (x < 0 || x > innerWidth) return true; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || (lab && lab.contains(h)) || h.contains(e) && h.matches('label')); });

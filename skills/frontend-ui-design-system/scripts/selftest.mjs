@@ -44,8 +44,11 @@ for (const [id, [want]] of Object.entries(WIPES)) say(wipeReport.findings.some((
 // The focus check names an element by its text, so look for that too
 const real = fs.readFileSync(path.join(here, 'selftest/real.html'), 'utf8');
 const about = (c) => { const text = real.match(new RegExp(`class="[^"]*\\b${c}\\b[^>]*>([^<]+)<`))?.[1]; return realReport.findings.filter((x) => new RegExp(`\\.${c}(?![\\w-])`).test(`${x.el} ${x.msg}`) || (x.rule === 'focus' && text && x.el.includes(text.slice(0, 14)))); };
-for (const c of new Set(real.match(/\bok-[\w-]+(?=[ "])/g))) { const hits = about(c); say(!hits.length, T(`pattern from a real site is not reported: ${c} ${hits.map((x) => x.rule).join(' ')}`, `真实网站的写法不误报：${c} ${hits.map((x) => x.rule).join(' ')}`)); }
-for (const [, c, rule] of real.matchAll(/\b(bad-[\w-]+)"[^>]*data-rule="([\w-]+)"/g)) say(about(c).some((x) => x.rule === rule), T(`the real fault next to it is still reported: ${c}, ${rule}`, `旁边的真问题仍然会报：${c}，${rule}`));
+// Small links may stand alone with a mouse, but not on a touch screen
+const onDesktop = (x) => x.at.some((v) => v.startsWith('desktop'));
+for (const c of new Set(real.match(/\bok-[\w-]+(?=[ "])/g))) { const hits = about(c).filter((x) => x.rule !== 'target' || onDesktop(x)); say(!hits.length, T(`pattern from a real site is not reported: ${c} ${hits.map((x) => x.rule).join(' ')}`, `真实网站的写法不误报：${c} ${hits.map((x) => x.rule).join(' ')}`)); }
+for (const [, c, rule] of real.matchAll(/\b(bad-[\w-]+)"[^>]*data-rule="([\w-]+)"/g)) say(about(c).some((x) => x.rule === rule && (rule !== 'target' || onDesktop(x))), T(`the real fault next to it is still reported: ${c}, ${rule}`, `旁边的真问题仍然会报：${c}，${rule}`));
+say(about('ok-far').some((x) => x.rule === 'target' && x.at.some((v) => v.startsWith('phone'))), T('a small link with space around it is still reported on a phone', '周围有间距的小链接在手机上仍然会报'));
 say(!realReport.findings.some((x) => x.rule === 'nav-lost'), T('a menu button without aria-expanded counts as a menu', '没有 aria-expanded 的菜单按钮也算菜单'));
 const broken = brokenReport.findings;
 const got = new Set(broken.map((f) => f.rule));
