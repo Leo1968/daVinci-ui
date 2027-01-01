@@ -85,7 +85,10 @@ export function on(project, urls, lang) {
 
   const hook = (cmd, timeout, extra = {}) => ({ type: 'command', command: 'node', args: [script, cmd, ...urls.flatMap((u) => ['--url', u]), '--lang', lang], timeout, ...extra });
   settings.hooks ??= {};
+  (settings.hooks.PreToolUse ??= []).push({ matcher: 'Bash', hooks: [hook('before', 10)] });
   (settings.hooks.PostToolUse ??= []).push({ matcher: 'Edit|Write|MultiEdit', hooks: [hook('record', 10)] });
+  // A command that fails may have changed files before that, and Claude Code reports it as another event
+  for (const event of ['PostToolUse', 'PostToolUseFailure']) (settings.hooks[event] ??= []).push({ matcher: 'Bash', hooks: [hook('after', 10)] });
   (settings.hooks.Stop ??= []).push({ hooks: [hook('run', 180, { statusMessage: T('daVinci is checking the pages', 'daVinci 正在检查页面') })] });
   fs.mkdirSync(path.dirname(settingsOf(project)), { recursive: true });
   fs.writeFileSync(settingsOf(project), JSON.stringify(settings, null, 2) + '\n');
