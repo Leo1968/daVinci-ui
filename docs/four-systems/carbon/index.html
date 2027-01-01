@@ -19,6 +19,7 @@
 .head p { margin-block-start: var(--ds-space-4); }
 .who { display: grid; gap: var(--ds-space-4); font: var(--ds-text-label); }
 .who select { min-width: 8rem; font: var(--ds-text-body); }
+@media (pointer: coarse) { .who select { font-size: max(1rem, 16px); } }
 .cols, .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-section) var(--ds-gutter); align-items: start; }
 .days h2 { margin-block-end: var(--ds-space-16); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }

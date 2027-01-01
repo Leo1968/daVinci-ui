@@ -136,6 +136,19 @@ await Promise.all(['apple', 'material', 'fluent', 'carbon'].map(async (id) => {
   g.findings.forEach((x) => console.log(`        ${x.level} [${x.rule}] ${x.msg} ${x.el} ${x.at.join(' ')}`));
 }));
 const cdir = path.join(tmp, 'carbon');
+// A text role can have a font of its own. All of them used the font of `body` once, without a word
+{
+  const plain = path.join(tmp, 'material'), dir = path.join(tmp, 'fonts'); fs.mkdirSync(dir);
+  const src = fs.readFileSync(path.join(plain, 'DESIGN.md'), 'utf8'), serif = src.replace(/(\n  headline:\n    fontFamily: )"[^"]*"/, '$1"Brand Serif, Georgia, serif"');
+  fs.writeFileSync(path.join(dir, 'DESIGN.md'), serif);
+  const css = (d, tailwind) => { build({ design: path.join(d, 'DESIGN.md'), out: path.join(d, 'design'), tailwind }); return fs.readFileSync(path.join(d, 'design/tokens.css'), 'utf8'); };
+  const same = css(plain, null), own = css(dir, '4'); css(dir, '3');
+  // What a role ends up with: its text variable names a font variable, which holds the fonts
+  const fontOf = ['headline', 'title', 'body'].map((k) => own.match(new RegExp(`--ds-${own.match(new RegExp(`--ds-text-${k}: .*var\\(--ds-(font-[\\w-]+)\\)`))?.[1]}: ([^;]*);`))?.[1].split(',')[0]);
+  say(serif !== src && fontOf.join() === 'Brand Serif,Roboto,Roboto', T(`a text role uses its own font from DESIGN.md, and the others keep theirs: ${fontOf.join(', ')}`, `DESIGN.md 里单独设的字体会生效，其他级别不变：${fontOf.join('、')}`));
+  say(/--font-headline: var\(--ds-font-headline\)/.test(fs.readFileSync(path.join(dir, 'design/tailwind.css'), 'utf8')) && /"headline": "var\(--ds-font-headline\)"/.test(fs.readFileSync(path.join(dir, 'design/tailwind.preset.cjs'), 'utf8')), T('Tailwind gets a class for a text role with its own font', 'Tailwind 主题里有单独字体对应的类'));
+  say([...same.matchAll(/--ds-font-([\w-]+):/g)].map((m) => m[1]).join() === 'sans,mono', T('no extra font variables when all roles share one font', '各级字体相同时不多出变量'));
+}
 // SVG text is judged against the shapes painted behind it, not against the page background
 const svg = (fill) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>svg</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"></head><body><main class="ds-page"><h1 class="ds-headline">Chart</h1><svg viewBox="0 0 200 80" width="300" height="120"><rect width="200" height="80" fill="#000"/><text x="10" y="40" font-size="14" fill="${fill}">Hello</text></svg></main></body></html>`;
 fs.writeFileSync(path.join(cdir, 'svg-good.html'), svg('#fff')); fs.writeFileSync(path.join(cdir, 'svg-bad.html'), svg('#222'));
@@ -143,8 +156,8 @@ fs.writeFileSync(path.join(cdir, 'svg-good.html'), svg('#fff')); fs.writeFileSyn
 const wipe = (id, top, under = '') => `<div class="wipe" id="${id}"><div class="layer" style="${under}"><p class="${id}-a">Plan for the spring launch</p></div><div class="layer" style="${top}"><p class="${id}-b">Plan for the autumn launch</p></div></div>`;
 const WIPES = { clip: [false, 'background:#fff;clip-path:inset(-8px -8px -8px 30%);pointer-events:none'], shape: [false, 'clip-path:polygon(70% 0,100% 0,100% 100%,70% 100%)', 'clip-path:inset(0 30% 0 0)'], width: [false, 'background:#fff;right:auto;width:120px;overflow:hidden;white-space:nowrap'], slide: [false, 'background:#fff'], clear: [true, 'clip-path:inset(0 0 0 30%)'], faded: [true, 'background:#fff;opacity:.5'], card: [true, 'background:#fff;left:40px;right:auto;bottom:auto;width:200px'], drop: [true, 'background:#fff;bottom:auto;height:30px'] };
 fs.writeFileSync(path.join(cdir, 'wipe.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>wipe</title><link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css"><style>.wipe{position:relative;height:96px;width:300px;margin-top:400px}.layer{position:absolute;inset:0}.layer p{margin:0;padding:16px}</style></head><body><main class="ds-page"><h1 class="ds-headline">Layers</h1>${Object.entries(WIPES).map(([id, [, ...s]]) => wipe(id, ...s)).join('')}</main></body></html>`);
-fs.copyFileSync(path.join(here, 'selftest/real.html'), path.join(cdir, 'real.html'));
-const [brokenReport, realReport, wipeReport, ...svgReports] = await Promise.all(['broken.html', 'real.html', 'wipe.html', 'svg-good.html', 'svg-bad.html'].map((f) => audit(cdir, f)));
+for (const f of ['real.html', 'states.html']) fs.copyFileSync(path.join(here, 'selftest', f), path.join(cdir, f));
+const [brokenReport, realReport, statesReport, wipeReport, ...svgReports] = await Promise.all(['broken.html', 'real.html', 'states.html', 'wipe.html', 'svg-good.html', 'svg-bad.html'].map((f) => audit(cdir, f)));
 for (const [id, [want]] of Object.entries(WIPES)) say(wipeReport.findings.some((x) => x.rule === 'overlap' && x.el.includes(`p.${id}-`)) === want, want ? T(`stacked text is reported when both show or one is hidden by accident: ${id}`, `两层文字都露出或被意外盖住时会报：${id}`) : T(`stacked text is not reported when one layer replaces the other: ${id}`, `一层替换另一层时不误报：${id}`));
 // Patterns from well-known sites: the ok- blocks were once reported by mistake, and the bad- blocks next to them are real faults of the same kind.
 // The focus check names an element by its text, so look for that too
@@ -156,6 +169,13 @@ for (const c of new Set(real.match(/\bok-[\w-]+(?=[ "])/g))) { const hits = abou
 for (const [, c, rule] of real.matchAll(/\b(bad-[\w-]+)"[^>]*data-rule="([\w-]+)"/g)) say(about(c).some((x) => x.rule === rule && (rule !== 'target' || onDesktop(x))), T(`the real fault next to it is still reported: ${c}, ${rule}`, `旁边的真问题仍然会报：${c}，${rule}`));
 say(about('ok-far').some((x) => x.rule === 'target' && x.at.some((v) => v.startsWith('phone'))), T('a small link with space around it is still reported on a phone', '周围有间距的小链接在手机上仍然会报'));
 say(!realReport.findings.some((x) => x.rule === 'nav-lost'), T('a menu button without aria-expanded counts as a menu', '没有 aria-expanded 的菜单按钮也算菜单'));
+// States and habits. The spacing and color rules have their own samples, so only the rules that this page is about count here
+const states = fs.readFileSync(path.join(here, 'selftest/states.html'), 'utf8'), ABOUT = new Set(['hidden-text', 'hover-shift', 'heading-wrap', 'input-zoom', 'placeholder', 'template']);
+const inStates = (c) => statesReport.findings.filter((x) => new RegExp(`\\.${c}(?![\\w-])`).test(x.el));
+for (const c of new Set(states.match(/(?<=class="[^"]*)\bok-[\w-]+/g))) { const hits = inStates(c).filter((x) => ABOUT.has(x.rule)); say(!hits.length, T(`harmless state or habit is not reported: ${c} ${hits.map((x) => x.rule).join(' ')}`, `无害的状态或写法不误报：${c} ${hits.map((x) => x.rule).join(' ')}`)); }
+for (const [, c, rule] of states.matchAll(/\b(bad-[\w-]+)"[^>]*data-rule="([\w-]+)"/g)) say(inStates(c).some((x) => x.rule === rule), T(`state or habit is reported: ${c}, ${rule}`, `该报的状态或写法会报：${c}，${rule}`));
+const extra = statesReport.findings.filter((x) => ABOUT.has(x.rule) && !/\.bad-/.test(x.el));
+say(!extra.length, T(`the states sample triggers nothing else ${extra.map((x) => `${x.rule} ${x.el}`).join(', ')}`, `状态样例没有多报 ${extra.map((x) => `${x.rule} ${x.el}`).join('，')}`));
 const broken = brokenReport.findings;
 const got = new Set(broken.map((f) => f.rule));
 const want = ['overflow', 'clip', 'spill', 'tight', 'contrast', 'type-scale', 'page-margin', 'measure', 'overlap', 'target', 'align', 'space-scale', 'radius', 'hierarchy', 'whitespace', 'broken', 'a11y', 'focus', 'hidden-scroll', 'table-align', 'nav-lost'];
@@ -204,17 +224,22 @@ Object.assign(PAGES, {
   '/wall': page('', '<p>Checking your browser before accessing the site.</p>').replace('A page', 'Just a moment...'),
   '/late': page('', LINE).replace('</main>', '</main><script>const m = document.querySelector("main"), h = m.innerHTML; m.innerHTML = "<p>Loading...</p>"; setTimeout(() => { m.innerHTML = h; }, 6000)</script>'),
   '/stuck': page('', LINE + '<p>Loading plugin panel...</p>'), '/faded': page('', LINE + '<p style="opacity:0">Loading</p>'),
+  '/mute': page('', LINE).replace(' lang="en"', ''), '/habit': page('.g{color:transparent;background:linear-gradient(90deg,#1d4ed8,#b91c1c);-webkit-background-clip:text;background-clip:text}', LINE + '<p class="g">Letters in a gradient</p>'),
+  '/never': page('.n{opacity:0}', LINE + '<p class="n">This paragraph waits for an animation.</p>'),
+  // The pale line loads only at the bottom, and a pale bar stays for as long as the page is scrolled
+  '/smooth': page('html{scroll-behavior:smooth}.tall{height:5000px}.pale{color:#ccc}.bar{position:fixed;left:0;bottom:0;visibility:hidden;transition:visibility .4s}', LINE + '<div class="tall"></div><p class="pale bar">Bar while scrolled</p>').replace('</main>', '</main><script>let once; addEventListener("scroll", () => { document.querySelector(".bar").style.visibility = scrollY > 0 ? "visible" : "hidden"; if (!once && scrollY + innerHeight > 4900) { once = 1; document.querySelector("main").insertAdjacentHTML("beforeend", "<p class=pale>Loaded at the bottom</p>"); } })</script>'),
 });
-const server = http.createServer((q, r) => { r.writeHead(PAGES[q.url] ? 200 : 404, { 'content-type': q.url === '/data' ? 'application/json' : 'text/html', 'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'${q.url === '/late' ? "; script-src 'unsafe-inline'" : ''}` }); r.end(PAGES[q.url] ?? 'none'); });
+const server = http.createServer((q, r) => { r.writeHead(PAGES[q.url] ? 200 : 404, { 'content-type': q.url === '/data' ? 'application/json' : 'text/html', 'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'${['/late', '/smooth'].includes(q.url) ? "; script-src 'unsafe-inline'" : ''}` }); r.end(PAGES[q.url] ?? 'none'); });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const host = `127.0.0.1:${server.address().port}`; const kdir = path.join(tmp, 'check'); fs.mkdirSync(kdir);
 const check = (dir, out, ...args) => node(dir, path.join(here, 'audit.mjs'), 'check', ...args, '--out', out, '--lang', 'en');
 const phone = ['--viewports', 'phone=390x844'];
-const [good, bad1, gone, typo, own, foreign, two, blank, data, wall, meant, late, stuck, faded, missed, part] = await Promise.all([
+const [good, bad1, gone, typo, own, foreign, two, blank, data, wall, meant, late, stuck, faded, missed, part, mute, habit, never, smooth] = await Promise.all([
   check(kdir, 'good', `${host}/good`), check(kdir, 'bad', `${host}/bad`), check(kdir, 'gone', `${host}/gone`), check(kdir, 'typo', `${host}/good`, '--sytem', 'apple'),
   check(cdir, 'own', 'good.html'), check(cdir, 'foreign', 'good.html', '--system', 'apple'), check(kdir, 'two', `${host}/good`, `${host}/bad`),
   check(kdir, 'blank', `${host}/blank`, ...phone), check(kdir, 'data', `${host}/data`, ...phone), check(kdir, 'wall', `${host}/wall`, ...phone), check(kdir, 'meant', `${host}/wall`, '--wait', 'body', ...phone),
   check(kdir, 'late', `${host}/late`, ...phone), check(kdir, 'stuck', `${host}/stuck`, ...phone), check(kdir, 'faded', `${host}/faded`, ...phone), check(kdir, 'missed', `${host}/good`, '--wait', '#nowhere', ...phone), check(kdir, 'part', `${host}/gone`, `${host}/bad`, `${host}/blank`),
+  check(kdir, 'mute', `${host}/mute`, ...phone), check(kdir, 'habit', `${host}/habit`, ...phone), check(kdir, 'never', `${host}/never`, ...phone), check(kdir, 'smooth', `${host}/smooth`, ...phone),
 ]);
 server.close();
 const badReport = read(kdir, 'bad'), badText = fs.readFileSync(path.join(kdir, 'bad/report.md'), 'utf8');
@@ -235,6 +260,10 @@ const partReport = fs.existsSync(path.join(kdir, 'part/report.json')) ? read(kdi
 say(part.status === 2 && partReport?.pages.length === 1 && partReport.score === badReport.score && partReport.failed.length === 2 && /404/.test(part.out) && partReport.findings.every((f) => f.page === partReport.pages[0].id) && fs.readdirSync(path.join(kdir, 'part')).every((f) => !/blank|gone/.test(f)), T('check still reports the other pages when one fails', 'check：一个页面失败，其他页面照常出结果'));
 say(missed.status === 0 && /Timed out waiting for #nowhere/.test(missed.out), T('check says so when --wait finds nothing', 'check：--wait 等不到内容时会说明'));
 say(faded.status === 0 && !/still loading/.test(faded.out), T('check ignores a loading message that nobody can see', 'check：看不见的加载文字不算'));
+say(mute.status === 1 && /a11y/.test(mute.out) && /no lang/.test(mute.out), T('check reports a page that does not name its language', 'check：页面没有声明语言时会报'));
+say(habit.status === 0 && read(kdir, 'habit').score === 100 && read(kdir, 'habit').findings.some((f) => f.rule === 'template'), T('check notes a template habit without lowering the score', 'check：提示模板写法，但不扣分'));
+say(never.status === 1 && read(kdir, 'never').score < 100 && /hidden-text/.test(never.out), T('check lowers the score for text that never appears', 'check：文字一直不出现时扣分'));
+say(/Loaded at the/.test(smooth.out) && !/Bar while scrolled/.test(smooth.out), T('check reaches the bottom of a page that scrolls smoothly, and is back at the top for the screenshot', 'check：平滑滚动的页面也能滚到底，并在截图前回到顶部'));
 say(good.out.split(`Checking http://${host}/good`).length === 2, T('check says which page it is working on', 'check：会显示正在检查哪个页面'));
 const pale = badReport.findings.find((f) => f.rule === 'contrast'), first = badReport.findings.flatMap((f) => f.marks?.['phone/light'] ?? []);
 say(pale.marks['phone/light']?.length === 1 && badText.includes(`phone/light #${pale.marks['phone/light'][0]}`) && first.includes(1) && new Set(first).size === first.length, T('check numbers each fault as in the screenshot', 'check：报告里的编号与截图一致'));

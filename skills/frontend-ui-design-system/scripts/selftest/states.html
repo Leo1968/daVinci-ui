@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>States and habits</title>
+<link rel="stylesheet" href="design/tokens.css"><link rel="stylesheet" href="design/base.css">
+<!-- As in real.html: classes that start with ok- must not be reported, classes that start with bad- must be reported by the rule in data-rule.
+     First text that never appears and controls that grow under the mouse, then headings, fields, dummy text and the habits of generated pages -->
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;justify-items:start}main>*{min-width:0}main>*{max-width:640px}
+.bad-never,.ok-late,.ok-again{opacity:0}.ok-late.in,.ok-again.in{opacity:1}
+.stack{display:grid;width:320px}.stack>*{grid-area:1/1}.stack>.ok-slide{opacity:0}
+.fold{height:0;overflow:hidden}.fold .ok-fold{opacity:0}
+.tip{position:relative}.ok-tip{position:absolute;top:100%;left:0;opacity:0;width:240px}
+.ok-row{opacity:0}
+.bar2{display:flex;gap:16px}.bar2 button{min-height:48px;padding:0 16px;border:1px solid var(--ds-color-outline-strong);background:none}
+.bad-grow:hover{padding:0 32px!important}.bad-bold:hover{font-weight:900;letter-spacing:1px}.ok-scale:hover{transform:scale(1.02)}.ok-tint:hover{background:var(--ds-color-surface-hover)!important}
+.squash h2{margin:0 0 32px}.squash p{margin:0}
+.lonely{width:min-content;text-wrap:wrap}.even{width:200px}
+.bad-field{min-height:48px;font-size:14px;border:1px solid var(--ds-color-outline-strong)}.ok-field{min-height:48px;font-size:16px;border:1px solid var(--ds-color-outline-strong)}
+.bad-letters{background:linear-gradient(90deg,#4f46e5,#b91c1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bad-violet{width:320px;height:128px;background:linear-gradient(135deg,#4f46e5,#9333ea)}.ok-sky{width:320px;height:128px;background:linear-gradient(#0b3d91,#1e6fd9)}
+.bad-glow{box-shadow:0 0 24px rgba(99,60,240,.6)}.ok-lift{box-shadow:0 2px 8px rgba(0,0,0,.2)}.bad-glow,.ok-lift{width:200px;padding:16px;background:var(--ds-color-surface)}
+.edge{padding:16px;border:1px solid var(--ds-color-outline-strong);background:var(--ds-color-surface)}.edge .edge{margin-top:16px}
+.tag{font-size:12px;line-height:16px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:640px;max-width:100%}.three>*{min-width:0}@media (max-width:671px){.three{grid-template-columns:minmax(0,1fr)}}.bad-violet,.ok-sky,.stack{max-width:100%}
+</style></head><body><main class="ds-page">
+<h1 class="ds-headline">States and habits</h1>
+<div class="three bad-metrics" data-rule="template"><div class="edge"><p>Open</p><p style="font-size:28px;line-height:36px">128</p></div><div class="edge"><p>Late</p><p style="font-size:28px;line-height:36px">$9.4K</p></div><div class="edge"><p>Done</p><p style="font-size:28px;line-height:36px">97%</p></div></div>
+<section class="bad-never" data-rule="hidden-text"><h2 class="ds-title">Delivery</h2><p>The parcel waits at the regional depot.</p></section>
+<div class="stack"><p class="ok-front">The first slide, which everyone can see</p><p class="ok-slide">The second slide, which comes up later</p></div>
+<div class="fold"><p class="ok-fold">The answer inside an accordion that is closed</p></div>
+<div class="tip"><span>Ship date</span><span class="ok-tip">The day on which the parcel leaves the depot</span></div>
+<div class="ds-row">Order 1042 <span class="ok-row"><button class="ds-btn">Edit this order now</button></span></div>
+<div class="bar2"><button class="bad-grow" data-rule="hover-shift">Track</button><button class="ok-scale">Print</button><button class="ok-tint">Share</button></div>
+<div class="bar2"><button class="bad-bold" data-rule="hover-shift">Return it</button><button class="ok-next">Repeat</button></div>
+<div class="squash"><p>Orders close at noon on Friday.</p><h2 class="ds-title bad-squash" data-rule="whitespace">Payment</h2><p>Cards and bank transfers work.</p><h2 class="ds-title bad-squash-two" data-rule="whitespace">Returns</h2><p>Send it back within a month.</p></div>
+<h2 class="bad-lonely lonely ds-title" data-rule="heading-wrap">Transportation to</h2>
+<h2 class="ds-title even ok-even">Delivery dates for every open order</h2>
+<label>Name <input class="bad-field" data-rule="input-zoom"></label><label>City <input class="ok-field"></label>
+<p class="bad-dummy" data-rule="placeholder">Lorem ipsum dolor sit amet</p>
+<p class="bad-letters" data-rule="template">Letters in a gradient</p>
+<div class="bad-violet" data-rule="template"></div><div class="ok-sky"></div>
+<div class="bad-glow" data-rule="template">A glow</div><div class="ok-lift">A shadow</div>
+<section class="edge bad-nest" data-rule="template"><h2 class="ds-title">Plan</h2><div class="edge"><h3 class="ds-subtitle">Basic</h3><p>For one person</p></div><div class="edge"><h3 class="ds-subtitle">Team</h3><p>For ten people</p></div></section>
+<section class="edge ok-nest"><h2 class="ds-title">Address</h2><p>Dock 4, Harbor Road</p><div class="edge"><p>Ring twice.</p><p>Ask for Sam.</p></div></section>
+<div><p class="tag bad-tag" data-rule="template">Our process</p><h2 class="ds-title">How an order moves</h2></div><div><p class="tag">Our people</p><h2 class="ds-title">Who packs it</h2></div>
+<div class="three bad-icons" data-rule="template"><div><svg width="24" height="24" aria-hidden="true"><rect width="24" height="24"/></svg><h3 class="ds-subtitle">Fast</h3></div><div><svg width="24" height="24" aria-hidden="true"><rect width="24" height="24"/></svg><h3 class="ds-subtitle">Safe</h3></div><div><svg width="24" height="24" aria-hidden="true"><rect width="24" height="24"/></svg><h3 class="ds-subtitle">Fair</h3></div></div>
+<div style="height:1600px"></div>
+<section class="ok-late"><h2 class="ds-title">Shown on arrival</h2><p>This block appears half a second after you reach it.</p></section>
+<div style="height:1600px"></div>
+<section class="ok-again"><h2 class="ds-title">Shown each time</h2><p>This block hides again when it leaves the screen.</p></section>
+<script>
+new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) setTimeout(() => x.target.classList.add('in'), 500); })).observe(document.querySelector('.ok-late'));
+new IntersectionObserver((l) => l.forEach((x) => x.target.classList.toggle('in', x.isIntersecting))).observe(document.querySelector('.ok-again'));
+</script>
+</main></body></html>

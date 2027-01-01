@@ -78,7 +78,7 @@ Each check takes a few seconds, and fixing errors uses extra tokens. Turn it off
 ## What it does
 
 - **Picks a design system and writes it down.** Apple HIG, Material 3, Fluent 2 or IBM Carbon, whichever suits your product. The rules go into `DESIGN.md` in your project, so later pages follow them too. Motion follows the same rules: each system sets three durations, and daVinci carries guidance for entrances, scroll effects and reduced motion. For brand needs beyond the four systems, documented options cover brand fonts, the Flexoki ink palette and Fluent Emoji.
-- **Checks the rendered page.** It opens the page at desktop, tablet and phone widths and looks for overflow, overlaps, misalignment, weak contrast, small touch targets, transitions that animate layout and similar faults.
+- **Checks the rendered page.** It opens the page at desktop, tablet and phone widths and looks for overflow, overlaps, misalignment, weak contrast, small touch targets, text that never appears, buttons that grow under the mouse, transitions that animate layout and similar faults. It also points out habits of generated pages, such as gradient text, without lowering the score.
 - **Fixes and checks again.** It works until no errors remain. If it gets stuck, it stops and tells you what is left.
 
 ![A sample truck monitoring page at desktop, tablet and phone widths](docs/three-widths.png)

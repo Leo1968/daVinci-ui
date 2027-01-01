@@ -35,7 +35,7 @@ Checked on 2026-12-30. Values marked "derived" in `DESIGN.md` (`推导` in the C
 | Maple Mono | Rounded monospace with ligatures, suits developer tools and code-dense screens | OFL-1.1 | `@fontsource/maple-mono` |
 | Departure Mono | A pixel monospace; only for a deliberate retro or terminal look | MIT | `@fontsource/departure-mono` |
 
-A brand font is a brand decision. Once you pick one, record it in the typography section of `DESIGN.md`. None of the three fonts ship with this skill; the licenses live in their own repositories. `tokens.css` already has built-in fallback stacks for the three names (`fontStack`), so writing the name as-is in `fontFamily` is enough. The Fontsource package for Departure Mono labels its files OFL-1.1, while the upstream repository is MIT; if provenance matters for redistribution, check both before you ship.
+A brand font is a brand decision. Once you pick one, record it in the typography section of `DESIGN.md`. None of the three fonts ship with this skill; the licenses live in their own repositories. `tokens.css` already has built-in fallback stacks for the three names (`fontStack`), so writing the name as-is in `fontFamily` is enough. Each text role can have its own font, such as a serif for `headline`. Give a serif its own fallbacks, as in `fontFamily: "Fraunces, Georgia, serif"`, because other names fall back to a sans serif. The Fontsource package for Departure Mono labels its files OFL-1.1, while the upstream repository is MIT; if provenance matters for redistribution, check both before you ship.
 
 ## Icons and emoji
 

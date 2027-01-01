@@ -127,11 +127,11 @@ export function hints(d, base) {
 }
 
 // These stop people from reading or using something. The other rules are about consistency
-const SEVERE = new Set(['overflow', 'viewport', 'clip', 'spill', 'overlap', 'contrast', 'nav-lost', 'broken', 'a11y', 'focus']);
+const SEVERE = new Set(['overflow', 'viewport', 'clip', 'spill', 'overlap', 'contrast', 'nav-lost', 'broken', 'a11y', 'focus', 'hidden-text']);
 /**
  * 100 minus the cost of each broken rule. An error costs 8 if it stops people from reading or using something, and 4 otherwise,
  * plus 1 for each further place, up to 20 and 8. A warning rule costs 1, plus 1 for every 5 further places, up to 3.
- * The caps keep one repeated mistake from deciding the score.
+ * Notes on template habits cost nothing, because no guideline forbids them. The caps keep one repeated mistake from deciding the score.
  */
 export function score(findings) {
   const rules = new Map();
@@ -139,7 +139,7 @@ export function score(findings) {
     const k = `${f.level}|${f.rule}`;
     (rules.get(k) ?? rules.set(k, { rule: f.rule, level: f.level, items: [] }).get(k)).items.push(f);
   }
-  const list = [...rules.values()].map((r) => ({ ...r, cost: r.level === 'error' ? (SEVERE.has(r.rule) ? Math.min(20, 7 + r.items.length) : Math.min(8, 3 + r.items.length)) : Math.min(3, 1 + Math.floor((r.items.length - 1) / 5)) }));
+  const list = [...rules.values()].map((r) => ({ ...r, cost: r.rule === 'template' ? 0 : r.level === 'error' ? (SEVERE.has(r.rule) ? Math.min(20, 7 + r.items.length) : Math.min(8, 3 + r.items.length)) : Math.min(3, 1 + Math.floor((r.items.length - 1) / 5)) }));
   list.sort((a, b) => (a.level === b.level ? b.cost - a.cost || b.items.length - a.items.length || a.rule.localeCompare(b.rule) : a.level === 'error' ? -1 : 1));
   return { score: Math.max(0, 100 - list.reduce((s, r) => s + r.cost, 0)), rules: list };
 }
@@ -185,7 +185,7 @@ export function report({ pages, failed, groups, design, outDir, notes, hint }) {
     if (marked.length) { out.push('', T('Marked screenshots (red: error, orange: warning)', '标注截图（红色是错误，橙色是提醒）'), ...marked.map((s) => `  ${path.join(rel, s.marked)}`)); }
     doc.push(`### ${T('Screenshots', '截图')}`, '', ...(marked.length ? [T('The number on a box is the number after # in the lists above. Each screenshot marks up to 40 places, errors first.', '框上的编号就是上面列表里 # 后面的数字。每张截图最多标 40 处，错误优先。'), ''] : []), ...r.shots.flatMap((s) => [`${s.name}, ${s.theme}`, '', `![${s.name} ${s.theme}](${s.marked ?? s.file})`, '']));
   }
-  doc.push(`## ${T('How the score works', '分数怎么算')}`, '', T('Each page starts at 100. An error that stops people from reading or using something (overflow, cut-off or overlapping text, weak contrast, lost navigation, broken images, missing labels or focus) costs 8 points, plus 1 for each further place, up to 20 per rule. Other errors cost 4, plus 1 for each further place, up to 8 per rule. A rule with only warnings costs 1, plus 1 for every 5 further places, up to 3. With several pages, the total is their average. The score covers only what a script can measure, not whether the design is good.', '每页从 100 分起。妨碍阅读或操作的错误（溢出、文字被裁或重叠、对比度不足、导航丢失、图片失效、缺标签或焦点）扣 8 分，每多一处再扣 1 分，每条规则最多扣 20 分；其他错误扣 4 分，每多一处再扣 1 分，每条规则最多扣 8 分；提醒扣 1 分，每多 5 处再扣 1 分，最多扣 3 分。检查多个页面时取平均分。分数只涵盖脚本能测量的部分，不代表设计好坏。'), '');
+  doc.push(`## ${T('How the score works', '分数怎么算')}`, '', T('Each page starts at 100. An error that stops people from reading or using something (overflow, cut-off or overlapping text, weak contrast, lost navigation, broken images, text that never appears, missing labels or focus) costs 8 points, plus 1 for each further place, up to 20 per rule. Other errors cost 4, plus 1 for each further place, up to 8 per rule. A rule with only warnings costs 1, plus 1 for every 5 further places, up to 3. Notes under template cost nothing, because they are about habit and not about a guideline. With several pages, the total is their average. The score covers only what a script can measure, not whether the design is good.', '每页从 100 分起。妨碍阅读或操作的错误（溢出、文字被裁或重叠、对比度不足、导航丢失、图片失效、文字一直不出现、缺标签或焦点）扣 8 分，每多一处再扣 1 分，每条规则最多扣 20 分；其他错误扣 4 分，每多一处再扣 1 分，每条规则最多扣 8 分；提醒扣 1 分，每多 5 处再扣 1 分，最多扣 3 分；template 类提醒说的是套路，不是违反规范，所以不扣分。检查多个页面时取平均分。分数只涵盖脚本能测量的部分，不代表设计好坏。'), '');
 
   fs.writeFileSync(path.join(outDir, 'report.md'), doc.join('\n'));
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ score: total, against: design.name, failed, pages: results.map(({ rules, ...r }) => ({ ...r, rules: rules.map((x) => ({ rule: x.rule, level: x.level, cost: x.cost, count: x.items.length, fix: hint[x.rule] ?? '' })) })), findings: groups.map((g) => ({ ...g, at: [...g.at] })) }, null, 1));

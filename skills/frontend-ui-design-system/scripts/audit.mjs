@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { findDesign, loadDesign, px, checkPairs } from './lib/design.mjs';
 import { USAGE, badOption, baseline, hints, isLocal, isWall, look, normalize, places, report } from './lib/check.mjs';
+import { hoverShifts, neverShown } from './lib/states.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -99,6 +100,12 @@ const HINT = {
   whitespace: T('Let the container shrink to its content, or share content with the next column. Keep gaps within a group smaller than gaps between groups.', '让容器按内容收缩，或把内容分到相邻列；组内间距小于组间间距。'),
   broken: T('Check the file path and the network.', '检查资源路径与网络。'), a11y: T('Add alt, a label or aria-label.', '补 alt、label 或 aria-label。'),
   focus: T('Do not set outline:none. Keep a 2px focus ring with :focus-visible.', '不要写 outline:none；用 :focus-visible 保留 2px 焦点环。'), runtime: T('See the errors in the browser console.', '看浏览器控制台里的报错。'),
+  'hidden-text': T('Show content by default and let the animation only add to it. Reveal it without JavaScript and with reduced motion too.', '内容默认就要显示，动画只做点缀；没有 JavaScript 或系统要求减少动态效果时也要能看到。'),
+  'hover-shift': T('Keep the size the same in every state. Reserve the border with a transparent one, and change color, shadow, outline or transform instead of padding, border width or font weight.', '各个状态保持同样大小：边框先用透明色占位；悬停时改颜色、阴影、outline 或 transform，不改内边距、边框粗细或字重。'),
+  'heading-wrap': T('Add text-wrap: balance to headings, or shorten the heading.', '给标题加 text-wrap: balance，或把标题改短。'),
+  'input-zoom': T('Use a font size of at least 16px for fields on phones.', '手机上输入框的字号至少用 16px。'),
+  placeholder: T('Replace it with real text of realistic length.', '换成真实内容，长度也要接近实际情况。'),
+  template: T('Keep it only if it says something about this product. Otherwise let size, spacing and order carry the page. These notes are about habit, not about a guideline.', '只有在它能说明这个产品时才保留，否则用大小、间距和顺序来组织页面。这类提醒针对的是套路，不是违反规范。'),
   viewport: T('Add <meta name="viewport" content="width=device-width, initial-scale=1"> to <head>.', '在 <head> 加 <meta name="viewport" content="width=device-width, initial-scale=1">。'),
 };
 
@@ -122,6 +129,8 @@ async function settle(page, info, waitFor) {
   if (isWall(seen)) refuse(T('the site shows a bot check or an "access denied" page, so there is nothing to score. If this is the page you meant, add --wait body', '网站显示的是人机验证或拒绝访问页面，没有可评分的内容。如果要检查的就是这一页，请加 --wait body'));
   info.loading ||= seen.loading;
 }
+// A bar that slides away on the way back to the top would be caught halfway. Endless and paused motion is not worth waiting for
+const still = (page) => page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1000)), Promise.allSettled(document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect?.getComputedTiming().endTime < 1000).map((a) => a.finished))]).then(() => {}));
 async function open(t, vp, theme, info) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: theme, isMobile: !!vp.touch, hasTouch: !!vp.touch, reducedMotion: 'reduce', bypassCSP: check, ...(opt.storage ? { storageState: opt.storage } : {}) });
   const page = await ctx.newPage(); const errs = new Set();
@@ -140,9 +149,11 @@ async function open(t, vp, theme, info) {
   await page.evaluate(async ([th, force]) => {
     // Pages without a daVinci DESIGN.md follow prefers-color-scheme only, because forcing a class could mix two themes
     if (force) { document.documentElement.dataset.theme = th; document.documentElement.classList.toggle('dark', th === 'dark'); }
-    for (let y = 0; y < Math.min(document.body.scrollHeight, 20000); y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 20)); }
-    scrollTo(0, 0); await document.fonts.ready; await new Promise((r) => setTimeout(r, 120));
+    // Instant, because a page with scroll-behavior: smooth would otherwise still be on its way when the picture is taken
+    for (let y = 0; y < Math.min(document.body.scrollHeight, 20000); y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 20)); }
+    scrollTo({ top: 0, behavior: 'instant' }); await document.fonts.ready; await new Promise((r) => setTimeout(r, 120));
   }, [theme, !D.official]);
+  await still(page);
   return { ctx, page, errs };
 }
 // A border, a pseudo-element or a wrapper can show the focus too. Compare the pixels around the element with and without focus.
@@ -168,6 +179,8 @@ async function auditPage(t) {
     const where = { page: id, viewport: vp.name, theme };
     const real = await page.evaluate(() => document.documentElement.clientWidth);
     if (Math.abs(real - vp.width) > 20 && !ignore.has('viewport')) findings.push({ rule: 'viewport', level: 'error', msg: T(`Page is laid out at ${real}px and does not adapt to the ${vp.width}px viewport`, `页面按 ${real}px 排版，没有适配 ${vp.width}px 视口`), el: 'head', ...where });
+    // How a page reveals its content doesn't depend on the color scheme. This comes first, because scrolling there may still bring some of it up
+    const unseen = theme === themes[0] && !ignore.has('hidden-text') ? await neverShown(page) : [];
     let list = (await run(page, cfgFor(vp.width, theme, vp.touch))).filter((f) => !ignore.has(f.rule));
     // Desktop has navigation, but the narrow screen has none and no menu button
     const nav = await page.evaluate(() => { const v = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 2;
@@ -176,6 +189,7 @@ async function auditPage(t) {
       const named = (e) => word.test([e.getAttribute('aria-label'), e.title, e.id, e.getAttribute('class'), e.matches('button, [role=button]') ? e.textContent.slice(0, 40) : ''].join(' '));
       return { links: [...document.querySelectorAll('nav a, [role=navigation] a')].filter(v).length, menu: [...document.querySelectorAll('[aria-expanded], [aria-haspopup], [popovertarget], summary')].some(v) || [...document.querySelectorAll('button, [role=button], a, label, div, span, i')].some((e) => named(e) && size(e) && v(e)) }; });
     if (!vp.touch) navSeen.set(id, nav.links); else if ((navSeen.get(id) ?? 0) > 1 && !nav.links && !nav.menu) list.push({ rule: 'nav-lost', level: 'error', msg: T(`Desktop shows ${navSeen.get(id)} navigation links. Here there are none, and no menu button`, `桌面有 ${navSeen.get(id)} 个导航入口，这里一个都没有，也没有菜单按钮`), el: 'nav' });
+    for (const u of unseen) list.push({ rule: 'hidden-text', level: 'error', msg: T('This text takes up space but stays invisible, even after scrolling to it', '这段文字占着位置却一直看不见，滚动到这里也不出现'), ...u });
     info.title ||= (await page.title()).slice(0, 100);
     // On someone else's page, these often come from ads, trackers or a blocked request
     for (const e of errs) list.push({ rule: 'runtime', level: check ? 'warn' : 'error', msg: e, el: '' });
@@ -186,18 +200,21 @@ async function auditPage(t) {
         const r = await page.evaluate(() => { let e = document.activeElement; if (!e || e === document.body) return null; while (e.shadowRoot?.activeElement) e = e.shadowRoot.activeElement; const s = getComputedStyle(e); const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== 'none'; const b = e.getBoundingClientRect(); return { ring, el: `${e.tagName.toLowerCase()} "${(e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 14)}"`, rect: { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height } }; });
         if (r && !r.ring && !seen.has(r.el) && !(await focusShows(page, r.rect))) { seen.add(r.el); list.push({ rule: 'focus', level: 'error', msg: T('No visible focus style with the keyboard', '键盘聚焦时看不到焦点样式'), el: r.el, rect: r.rect }); }
       }
-      await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
+      await page.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); });
     }
+    const base = `${id}-${vp.name}-${theme}`;
+    await still(page);
+    const H = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), 7000);
+    const clip = { x: 0, y: 0, width: vp.width, height: H };
+    await page.screenshot({ path: path.join(outDir, `${base}.png`), fullPage: true, clip });
+    // After the clean screenshot, because a menu that opens under the mouse may stay open
+    if (!vp.touch && theme === themes[0] && !ignore.has('hover-shift')) for (const { px: by, ...h } of await hoverShifts(page)) list.push({ rule: 'hover-shift', level: 'error', msg: T(`Grows under the mouse and moves what is around it by ${by}px`, `鼠标移上去会变大，把周围内容挤开 ${by}px`), ...h });
     // The rules added above skip the first filter
     list = list.filter((f) => !ignore.has(f.rule));
     // Only 40 boxes fit in a readable picture, so errors come first
     const marks = list.filter((f) => f.rect).sort((a, b) => (b.level === 'error') - (a.level === 'error'));
     marks.slice(0, 40).forEach((f, i) => { f.mark = i + 1; });
     findings.push(...list.map((f) => ({ ...f, ...where })));
-    const base = `${id}-${vp.name}-${theme}`;
-    const H = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), 7000);
-    const clip = { x: 0, y: 0, width: vp.width, height: H };
-    await page.screenshot({ path: path.join(outDir, `${base}.png`), fullPage: true, clip });
     (shots[theme] ??= []).push({ file: `${base}.png`, w: vp.width, h: H, name: vp.name });
     info.shots.push({ name: vp.name, theme, file: `${base}.png`, marked: marks.length ? `${base}-marked.png` : null });
     if (marks.length) {
@@ -219,7 +236,7 @@ async function auditPage(t) {
   for (const [theme, list] of Object.entries(check ? {} : shots)) {
     const colW = { desktop: 860, tablet: 440, phone: 240 };
     const c = await browser.newContext({ viewport: { width: 1640, height: 900 } }); const p = await c.newPage();
-    const cells = list.map((s) => { const w = colW[s.name] ?? 400; return `<figure style="margin:0;width:${w}px"><figcaption style="font:12px sans-serif;color:#444;margin-bottom:6px">${s.name} ${s.w}px</figcaption><div style="max-height:1500px;overflow:hidden;border:1px solid #bbb"><img style="width:100%;display:block" src="data:image/png;base64,${fs.readFileSync(path.join(outDir, s.file)).toString('base64')}"></div></figure>`; }).join('');
+    const cells = list.map((s) => { const w = colW[s.name] ?? 400; return `<figure style="margin:0;width:${w}px"><figcaption style="font:12px sans-serif;color:#444;margin-bottom:6px">${s.name} ${s.w}px${s.h * w / s.w > 1500 ? T(`, cut off. All of it: ${s.file}`, `，下面被截掉，完整图：${s.file}`) : ''}</figcaption><div style="max-height:1500px;overflow:hidden;border:1px solid #bbb"><img style="width:100%;display:block" src="data:image/png;base64,${fs.readFileSync(path.join(outDir, s.file)).toString('base64')}"></div></figure>`; }).join('');
     await p.setContent(`<body style="margin:0;padding:16px;background:#ddd;display:inline-flex;gap:16px;align-items:flex-start">${cells}</body>`);
     await p.waitForTimeout(100);
     const b = await p.locator('body').boundingBox();
