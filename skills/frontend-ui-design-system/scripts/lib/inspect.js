@@ -557,5 +557,65 @@
     const t = spoken(e) || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.value && e.matches('[type=submit],[type=button]') || e.querySelector('img[alt]:not([alt=""]), svg title, [aria-label]:not([aria-label=""])') || (e.labels && e.labels.length) || e.closest('label');
     if (!t) add('a11y', 'error', e.matches('input, select, textarea') ? T('Input has no label', '输入控件没有标签') : T('Control has no accessible name', '控件没有可访问名称'), e);
   }
+
+  // 14 Language of the page. Screen readers choose the voice by it, and browsers the font for Chinese, Japanese and Korean
+  if (!document.documentElement.lang.trim()) add('a11y', 'error', T('The html element has no lang attribute', 'html 元素没有 lang 属性'), document.documentElement, { left: 0, top: 0, right: 1, bottom: 1 });
+
+  // 15 Headings: each belongs to the text below it, and its last line shouldn't hold a single word
+  const heads = hs.filter((h) => h.seen && h.l > 1 && !layered(h.e)).map((h) => h.e);
+  const crowded = heads.map((e) => {
+    const near = (k) => { let n = e[k]; while (n && (!all.includes(n) || /absolute|fixed/.test(S(n).position))) n = n[k]; return n; };
+    const a = near('previousElementSibling'), b = near('nextElementSibling'); if (!a || !b || a.matches(media)) return null;
+    const ra = textRect(a) ?? a.getBoundingClientRect(), r = textRect(e), rb = textRect(b) ?? b.getBoundingClientRect(); if (!r) return null;
+    const above = r.top - ra.bottom, below = rb.top - r.bottom;
+    return ra.bottom <= r.top && below > 0 && above >= 0 && ownText(a) && below - above >= 12 && above < below * 0.75 ? { e, r, above, below } : null;
+  }).filter(Boolean);
+  if (crowded.length > 1) for (const { e, r, above, below } of crowded.slice(0, 6)) add('whitespace', 'warn', T(`The heading is ${Math.round(above)}px from the text above it but ${Math.round(below)}px from its own text, so it seems to belong to the block before`, `标题离上一段 ${Math.round(above)}px，离自己的正文却有 ${Math.round(below)}px，看起来像属于上一段`), e, r);
+  for (const { e, lines } of texts) {
+    if (!e.matches('h1, h2, h3, h4') || lines.length < 2 || e.children.length || layered(e)) continue;
+    const last = lines.at(-1), widest = Math.max(...lines.map((l) => l.width ?? l.right - l.left)), w = last.right - last.left, t = e.innerText.trim(), z = P(S(e).fontSize);
+    const cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(t);
+    if (cjk ? w < z * 2.4 && widest > z * 6 : w < widest * 0.25) add('heading-wrap', 'warn', T('The last line of this heading holds almost nothing', '标题最后一行只剩一两个字'), e);
+  }
+
+  // 16 Safari on iPhone zooms in when a field with small text gets the focus, and doesn't zoom back out
+  if (cfg.touch === 'phone') for (const e of controls) if (e.matches('textarea, select, input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image])') && P(S(e).fontSize) < 15.9) add('input-zoom', 'warn', T(`Field text is ${Math.round(P(S(e).fontSize) * 10) / 10}px, so Safari on iPhone zooms the page when it gets the focus`, `输入框字号 ${Math.round(P(S(e).fontSize) * 10) / 10}px，iPhone 上的 Safari 会在聚焦时放大页面`), e);
+
+  // 17 Dummy text that was never replaced
+  for (const { e, r } of texts) if (/\blorem ipsum\b|\bdolor sit amet\b/i.test(e.textContent)) add('placeholder', 'warn', T('Dummy text was left in the page', '页面里还留着占位假文'), e, r);
+
+  // 18 Habits of generated pages. No guideline forbids them, so they are notes, and each kind is reported once per page with its count
+  {
+    const note = (list, en, zh) => { if (list.length) add('template', 'warn', T(en, zh) + (list.length > 1 ? T(` (${list.length} places)`, `（共 ${list.length} 处）`) : ''), list[0]); };
+    const html = all.filter((e) => !(e instanceof SVGElement) && !decor(e));
+    const split = (v) => v.split(/,(?![^(]*\))/); // commas between layers, not those inside a color
+    const hue = (c) => { const [r, g, b, a] = rgba(c), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b); if (a < 0.1 || d < 60) return null; return Math.round(((hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60)); };
+    const stops = (v) => (v.match(/(?:rgba?|hsla?|oklch|oklab|lch|lab|color)\([^()]*\)|#[\da-f]{3,8}\b/gi) ?? []);
+    note(texts.map((t) => t.e).filter((e) => { const s = S(e); return s.backgroundClip === 'text' && s.backgroundImage.includes('gradient') && rgba(s.webkitTextFillColor)[3] < 0.1; }),
+      'Text filled with a gradient. A solid color reads better and looks less like a template', '渐变色文字。纯色更易读，也没那么像模板');
+    note(html.filter((e) => { const s = S(e), r = e.getBoundingClientRect(); if (s.backgroundClip === 'text' || !s.backgroundImage.includes('gradient') || r.width < 240 || r.height < 120) return false; const h = stops(s.backgroundImage).map(hue).filter((x) => x !== null); return h.length > 1 && h.every((x) => x >= 225 && x <= 335) && h.some((x) => x >= 250 && x <= 300); }),
+      'A large gradient from blue or violet to purple or pink, the most common look of generated pages', '大面积蓝紫或粉紫渐变，这是生成页面最常见的样子');
+    note(html.filter((e) => e !== document.activeElement && [S(e).boxShadow, S(e).textShadow].some((v) => v !== 'none' && split(v).some((one) => { const c = stops(one)[0], n = (one.replace(c ?? '', '').match(/-?[\d.]+px/g) ?? []).map(parseFloat); return c && !/inset/.test(one) && Math.abs(n[0]) < 1 && Math.abs(n[1]) < 1 && n[2] >= 12 && hue(c) !== null; }))),
+      'A colored glow. Use a neutral shadow, and only for things that lie above the page', '彩色发光效果。改用中性阴影，而且只给浮在页面上的元素用');
+    // A card groups content: an edge that can be seen, and more than one text inside
+    const inside = (e) => texts.filter((t) => t.e !== e && e.contains(t.e));
+    const cards = html.filter((e) => { if (e.matches('a, button, input, select, textarea, table, table *, pre, code, dialog, [role=dialog], nav, header, footer, main, form, fieldset, body') || controls.includes(e)) return false; const s = S(e), r = e.getBoundingClientRect(); return r.width >= 120 && r.height >= 64 && r.width < vw * 0.98 && distinct(e) && (s.boxShadow !== 'none' || P(s.borderTopLeftRadius) >= 4 || (P(s.borderTopWidth) && P(s.borderBottomWidth) && P(s.borderLeftWidth) && P(s.borderRightWidth))) && inside(e).length > 1; });
+    note(cards.filter((e) => cards.filter((c) => c !== e && e.contains(c) && c.querySelector('h2, h3, h4, h5, h6')).length > 1),
+      'Cards inside a card. Group with space and headings, and keep one layer of boxes', '卡片里又套卡片。用留白和标题分组，只保留一层框');
+    const kicker = hs.filter((h) => h.seen).map((h) => { let p = h.e.previousElementSibling; while (p && !all.includes(p)) p = p.previousElementSibling; return [p, h]; }).filter(([p, h]) => {
+      if (!p || p.children.length > 1 || p.matches('a, button, nav, time, [role=alert], [role=status]')) return false; const t = texts.find((x) => p.contains(x.e)); if (!t) return false;
+      const s = S(t.e), z = P(s.fontSize), v = t.e.textContent.trim(), caps = /[a-z]{3}/i.test(v) && (s.textTransform === 'uppercase' || v === v.toUpperCase());
+      const r = h.e.getBoundingClientRect(); return v.length <= 40 && z <= 14.5 && z < h.z * 0.75 && (caps || P(s.letterSpacing) > z * 0.05) && r.top - t.r.bottom < 32 && r.top >= t.r.bottom - 2;
+    }).map(([p]) => p);
+    if (kicker.length > 1) note(kicker, 'Small labels in capitals above the headings. Let the heading say it', '标题上方反复出现大写小标签。让标题自己说清楚');
+    // Siblings of one kind in a row
+    const rows = html.map((p) => [...p.children].filter((c) => html.includes(c))).filter((k) => k.length > 2 && k.length < 7 && k.every((c) => c.tagName === k[0].tagName && c.classList[0] === k[0].classList[0]));
+    const first = (e) => { let c = e; while (c && !c.matches('svg, img') && !ownText(c)) { const n = [...c.children].find((x) => all.includes(x)); if (!n) break; c = n; } return c; };
+    note(rows.filter((k) => k.every((c) => { const i = first(c), h = c.querySelector('h2, h3, h4, h5, h6'); if (!i || !h || i === h || h.contains(i) || !(i.matches('svg, img') || /^\p{Extended_Pictographic}/u.test(i.textContent.trim()))) return false; const r = i.getBoundingClientRect(); return r.width <= 80 && r.height <= 80 && r.bottom <= h.getBoundingClientRect().top + 2; })).map((k) => k[0].parentElement),
+      'Every item in this group has an icon above its heading. Keep icons that help to tell the items apart', '这一组每项都是图标加标题。只保留有助于区分内容的图标');
+    const metric = (c) => { const t = inside(c), big = t.filter((x) => P(S(x.e).fontSize) >= 20); return distinct(c) && t.length > 1 && t.length < 6 && big.length === 1 && /^[^\d\s]{0,3}\s?\d[\d.,:\s]*\s?\S{0,4}$/.test(big[0].e.textContent.trim()); };
+    note(vw >= 1000 ? rows.filter((k) => { const r = k.map((c) => c.getBoundingClientRect()); return r[0].top + sy < 600 && r.every((x) => Math.abs(x.top - r[0].top) < 2 && Math.abs(x.width - r[0].width) < 2) && k.every(metric); }).map((k) => k[0].parentElement) : [],
+      'A row of equal metric cards at the top. Make the number that matters most the largest, and say the rest in one line', '页面顶部是一排一样大的指标卡。放大最重要的那个数，其余并成一行');
+  }
   return out;
 }

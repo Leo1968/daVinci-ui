@@ -40,13 +40,14 @@ Settle these points in a few sentences before you write code. They don't need a 
 
 - What does the user come to this page to do? What should they see first? Make that the largest thing, or put it first.
 - How is the page arranged on desktop, tablet and phone? Which columns and actions fold away on narrow screens?
+- What belongs to this product alone? If an unrelated product could use the page unchanged, start from its own data, words or main task instead.
 - How long is the real content? Lay out with text of realistic length in the product's language, the longest name, empty data and an error, not with placeholder text.
 
 Avoid the marks of a template: a row of equal metric cards at the top, every block in the same rounded card with a shadow, small labels above headings, gradients and glows, an icon on every card. Let the layout follow from the content.
 
 ## 3. Build
 
-- Use only `var(--ds-*)`: `font: var(--ds-text-<role>)` for text, `--ds-space-*` for spacing, `--ds-margin` for page margins, and `--ds-columns` with `--ds-gutter` for the grid. In Tailwind projects, use the generated theme classes, not arbitrary values such as `p-[13px]`.
+- Use only `var(--ds-*)`: `font: var(--ds-text-<role>)` for text, `--ds-space-*` for spacing, `--ds-margin` for page margins, and `--ds-columns` with `--ds-gutter` for the grid. In Tailwind projects, use the generated theme classes, not arbitrary values such as `p-[13px]`. If `DESIGN.md` gives a text role its own font, pair the classes: `text-headline font-headline`.
 - If the page should move — hover transitions, entrances, scroll effects — read `<skill>/references/motion.md` first.
 - If the project already uses the system's official component library, use its components and don't rewrite them. Leave out the Controls part of `base.css`. The libraries are listed in `<skill>/references/sources.md`.
 - Use only the breakpoints in `DESIGN.md` in media queries. Don't add a breakpoint where an adaptive grid or a container query would do.
@@ -63,9 +64,11 @@ node <skill>/scripts/lint-tokens.mjs src/                 # does the source bypa
 node <skill>/scripts/audit.mjs http://localhost:3000/ http://localhost:3000/orders
 ```
 
-`audit.mjs` takes screenshots at widths of 1440, 834 and 390 in light and dark. It checks for overflow, clipping, overlap, misalignment, contrast, hit areas, page margins, type scale, heading hierarchy, white space, hidden table columns, navigation lost on narrow screens, focus styles and runtime errors. It also checks for overflow on both sides of every breakpoint. Use `--storage state.json` for pages behind a sign-in and `--wait <selector>` for content that loads later.
+`audit.mjs` takes screenshots at widths of 1440, 834 and 390 in light and dark. It checks for overflow, clipping, overlap, misalignment, contrast, hit areas, page margins, type scale, heading hierarchy, white space, hidden table columns, navigation lost on narrow screens, focus styles, text that never appears, controls that grow under the mouse and runtime errors. It also checks for overflow on both sides of every breakpoint. Use `--storage state.json` for pages behind a sign-in and `--wait <selector>` for content that loads later.
 
 Then **open the contact sheets and look**: `design/review/sheet-<page>-light.png` first, then the dark one. The scripts find only hard faults. They can't tell that the emphasis is wrong, the layout is dull or the grouping is awkward, so you have to see that yourself. `<skill>/references/visual-review.md` gives the order to look in and the fixes. Read it before your first check.
+
+Warnings marked `template` are about habits of generated pages, such as gradient text or cards inside cards. No guideline forbids them, so decide for each one: remove it, or say in your report what it does for this product.
 
 ## 5. Fix until it passes
 
@@ -73,6 +76,7 @@ Then **open the contact sheets and look**: `design/review/sheet-<page>-light.png
 - Fix causes, not single symptoms. The same problem in several places usually comes from one shared style.
 - Run `audit.mjs` again after every round, because one fix often breaks something else.
 - If an error is still there after two attempts, change the layout approach instead of adjusting numbers. If errors remain after five rounds, stop and tell the user what is left and why.
+- Once there are no errors, get one review from fresh eyes for a new page or a redesign. If you can start a subagent, follow "A second reader" in `visual-review.md`. Otherwise go through its eight steps yourself. Do this once, not after every fix.
 - Don't add `data-audit-ignore` or `--ignore` just to pass. They are only for embedded third-party content, and your report must mention them.
 
 ## 6. Report

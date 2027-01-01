@@ -1,6 +1,6 @@
 # Review the screenshots
 
-The scripts handle what can be computed. The points below need your eyes. Look at `sheet-*-light.png` first, then the dark one. If there are markings, open the matching `*-marked.png` to find the spot.
+The scripts handle what can be computed. The points below need your eyes. Look at `sheet-*-light.png` first, then the dark one. A sheet cuts off long pages and says so above the picture. Open the full picture it names, or you will miss the lower half. If there are markings, open the matching `*-marked.png` to find the spot.
 
 ## Order
 
@@ -11,6 +11,7 @@ The scripts handle what can be computed. The points below need your eyes. Look a
 5. **Check that each width has its own arrangement.** A tablet isn't a squeezed desktop, and a phone isn't one long stack of cards. Is the main action visible on the first phone screen?
 6. **Read the text and check the numbers.** The same number must agree in headings, charts and tables. Does the heading state the content or a slogan? Does each button say what will happen? Does a single word or character wrap onto a line of its own?
 7. **Check dark mode.** Can you tell the layers apart? Are there glaring white blocks or washed-out text?
+8. **Cover the name.** Could a competitor use this page unchanged? If so, something particular is missing: the product's own data, words or main task.
 
 ## Common problems
 
@@ -31,8 +32,16 @@ The scripts handle what can be computed. The points below need your eyes. Look a
 
 ## Stress test with content
 
-Before you deliver, change the content and render at least once more: the longest name, the largest number, no data, one error. Real data is always longer than the design.
+Before you deliver, change the content and render at least once more: the longest name, the largest number, no data, one error. If the product is translated, leave room for text that is a third longer, as German often is. Real data is always longer than the design.
+
+## A second reader
+
+Whoever built a page sees what it was meant to be. For a new page or a redesign, have a new subagent look at it once, after the check has no errors.
+
+Give it only the contact sheets, the full pictures of any page they cut off, a picture of each state that needs a click (an open dialog, an error, a finished task), the page source with its stylesheets, this file, and one sentence on who uses the page and for what. Don't explain your choices or pass on the check's findings. Ask for at most eight findings, the most costly first, each with its place, what is wrong and a fix, and for no changes to files.
+
+Judge each finding against the screenshots and `DESIGN.md`. Fix the ones that hold, turn down matters of taste with a short reason, and run the check again. If a fix needs a fact you don't have, such as a price, a date or a refund term, don't make one up: put the question in your report. Don't send the page back for another review.
 
 ## When to stop
 
-Stop when there are no errors and the seven steps above turn up nothing to change. Further tweaking is usually just a change of taste.
+Stop when there are no errors and the eight steps above turn up nothing to change. Further tweaking is usually just a change of taste.

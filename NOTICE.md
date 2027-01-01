@@ -15,6 +15,8 @@ Some design values in the presets and references come from these open-source pac
 
 For Apple, only specification numbers published in the Human Interface Guidelines are recorded, and all explanatory text is newly written. The project includes no fonts, icons, images, component code or original documentation text from any of these companies.
 
+Some ideas for the checks and the review come from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) and [Hallmark](https://github.com/Nutlope/hallmark) (MIT): finding text that never appears, controls that move their neighbors, habits of generated pages, and a review by someone who did not build the page. The code and the text here were written for this project.
+
 ## 第三方来源（中文）
 
 本项目是独立作品，与 Apple、Google、Microsoft、IBM 没有隶属、赞助或认可关系。各产品名称和商标归其所有者，这里只用来说明参考了哪套公开规范。
@@ -31,3 +33,5 @@ For Apple, only specification numbers published in the Human Interface Guideline
 | flexoki（kepano） | main, 2026-12-30 | MIT |
 
 Apple 部分只记录 Human Interface Guidelines 公开的规格数字，说明文字均为重新撰写。本项目不包含任何一方的字体、图标、图片、组件代码或文档原文。
+
+部分检查和审查思路来自 [Impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）和 [Hallmark](https://github.com/Nutlope/hallmark)（MIT）：查找一直不出现的文字、会挤动周围内容的控件、生成页面的常见套路，以及让没有参与制作的人再看一遍。这里的代码和文字都是为本项目重新写的。

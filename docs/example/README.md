@@ -7,7 +7,7 @@ Run the check on both, in this folder. You need Node.js 20 or later, and Chrome,
 
 ```bash
 cd docs/example
-npx davinci-ui-agent check before.html   # 26/100: 40 errors, 64 warnings
+npx davinci-ui-agent check before.html   # 26/100: 40 errors, 65 warnings
 npx davinci-ui-agent check after.html    # 100/100: 0 errors, 0 warnings
 ```
 
