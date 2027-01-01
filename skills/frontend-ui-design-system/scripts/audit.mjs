@@ -98,7 +98,7 @@ const HINT = {
   radius: T('Use --ds-radius-control, card or overlay.', '换成 --ds-radius-control / card / overlay。'),
   hierarchy: T('One h1 per page, with sizes that shrink by heading level. Keep one primary button and make the others secondary or text buttons.', '每页一个 h1，字号随标题级别递减；只留一个主按钮，其余改次要或文字按钮。'),
   whitespace: T('Let the container shrink to its content, or share content with the next column. Keep gaps within a group smaller than gaps between groups.', '让容器按内容收缩，或把内容分到相邻列；组内间距小于组间间距。'),
-  broken: T('Check the file path and the network.', '检查资源路径与网络。'), a11y: T('Add alt, a label or aria-label.', '补 alt、label 或 aria-label。'),
+  broken: T('Check the file path and the network.', '检查资源路径与网络。'), a11y: T('Give each image an alt, each control a label or aria-label, and the html element its language, such as lang="en".', '图片补 alt，控件补 label 或 aria-label，html 元素写明页面语言，例如 lang="zh-CN"。'),
   focus: T('Do not set outline:none. Keep a 2px focus ring with :focus-visible.', '不要写 outline:none；用 :focus-visible 保留 2px 焦点环。'), runtime: T('See the errors in the browser console.', '看浏览器控制台里的报错。'),
   'hidden-text': T('Show content by default and let the animation only add to it. Reveal it without JavaScript and with reduced motion too.', '内容默认就要显示，动画只做点缀；没有 JavaScript 或系统要求减少动态效果时也要能看到。'),
   'hover-shift': T('Keep the size the same in every state. Reserve the border with a transparent one, and change color, shadow, outline or transform instead of padding, border width or font weight.', '各个状态保持同样大小：边框先用透明色占位；悬停时改颜色、阴影、outline 或 transform，不改内边距、边框粗细或字重。'),

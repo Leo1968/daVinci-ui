@@ -260,7 +260,7 @@ const partReport = fs.existsSync(path.join(kdir, 'part/report.json')) ? read(kdi
 say(part.status === 2 && partReport?.pages.length === 1 && partReport.score === badReport.score && partReport.failed.length === 2 && /404/.test(part.out) && partReport.findings.every((f) => f.page === partReport.pages[0].id) && fs.readdirSync(path.join(kdir, 'part')).every((f) => !/blank|gone/.test(f)), T('check still reports the other pages when one fails', 'check：一个页面失败，其他页面照常出结果'));
 say(missed.status === 0 && /Timed out waiting for #nowhere/.test(missed.out), T('check says so when --wait finds nothing', 'check：--wait 等不到内容时会说明'));
 say(faded.status === 0 && !/still loading/.test(faded.out), T('check ignores a loading message that nobody can see', 'check：看不见的加载文字不算'));
-say(mute.status === 1 && /a11y/.test(mute.out) && /no lang/.test(mute.out), T('check reports a page that does not name its language', 'check：页面没有声明语言时会报'));
+say(mute.status === 1 && /a11y/.test(mute.out) && /no lang/.test(mute.out) && /Fix: .*lang="en"/.test(mute.out), T('check reports a page that does not name its language, and says how to', 'check：页面没有声明语言时会报，并说明怎么补'));
 say(habit.status === 0 && read(kdir, 'habit').score === 100 && read(kdir, 'habit').findings.some((f) => f.rule === 'template'), T('check notes a template habit without lowering the score', 'check：提示模板写法，但不扣分'));
 say(never.status === 1 && read(kdir, 'never').score < 100 && /hidden-text/.test(never.out), T('check lowers the score for text that never appears', 'check：文字一直不出现时扣分'));
 say(/Loaded at the/.test(smooth.out) && !/Bar while scrolled/.test(smooth.out), T('check reaches the bottom of a page that scrolls smoothly, and is back at the top for the screenshot', 'check：平滑滚动的页面也能滚到底，并在截图前回到顶部'));
