@@ -33,7 +33,7 @@ const autoTests = (async () => {
   });
   const autoCli = (...args) => auto([path.join(here, 'auto.mjs'), ...args, '--lang', 'en']);
   const hooksOf = () => JSON.parse(fs.readFileSync(aset, 'utf8')).hooks;
-  const send = (cmd, prompt, file) => auto([path.join(copy, 'scripts/auto.mjs'), cmd, '--lang', 'en'], JSON.stringify({ session_id: 's', prompt_id: prompt, cwd: adir, tool_input: file && { file_path: path.join(adir, file) } }));
+  const send = (cmd, prompt, file, toolId) => auto([path.join(copy, 'scripts/auto.mjs'), cmd, '--lang', 'en'], JSON.stringify({ session_id: 's', prompt_id: prompt, cwd: adir, tool_use_id: toolId, tool_input: file && { file_path: path.join(adir, file) } }));
   const save = (file, text) => { fs.mkdirSync(path.dirname(path.join(adir, file)), { recursive: true }); fs.writeFileSync(path.join(adir, file), text); };
   fs.mkdirSync(ahome); fs.mkdirSync(adir);
   save('.claude/settings.local.json', '{ "hooks": ');
@@ -51,7 +51,7 @@ const autoTests = (async () => {
   const turnedOn = [await autoCli('on'), await auto([path.join(here, 'auto.mjs'), 'on'], '', chinese)];
   say(hooksOf().Stop[1]?.hooks[0].args.at(-1) === 'zh' && /自动检查/.test(turnedOn[1].out), T('auto follows the language of the system', 'auto：跟随系统语言'));
   say(!/settings\.local/.test(agit('status', '--porcelain', '-uall').stdout) && fs.readFileSync(excluded, 'utf8').match(/settings\.local\.json/g)?.length === 1, T('auto on has Git ignore the settings file, once', 'auto on：让 Git 忽略设置文件，只加一次'));
-  say(turnedOn.every((r) => r.status === 0) && hooksOf().Stop.length === 2 && hooksOf().PostToolUse.length === 1 && hooksOf().Stop[0].hooks[0].command === 'echo theirs', T('auto on adds its hooks once and keeps the others', 'auto on：只加一次钩子，并保留别人的'));
+  say(turnedOn.every((r) => r.status === 0) && hooksOf().Stop.length === 2 && hooksOf().PreToolUse.length === 1 && hooksOf().PostToolUse.length === 2 && hooksOf().PreToolUse[0].matcher === 'Bash' && hooksOf().PostToolUse[1].matcher === 'Bash' && hooksOf().PostToolUseFailure?.length === 1 && hooksOf().PostToolUseFailure[0].matcher === 'Bash' && hooksOf().Stop[0].hooks[0].command === 'echo theirs', T('auto on adds its hooks once and keeps the others', 'auto on：只加一次钩子，并保留别人的'));
   if (turnedOn[1].status) console.log(turnedOn[1].out);
   else {
     const wide = '<div class="b">Too wide</div>', withWide = page('.b{width:1600px;background:#eee;padding:16px}', LINE + wide);
@@ -75,6 +75,45 @@ const autoTests = (async () => {
     say(/--url/.test((await send('run', 'p5')).json?.systemMessage ?? ''), T('auto asks for the address when it cannot tell which page shows an edit', 'auto：不知道看哪个页面时提示加地址'));
     await send('record', 'p6', '../outside.html'); fs.writeFileSync(path.join(tmp, 'outside.html'), withWide);
     say((await send('run', 'p6')).out === '' && (await auto([path.join(copy, 'scripts/auto.mjs'), 'run'], 'not json')).status === 0, T('auto ignores files outside the project and never fails', 'auto：不管项目外的文件，自身出错也不挡路'));
+    save('a.ts', 'export const a = 1');
+    await send('record', 'p7', 'a.ts'); const firstHint = await send('run', 'p7');
+    await send('record', 'p7', 'a.ts'); const samePrompt = await send('run', 'p7');
+    await send('record', 'p8', 'a.ts'); const nextHint = await send('run', 'p8');
+    say(/--url/.test(firstHint.json?.systemMessage ?? '') && samePrompt.out === '' && /--url/.test(nextHint.json?.systemMessage ?? ''), T('auto warns once per request when a script has no known page', 'auto：脚本找不到页面时每次请求提示一次'));
+    save('bash-existing.html', page('', LINE));
+    const beforeBash = await send('before', 'p9', null, 'bash-1');
+    say(beforeBash.status === 0 && beforeBash.out === '' && fs.readdirSync(path.join(copy, 'sessions/s')).some((f) => f.startsWith('bash-')), T('auto snapshots UI files before Bash', 'auto：Bash 前记录界面文件快照'));
+    if (beforeBash.out) console.log(beforeBash.out);
+    save('bash-existing.html', withWide); save('bash-new.html', withWide);
+    const afterBash = await send('after', 'p9', null, 'bash-1');
+    say(afterBash.status === 0 && afterBash.out === '', T('auto compares UI files after Bash without hook errors', 'auto：Bash 后比较界面文件且钩子无错误'));
+    if (afterBash.out) console.log(afterBash.out);
+    const editsFile = path.join(copy, 'sessions/s/edits');
+    const edits = fs.existsSync(editsFile) ? fs.readFileSync(editsFile, 'utf8').trim().split('\n').map((line) => path.basename(JSON.parse(line))).sort() : [];
+    say(JSON.stringify(edits) === JSON.stringify(['bash-existing.html', 'bash-new.html']), T('auto records only files Bash created or changed', 'auto：只记录 Bash 新建或改过的文件'));
+    const bashResult = await send('run', 'p9');
+    say(bashResult.json?.decision === 'block' && /bash-existing\.html/.test(bashResult.json.reason) && /bash-new\.html/.test(bashResult.json.reason) && !/index\.html|other\.html/.test(bashResult.json.reason), T('auto checks pages changed through Bash', 'auto：检查 Bash 改过的页面'));
+    await send('before', 'p10', null, 'bash-2'); await send('after', 'p10', null, 'bash-2');
+    say((await send('run', 'p10')).out === '', T('auto ignores a Bash command that changed no UI file', 'auto：Bash 没改界面文件时不检查'));
+    // A command that fails may have changed files first. Claude Code reports it as another event, so this runs whatever is registered there
+    const recorded = () => { const names = fs.existsSync(editsFile) ? fs.readFileSync(editsFile, 'utf8').trim().split('\n').map((line) => path.basename(JSON.parse(line))).sort() : []; fs.rmSync(editsFile, { force: true }); return names.join(); };
+    await send('before', 'p11', null, 'bash-3'); save('bash-failed.html', withWide);
+    for (const h of (hooksOf().PostToolUseFailure ?? []).flatMap((g) => g.hooks)) await auto(h.args, JSON.stringify({ session_id: 's', prompt_id: 'p11', cwd: adir, hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', tool_use_id: 'bash-3', error: 'Exit code 1' }));
+    say(recorded() === 'bash-failed.html', T('auto records files changed by a Bash command that failed', 'auto：Bash 命令失败时也记录它改过的文件'));
+    // More entries than one scan covers. Deleting some brings a page into view that was there all along
+    for (let i = 0; i < 5000; i++) save(`big/f${String(i).padStart(4, '0')}.txt`, '');
+    save('big/z-old.html', page('', LINE));
+    await send('before', 'p12', null, 'bash-4');
+    for (let i = 0; i < 200; i++) fs.rmSync(path.join(adir, `big/f${String(i).padStart(4, '0')}.txt`));
+    save('big/a-new.html', page('', LINE)); save('bash-new.html', page('', LINE));
+    const bigFirst = await send('after', 'p12', null, 'bash-4'), bigEdits = recorded();
+    say(bigEdits === 'a-new.html,bash-new.html', T('auto does not take an old file for a change when a scan was cut short', 'auto：扫描不完整时不把旧文件当成改动'));
+    if (bigEdits !== 'a-new.html,bash-new.html') console.log(bigEdits);
+    for (let i = 0; i < 200; i++) save(`big/f${String(i).padStart(4, '0')}.txt`, '');
+    await send('before', 'p12', null, 'bash-5'); const bigSame = await send('after', 'p12', null, 'bash-5');
+    await send('before', 'p13', null, 'bash-6'); const bigNext = await send('after', 'p13', null, 'bash-6');
+    say(/5000/.test(bigFirst.json?.systemMessage ?? '') && bigSame.out === '' && /5000/.test(bigNext.json?.systemMessage ?? ''), T('auto says once per request that a project is too big to scan', 'auto：项目太大扫描不完时，每次请求只提示一次'));
+    fs.rmSync(path.join(adir, 'big'), { recursive: true }); fs.rmSync(editsFile, { force: true });
     say((await autoCli('off')).status === 0 && JSON.stringify(JSON.parse(fs.readFileSync(aset, 'utf8'))) === JSON.stringify(theirs) && !fs.existsSync(copy), T('auto off puts the settings back and removes its files', 'auto off：还原设置并删掉自己的文件'));
     say(fs.readFileSync(excluded, 'utf8') === '# mine\nnotes/\n', T('auto off takes its line out of the Git exclude file', 'auto off：删掉在 Git 忽略列表里加的那一行'));
     const installer = path.join(skill, '../../install.mjs');

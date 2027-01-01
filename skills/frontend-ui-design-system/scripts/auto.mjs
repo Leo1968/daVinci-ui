@@ -3,10 +3,11 @@
 // Off by default. Someone turns it on for one project, and it stays on that computer.
 // Usage: node auto.mjs on [--url http://localhost:3000]... [--project folder] [--lang en|zh]
 //        node auto.mjs off|status [--project folder]
-// Claude Code itself calls `record` after an edit and `run` before it stops, with the event as JSON on stdin.
+// Claude Code calls `record` after an edit, `before`/`after` around Bash, and `run` before it stops.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { lang, T } from './lib/lang.mjs';
 import { off, on, settingsOf, status } from './lib/auto.mjs';
@@ -16,11 +17,19 @@ const argv = process.argv.slice(2); if (argv[0] === 'auto') argv.shift();
 const cmd = argv.shift(), urls = [], opt = {};
 const UI = /\.(html?|css|s[ac]ss|less|[cm]?[jt]sx?|vue|svelte|astro|mdx)$/i;
 const ROUNDS = 3, PAGES = 5; // sent back at most 3 times per request, with at most 5 pages per check
+const SKIP = /^(\.|node_modules$|dist$|build$|out$|coverage$|vendor$|davinci-check$)/;
+const LIMIT = 5000;
 
-if (cmd === 'record' || cmd === 'run') {
+if (['record', 'before', 'after', 'run'].includes(cmd)) {
   for (let i = 0; i < argv.length; i++) if (argv[i] === '--url') urls.push(argv[++i]);
   // Whatever goes wrong here must not get in the way of the work
-  try { const e = JSON.parse(fs.readFileSync(0, 'utf8')); if (cmd === 'record') record(e); else run(e); } catch (e) { if (cmd === 'run') tell(T(`daVinci could not check the pages: ${e.message}`, `daVinci 没能检查页面：${e.message}`)); }
+  try {
+    const e = JSON.parse(fs.readFileSync(0, 'utf8'));
+    if (cmd === 'record') record(e);
+    else if (cmd === 'before') before(e);
+    else if (cmd === 'after') after(e);
+    else run(e);
+  } catch (e) { if (cmd !== 'record') tell(T(`daVinci could not check the pages: ${e.message}`, `daVinci 没能检查页面：${e.message}`)); }
   process.exit(0);
 }
 
@@ -80,6 +89,49 @@ function record(e) {
 }
 
 function real(f) { try { return fs.realpathSync(f); } catch { return null; } }
+function bashFile(e) {
+  if (!e.tool_use_id) return null;
+  return path.join(folder(e), `bash-${createHash('sha256').update(String(e.tool_use_id)).digest('hex')}.json`);
+}
+/** A bounded snapshot lets Bash edits be identified without including files already dirty before the command. */
+function snapshot(root) {
+  const at = Date.now(), files = {}, left = { count: LIMIT, truncated: false };
+  const walk = (dir) => {
+    for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (left.truncated) return;
+      if (--left.count < 0) { left.truncated = true; return; }
+      if (d.isDirectory()) { if (!SKIP.test(d.name)) walk(path.join(dir, d.name)); continue; }
+      if (!d.isFile() || !UI.test(d.name)) continue;
+      const f = path.join(dir, d.name);
+      try {
+        const s = fs.statSync(f, { bigint: true });
+        files[path.relative(root, f)] = `${s.size}/${s.mtimeNs}/${s.ctimeNs}`;
+      } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    }
+  };
+  walk(root);
+  return { at, files, truncated: left.truncated };
+}
+function before(e) {
+  const f = bashFile(e), root = real(process.env.CLAUDE_PROJECT_DIR || e.cwd);
+  if (f && root) fs.writeFileSync(f, JSON.stringify(snapshot(root)));
+}
+function after(e) {
+  const f = bashFile(e), root = real(process.env.CLAUDE_PROJECT_DIR || e.cwd);
+  if (!f || !root || !fs.existsSync(f)) return;
+  const prior = JSON.parse(fs.readFileSync(f, 'utf8')); fs.rmSync(f);
+  const current = snapshot(root);
+  for (const [name, stamp] of Object.entries(current.files)) {
+    // When the first scan was cut short, a file it doesn't list may have been there all along. Its ctime tells
+    if (prior.truncated && !(name in prior.files) && Number(BigInt(stamp.split('/')[2]) / 1000000n) < prior.at) continue;
+    if (stamp !== prior.files[name]) fs.appendFileSync(path.join(folder(e), 'edits'), JSON.stringify(path.join(root, name)) + '\n');
+  }
+  if (!prior.truncated && !current.truncated) return;
+  const told = path.join(folder(e), 'truncated'), prompt = String(e.prompt_id ?? '');
+  if (fs.existsSync(told) && fs.readFileSync(told, 'utf8') === prompt) return; // once per request
+  fs.writeFileSync(told, prompt);
+  tell(T(`daVinci scanned only the first ${LIMIT} project entries after Bash; some UI changes may need a manual check.`, `daVinci 只扫描了 Bash 命令前后项目中的前 ${LIMIT} 项，部分界面改动可能需要手动检查。`));
+}
 /** A whole page that a browser can open as it is, not a fragment or a server template. */
 function isPage(html) { return /<html[\s>]|<!doctype html/i.test(html) && !/\{%|<%/.test(html); }
 /** The HTML files that show the edited files: the edited pages first, then pages that link an edited style or script. */
@@ -117,11 +169,11 @@ function run(e) {
   let state = { rounds: 0, old: [], seen: [] }; try { state = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
   const save = () => fs.writeFileSync(file, JSON.stringify(state));
   // A new request starts the count again. Errors that were left at the end of the last one are not brought up again
-  if (e.prompt_id ? e.prompt_id !== state.prompt : !e.stop_hook_active) Object.assign(state, { prompt: e.prompt_id, rounds: 0, old: [...new Set([...state.old, ...state.seen])], seen: [] });
+  if (e.prompt_id ? e.prompt_id !== state.prompt : !e.stop_hook_active) Object.assign(state, { prompt: e.prompt_id, rounds: 0, old: [...new Set([...state.old, ...state.seen])], seen: [], hinted: false });
 
   const found = urls.length ? urls : pagesFor(edited, root), targets = found.slice(0, PAGES);
   if (!targets.length) {
-    if (!state.hinted && edited.some((f) => !/\.[cm]?[jt]s$/i.test(f))) tell(T(`daVinci did not check this change, because it doesn't know which page shows ${path.relative(root, edited[0])}. If a dev server builds your pages, run: npx davinci-ui-agent auto on --url localhost:3000`, `daVinci 没有检查这次改动，因为不知道哪个页面会显示 ${path.relative(root, edited[0])}。如果页面由开发服务器生成，请运行：npx davinci-ui-agent auto on --url localhost:3000`)), state.hinted = true;
+    if (!state.hinted) tell(T(`daVinci did not check this change, because it doesn't know which page shows ${path.relative(root, edited[0])}. If a dev server builds your pages, run: npx davinci-ui-agent auto on --url localhost:3000`, `daVinci 没有检查这次改动，因为不知道哪个页面会显示 ${path.relative(root, edited[0])}。如果页面由开发服务器生成，请运行：npx davinci-ui-agent auto on --url localhost:3000`)), state.hinted = true;
     return save();
   }
   const out = path.join((e.scratchpad_dir && real(e.scratchpad_dir)) || dir, 'davinci-auto'); // Claude may read its scratchpad without asking
